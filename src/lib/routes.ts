@@ -54,6 +54,18 @@ export class SiteRoutes {
   static readonly invite = '/invite';
   static readonly about = '/about';
   static readonly pro = '/pro';
+  /** Pro with a plan chosen ("week", "month", "semester"). */
+  static proPlan(plan: string): string {
+    return `/pro?plan=${encodeURIComponent(plan)}`;
+  }
+  /** "Choose how to pay" for a plan. */
+  static proPay(plan: string): string {
+    return `/pro/pay?plan=${encodeURIComponent(plan)}`;
+  }
+  /** One way to pay ("mobile-money", "card", "chipper", "bank") for a plan. */
+  static proPayWith(method: string, plan: string): string {
+    return `/pro/pay/${encodeURIComponent(method)}?plan=${encodeURIComponent(plan)}`;
+  }
   static readonly universities = '/universities';
   static readonly report = '/report';
   static readonly terms = '/terms';

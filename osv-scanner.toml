@@ -1,4 +1,29 @@
 [[IgnoredVulns]]
 id = "GHSA-gcqx-w48m-w2h4"
-ignoreUntil = 2027-02-07T00:00:00Z
+effectiveUntil = 2027-02-07T00:00:00Z
 reason = "deepmerge is only used by the shadcn CLI at development time (shadcn -> @shadcn/registry). It is not shipped to students and no fixed version exists. Re-check when this expires."
+
+# cross-spawn 7.0.6 is only used by development tools (eslint, and the shadcn CLI
+# through execa) with arguments we write. The fixed 7.1.x releases came out on
+# 28-29 Nov 2026; pin cross-spawn once they have been out for two weeks.
+[[IgnoredVulns]]
+id = "GHSA-ghv9-86vm-4v8m"
+effectiveUntil = 2026-12-20T00:00:00Z
+reason = "cross-spawn: development tools only (eslint, shadcn CLI), not shipped to students. Waiting for the 7.1.x fix to age two weeks before pinning it."
+
+[[IgnoredVulns]]
+id = "GHSA-m6qr-m48x-3xhh"
+effectiveUntil = 2026-12-20T00:00:00Z
+reason = "cross-spawn: development tools only (eslint, shadcn CLI), not shipped to students. Waiting for the 7.1.x fix to age two weeks before pinning it."
+
+[[IgnoredVulns]]
+id = "GHSA-w3gc-668g-rf8f"
+effectiveUntil = 2026-12-20T00:00:00Z
+reason = "cross-spawn: development tools only (eslint, shadcn CLI), not shipped to students. Waiting for the 7.1.x fix to age two weeks before pinning it."
+
+# minimatch 11.0.9 (pinned in pnpm-workspace.yaml) has one low advisory whose fix,
+# 11.0.10, came out on 30 Nov 2026; move the pin to 11.0.10 once it is two weeks old.
+[[IgnoredVulns]]
+id = "GHSA-3924-r96c-gp9w"
+effectiveUntil = 2026-12-20T00:00:00Z
+reason = "minimatch: low severity, development tools only (typescript-eslint, ts-morph), not shipped to students. Waiting for the 11.0.10 fix to age two weeks before pinning it."
