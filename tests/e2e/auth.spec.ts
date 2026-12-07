@@ -87,7 +87,7 @@ test('sign up, confirm the code and land back on the page that asked', async ({ 
 
   await visible(page, 'Code').fill('111111');
   await page.getByRole('button', { name: 'Confirm and continue' }).click();
-  await expect(page.getByText(/That code isn't right/)).toBeVisible();
+  await expect(page.getByText(/That code is incorrect or has expired/)).toBeVisible();
   await visible(page, 'Code').fill('123456');
   await page.getByRole('button', { name: 'Confirm and continue' }).click();
   await expect(page).toHaveURL(/\/past-papers$/);

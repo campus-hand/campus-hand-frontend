@@ -95,7 +95,8 @@ export function OtherDeviceScreen() {
       </div>
 
       <p className="text-ink text-[17px] leading-normal">
-        {copy.instructionBefore} <b>{flow?.maskedEmail || 'your email'}</b>
+        {flow?.takeoverChannel === 'sms' ? copy.instructionSmsBefore : copy.instructionBefore}{' '}
+        <b>{flow?.maskedContact || copy.fallbackContact}</b>
         {copy.instructionAfter}
       </p>
 

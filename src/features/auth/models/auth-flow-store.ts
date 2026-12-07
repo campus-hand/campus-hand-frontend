@@ -24,7 +24,9 @@ export interface AuthFlowState {
   reason?: 'unverified';
   /** The other signed-in device, for the one-device-at-a-time screen. */
   device?: DeviceSummary;
-  maskedEmail?: string;
+  /** Where the takeover code went, masked: "n•••@gmail.com" or "+256 7•• ••• 456". */
+  takeoverChannel?: CodeChannel;
+  maskedContact?: string;
 }
 
 type Listener = () => void;

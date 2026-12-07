@@ -23,6 +23,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <ThemePill />
           </div>
           <main id="main">{children}</main>
+          {/* Cloudflare shows a "verify you are human" box here only when it needs one. */}
+          <div id="bot-check" className="mt-4 flex justify-center empty:hidden" />
         </div>
       </div>
     </div>

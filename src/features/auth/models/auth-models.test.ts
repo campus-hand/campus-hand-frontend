@@ -279,12 +279,10 @@ describe('PreviewAuthClient', () => {
   const email = (value: string) => ({ kind: 'email' as const, value });
 
   it('follows the documented preview rules', async () => {
+    // Like the API: a registered email signs up like any other (never "taken").
     expect(
       await client.signUp({ name: 'N', email: 'taken@x.co', password: 'mango tea at 4pm' }),
-    ).toEqual({
-      ok: false,
-      error: 'email_taken',
-    });
+    ).toEqual({ ok: true, value: undefined });
     expect((await client.signUp({ name: 'N', email: 'a@x.co', password: 'short' })).ok).toBe(false);
     expect(
       (await client.signUp({ name: 'N', email: 'a@x.co', password: 'mango tea at 4pm' })).ok,
@@ -318,7 +316,7 @@ describe('PreviewAuthClient', () => {
       identifier: { kind: 'phone', value: '+256772123000' },
       password: 'x',
     });
-    expect(busy.ok && busy.value.status === 'other_device' && busy.value.maskedEmail).toBe(
+    expect(busy.ok && busy.value.status === 'other_device' && busy.value.maskedContact).toBe(
       'n•••••@gmail.com',
     );
   });

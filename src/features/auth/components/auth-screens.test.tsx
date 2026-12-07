@@ -89,16 +89,29 @@ describe('Sign up', () => {
     expect(JSON.stringify(store.getSnapshot())).not.toContain('mango');
   });
 
-  it('says when the email already has an account and offers to log in', async () => {
+  it('never says an email is taken: a registered email goes on to "Check your email" too', async () => {
     const { user } = renderScreen(<SignUpScreen />);
     await user.type(field('Full name'), 'Nakato Sarah');
     await user.type(field('Email'), 'taken@gmail.com');
     await user.type(field('Password'), 'mango tea at 4pm');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByText('An account already uses this email.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Log in instead' })).toHaveAttribute('href', '/login');
-    expect(router.push).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith('/signup/verify'));
+    expect(screen.queryByText(/already uses this email/)).not.toBeInTheDocument();
+  });
+
+  it('puts a phone number the API refuses on the phone field', async () => {
+    const client = new PreviewAuthClient(0);
+    vi.spyOn(client, 'signUp').mockResolvedValue({ ok: false, error: 'invalid_phone' });
+    const { user } = renderScreen(<SignUpScreen />, { client });
+    await user.type(field('Full name'), 'Nakato Sarah');
+    await user.type(field('Email'), 'nakato@gmail.com');
+    await user.type(field('Password'), 'mango tea at 4pm');
+    await user.type(field(/Phone/), '772 123 456');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByText(/Enter a Ugandan mobile number/)).toBeInTheDocument();
+    expect(field(/Phone/)).toHaveFocus();
   });
 
   it('refills the form when coming back to change the email', () => {
@@ -153,6 +166,13 @@ describe('Check your email', () => {
     );
   });
 
+  it('tells everyone the same thing, account or not', () => {
+    renderScreen(<VerifyEmailScreen />, { flow: flow() });
+    expect(
+      screen.getByText(/If this email already has a Campus Hand account, we emailed it a link/),
+    ).toBeInTheDocument();
+  });
+
   it('says what is wrong with a bad code', async () => {
     const { user } = renderScreen(<VerifyEmailScreen />, { flow: flow() });
     await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
@@ -160,7 +180,7 @@ describe('Check your email', () => {
 
     await user.type(field('Code'), '000000');
     await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
-    expect(await screen.findByText(/That code has expired/)).toBeInTheDocument();
+    expect(await screen.findByText(/That code is incorrect or has expired/)).toBeInTheDocument();
     expect(field('Code')).toHaveFocus();
   });
 
@@ -251,6 +271,18 @@ describe('Log in', () => {
     });
   });
 
+  it("explains Google's ?error= in general words", () => {
+    window.history.replaceState(null, '', '/login?error=account_not_linked');
+    renderScreen(<LogInScreen />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/Log in the way you did before/);
+  });
+
+  it('shows one general message for any other Google error', () => {
+    window.history.replaceState(null, '', '/login?error=state_mismatch');
+    renderScreen(<LogInScreen />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/couldn't sign you in with Google/);
+  });
+
   it('goes to the other-device screen when another device is signed in', async () => {
     const { store } = await logIn('0772 123 000');
     expect(router.push).toHaveBeenCalledWith('/login/other-device');
@@ -279,7 +311,8 @@ describe('Log in', () => {
 describe('Signed in on another device', () => {
   const flow: AuthFlowState = {
     identifier: { kind: 'email', value: 'nakato@gmail.com' },
-    maskedEmail: 'n•••••@gmail.com',
+    takeoverChannel: 'email',
+    maskedContact: 'n•••••@gmail.com',
     device: {
       name: 'Tecno Spark 20, Chrome',
       lastActiveAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
@@ -299,13 +332,21 @@ describe('Signed in on another device', () => {
     expect(screen.getByText('n•••••@gmail.com')).toBeInTheDocument();
   });
 
+  it('says the code was texted when the account has only a confirmed phone', () => {
+    renderScreen(<OtherDeviceScreen />, {
+      flow: { ...flow, takeoverChannel: 'sms', maskedContact: '+256 7•• ••• 456' },
+    });
+    expect(screen.getByText(/enter the code we texted to/)).toBeInTheDocument();
+    expect(screen.getByText('+256 7•• ••• 456')).toBeInTheDocument();
+  });
+
   it('signs the other device out with the right code', async () => {
     const { user, store } = renderScreen(<OtherDeviceScreen />, { flow });
     await user.type(field('Code'), '111111');
     await user.click(
       screen.getByRole('button', { name: 'Sign out the other device and continue' }),
     );
-    expect(await screen.findByText(/That code isn't right/)).toBeInTheDocument();
+    expect(await screen.findByText(/That code is incorrect or has expired/)).toBeInTheDocument();
 
     await user.clear(field('Code'));
     await user.type(field('Code'), '123456');

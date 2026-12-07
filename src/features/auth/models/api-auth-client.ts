@@ -9,6 +9,7 @@ import {
   type VerifyInput,
 } from './auth-client';
 import type { CodeChannel } from './auth-flow-store';
+import { type BotCheck, noBotCheck } from './bot-check';
 import type { Identifier } from './contact';
 import type { DeviceSummary } from './device-session';
 
@@ -16,26 +17,35 @@ type Fetcher = (input: string, init: RequestInit) => Promise<Response>;
 
 /** Server error codes (Better Auth style) mapped to what the screens show. */
 const ERROR_CODES: Record<string, AuthErrorCode> = {
-  USER_ALREADY_EXISTS: 'email_taken',
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'email_taken',
   INVALID_EMAIL_OR_PASSWORD: 'invalid_credentials',
   INVALID_PHONE_NUMBER_OR_PASSWORD: 'invalid_credentials',
   INVALID_OTP: 'invalid_code',
-  INVALID_CODE: 'invalid_code',
   OTP_EXPIRED: 'expired_code',
-  CODE_EXPIRED: 'expired_code',
+  OTP_NOT_FOUND: 'expired_code',
   TOO_MANY_ATTEMPTS: 'too_many_attempts',
   PASSWORD_TOO_SHORT: 'weak_password',
-  PASSWORD_TOO_WEAK: 'weak_password',
+  INVALID_PHONE_NUMBER: 'invalid_phone',
+  MISSING_RESPONSE: 'bot_check',
+  VERIFICATION_FAILED: 'bot_check',
 };
 
+/** Routes the API bot-checks (Turnstile); they get a fresh token each time. */
+const BOT_CHECKED = new Set([
+  '/sign-up/email',
+  '/sign-in/email',
+  '/sign-in/phone-number',
+  '/forget-password/email-otp',
+  '/email-otp/send-verification-otp',
+  '/phone-number/send-otp',
+  '/phone-number/request-password-reset',
+]);
+
 /**
- * Talks to the Campus Hand API's /api/auth routes (Better Auth in NestJS).
- *
- * TODO(backend): the paths and bodies follow Better Auth's email+password,
- * email-otp and phone-number plugins. Confirm them when the API's sign-in
- * feature is built; /device/take-over and the OTHER_DEVICE_ACTIVE response are
- * Campus Hand additions for one device at a time.
+ * Talks to the Campus Hand API's /api/auth routes (Better Auth in NestJS,
+ * campus-hand-backend src/auth/create-auth.ts). Campus Hand additions:
+ * EMAIL_NOT_VERIFIED and OTHER_DEVICE_ACTIVE on log-in, /device/take-over,
+ * and `email` on the SMS routes while finishing sign-up (the API only texts
+ * the phone typed in that sign-up form).
  */
 export class ApiAuthClient implements AuthClient {
   readonly mode = 'api' as const;
@@ -44,6 +54,7 @@ export class ApiAuthClient implements AuthClient {
     private readonly apiUrl: string,
     private readonly siteUrl: string,
     private readonly fetcher: Fetcher = (input, init) => fetch(input, init),
+    private readonly botCheck: BotCheck = noBotCheck,
   ) {}
 
   async signUp(input: SignUpInput): Promise<AuthResult> {
@@ -63,7 +74,10 @@ export class ApiAuthClient implements AuthClient {
   }): Promise<AuthResult> {
     const result =
       input.channel === 'sms'
-        ? await this.post('/phone-number/send-otp', { phoneNumber: input.phone })
+        ? await this.post('/phone-number/send-otp', {
+            phoneNumber: input.phone,
+            email: input.email,
+          })
         : await this.post('/email-otp/send-verification-otp', {
             email: input.email,
             type: 'email-verification',
@@ -74,7 +88,11 @@ export class ApiAuthClient implements AuthClient {
   async verifyContact(input: VerifyInput): Promise<AuthResult> {
     const result =
       input.channel === 'sms'
-        ? await this.post('/phone-number/verify', { phoneNumber: input.phone, code: input.code })
+        ? await this.post('/phone-number/verify', {
+            phoneNumber: input.phone,
+            code: input.code,
+            email: input.email,
+          })
         : await this.post('/email-otp/verify-email', { email: input.email, otp: input.code });
     return result.ok ? ok() : result;
   }
@@ -101,10 +119,13 @@ export class ApiAuthClient implements AuthClient {
       return ok({ status: 'verify_email', email });
     }
     if (code === 'OTHER_DEVICE_ACTIVE' && data?.device) {
+      const sms = data.sentTo === 'sms';
+      const masked = sms ? data.maskedPhone : data.maskedEmail;
       return ok({
         status: 'other_device',
         device: data.device as DeviceSummary,
-        maskedEmail: typeof data.maskedEmail === 'string' ? data.maskedEmail : '',
+        channel: sms ? 'sms' : 'email',
+        maskedContact: typeof masked === 'string' ? masked : '',
       });
     }
     return ApiAuthClient.failure(response, data);
@@ -160,7 +181,10 @@ export class ApiAuthClient implements AuthClient {
 
   /** Maps an error response to a screen error. */
   static failure(response: Response, data: Record<string, unknown> | null): AuthResult<never> {
-    const retryAfter = Number(response.headers.get('retry-after')) || undefined;
+    // Better Auth's rate limit sends X-Retry-After.
+    const retryAfter =
+      Number(response.headers.get('x-retry-after') ?? response.headers.get('retry-after')) ||
+      undefined;
     const mapped = ERROR_CODES[ApiAuthClient.code(data) ?? ''];
     if (mapped) return fail(mapped, retryAfter);
     if (response.status === 429) return fail('too_many_attempts', retryAfter);
@@ -177,10 +201,14 @@ export class ApiAuthClient implements AuthClient {
 
   private async send(path: string, body: unknown): Promise<Response | null> {
     try {
+      const token = BOT_CHECKED.has(path) ? await this.botCheck.token() : undefined;
       return await this.fetcher(`${this.apiUrl}/api/auth${path}`, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { 'x-captcha-response': token } : {}),
+        },
         body: JSON.stringify(body),
       });
     } catch {

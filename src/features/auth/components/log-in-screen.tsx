@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { SiteRoutes } from '@/lib/routes';
-import { authContent } from '../content/auth-content';
+import { authContent, googleErrorMessage } from '../content/auth-content';
 import {
   type FieldErrors,
   LogInDetails,
@@ -15,7 +15,7 @@ import {
 import { SignInIdentifier } from '../models/contact';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
-import { useAuthClient, useAuthFlow, useRequest, useReturnTo } from './auth-hooks';
+import { useAuthClient, useAuthFlow, useRequest, useReturnTo, useSignInError } from './auth-hooks';
 import {
   AuthCard,
   AuthHeading,
@@ -37,6 +37,7 @@ export function LogInScreen() {
   const returnTo = useReturnTo();
   const { store } = useAuthFlow();
   const google = useGoogleSignIn();
+  const googleError = useSignInError();
   const { pending, error, run } = useRequest();
   const [values, setValues] = useState<Record<LogInField, string>>({
     identifier: '',
@@ -81,7 +82,8 @@ export function LogInScreen() {
       store?.start({
         identifier,
         device: outcome.device,
-        maskedEmail: outcome.maskedEmail,
+        takeoverChannel: outcome.channel,
+        maskedContact: outcome.maskedContact,
         codeSentAt: systemClock.now(),
       });
       router.push(ReturnTo.append(SiteRoutes.otherDevice, returnTo));
@@ -100,6 +102,7 @@ export function LogInScreen() {
   return (
     <AuthCard>
       <AuthHeading title={copy.title}>{copy.lead}</AuthHeading>
+      {googleError ? <Notice tone="error">{googleErrorMessage(googleError)}</Notice> : null}
 
       <GoogleButton onClick={google.start} pending={google.pending}>
         {copy.google}

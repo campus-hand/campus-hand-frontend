@@ -40,19 +40,26 @@ describe('ApiAuthClient', () => {
   });
 
   it('maps server error codes to screen errors', async () => {
-    capture('/sign-up/email', () =>
-      HttpResponse.json({ code: 'USER_ALREADY_EXISTS' }, { status: 422 }),
-    );
-    expect(await client.signUp({ name: 'N', email: 'a@b.co', password: 'x' })).toEqual({
-      ok: false,
-      error: 'email_taken',
-    });
+    const cases: [string, string][] = [
+      ['INVALID_PHONE_NUMBER', 'invalid_phone'],
+      ['OTP_NOT_FOUND', 'expired_code'],
+      ['MISSING_RESPONSE', 'bot_check'],
+      ['VERIFICATION_FAILED', 'bot_check'],
+      ['PASSWORD_TOO_SHORT', 'weak_password'],
+    ];
+    for (const [code, error] of cases) {
+      capture('/sign-up/email', () => HttpResponse.json({ code }, { status: 400 }));
+      expect(await client.signUp({ name: 'N', email: 'a@b.co', password: 'x' })).toEqual({
+        ok: false,
+        error,
+      });
+    }
   });
 
-  it('reads Retry-After on 429 and falls back on unknown errors', async () => {
+  it('reads X-Retry-After on 429 and falls back on unknown errors', async () => {
     capture(
       '/email-otp/verify-email',
-      () => new HttpResponse(null, { status: 429, headers: { 'retry-after': '120' } }),
+      () => new HttpResponse(null, { status: 429, headers: { 'x-retry-after': '120' } }),
     );
     expect(
       await client.verifyContact({ channel: 'email', email: 'a@b.co', code: '123456' }),
@@ -81,7 +88,8 @@ describe('ApiAuthClient', () => {
     await client.sendVerificationCode({ channel: 'email', email: 'a@b.co' });
     await client.sendVerificationCode({ channel: 'sms', email: 'a@b.co', phone: '+256772123456' });
     expect(emailBodies[0]).toEqual({ email: 'a@b.co', type: 'email-verification' });
-    expect(smsBodies[0]).toEqual({ phoneNumber: '+256772123456' });
+    // The API only texts the phone typed in this sign-up, so it needs the email too.
+    expect(smsBodies[0]).toEqual({ phoneNumber: '+256772123456', email: 'a@b.co' });
   });
 
   it('logs in by email or phone', async () => {
@@ -112,13 +120,29 @@ describe('ApiAuthClient', () => {
     const device = { name: 'Tecno Spark 20, Chrome', lastActiveAt: '2026-11-10T10:00:00Z' };
     capture('/sign-in/email', () =>
       HttpResponse.json(
-        { code: 'OTHER_DEVICE_ACTIVE', device, maskedEmail: 'n•••••@gmail.com' },
-        { status: 409 },
+        { code: 'OTHER_DEVICE_ACTIVE', device, sentTo: 'email', maskedEmail: 'n•••@gmail.com' },
+        { status: 403 },
       ),
     );
     expect(await client.logIn({ identifier: email, password: 'pw', remember: true })).toEqual({
       ok: true,
-      value: { status: 'other_device', device, maskedEmail: 'n•••••@gmail.com' },
+      value: { status: 'other_device', device, channel: 'email', maskedContact: 'n•••@gmail.com' },
+    });
+
+    capture('/sign-in/phone-number', () =>
+      HttpResponse.json(
+        { code: 'OTHER_DEVICE_ACTIVE', device, sentTo: 'sms', maskedPhone: '+256 7•• ••• 456' },
+        { status: 403 },
+      ),
+    );
+    expect(await client.logIn({ identifier: phone, password: 'pw', remember: true })).toEqual({
+      ok: true,
+      value: {
+        status: 'other_device',
+        device,
+        channel: 'sms',
+        maskedContact: '+256 7•• ••• 456',
+      },
     });
 
     capture('/sign-in/email', () =>
@@ -168,6 +192,41 @@ describe('ApiAuthClient', () => {
 
     capture('/sign-in/social', () => HttpResponse.json({}));
     expect(await client.googleSignInUrl('/')).toEqual({ ok: false, error: 'unknown' });
+  });
+
+  it('confirms by SMS with the sign-up email (the API only texts that sign-up phone)', async () => {
+    const bodies = capture('/phone-number/verify');
+    await client.verifyContact({
+      channel: 'sms',
+      email: 'a@b.co',
+      phone: '+256772123456',
+      code: '519384',
+    });
+    expect(bodies[0]).toEqual({ phoneNumber: '+256772123456', code: '519384', email: 'a@b.co' });
+  });
+
+  it('sends a fresh bot-check token only on the routes the API checks', async () => {
+    const headers: Record<string, string | null> = {};
+    for (const path of ['/sign-up/email', '/sign-in/email', '/email-otp/verify-email']) {
+      server.use(
+        http.post(auth(path), ({ request }) => {
+          headers[path] = request.headers.get('x-captcha-response');
+          return HttpResponse.json({});
+        }),
+      );
+    }
+    let n = 0;
+    const checked = new ApiAuthClient(API, 'https://x', undefined, {
+      token: () => Promise.resolve(`token-${++n}`),
+    });
+    await checked.signUp({ name: 'N', email: 'a@b.co', password: 'x' });
+    await checked.logIn({ identifier: email, password: 'pw', remember: true });
+    await checked.verifyContact({ channel: 'email', email: 'a@b.co', code: '123456' });
+    expect(headers).toEqual({
+      '/sign-up/email': 'token-1',
+      '/sign-in/email': 'token-2',
+      '/email-otp/verify-email': null,
+    });
   });
 
   it('reports a network error when the request cannot be made', async () => {
