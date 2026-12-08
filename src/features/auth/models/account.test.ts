@@ -152,6 +152,31 @@ describe('PreviewAuthClient with a session', () => {
     expect(session.read()).toEqual({ email, emailVerified: true, phone: '+256772123456' });
   });
 
+  it('swaps an unconfirmed email like the API, and refuses a confirmed one or no session', async () => {
+    const session = new PreviewSession(new MemoryStorage());
+    const client = new PreviewAuthClient(0, undefined, session);
+    expect(await client.changeEmail({ newEmail: 'b@gmail.com' })).toEqual({
+      ok: false,
+      error: 'signed_out',
+    });
+
+    session.save({ email: 'a@gmal.com', emailVerified: false, phone: '+256772123456' });
+    expect((await client.changeEmail({ newEmail: 'a@gmail.com' })).ok).toBe(true);
+    expect(session.read()).toEqual({
+      email: 'a@gmail.com',
+      emailVerified: false,
+      phone: '+256772123456',
+    });
+
+    session.save({ email: 'a@gmail.com', emailVerified: true });
+    expect(await client.changeEmail({ newEmail: 'c@gmail.com' })).toEqual({
+      ok: false,
+      error: 'email_confirmed',
+    });
+    // Without a session store (unit tests of the screens) it just says yes.
+    expect((await new PreviewAuthClient(0).changeEmail({ newEmail: 'd@gmail.com' })).ok).toBe(true);
+  });
+
   it('starts fresh for a different email', async () => {
     const session = new PreviewSession(new MemoryStorage());
     session.save({ email: 'old@gmail.com', emailVerified: true, phone: '+256772123456' });

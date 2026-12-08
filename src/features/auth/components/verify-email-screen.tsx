@@ -140,6 +140,12 @@ export function VerifyEmailScreen() {
             {copy.confirmSend}
           </SubmitButton>
         </form>
+        <p className="text-mute text-[16px]">
+          {authContent.emailNudge.wrongEmail}{' '}
+          <a href={ReturnTo.append(SiteRoutes.changeEmail, returnTo)} className="auth-link">
+            {copy.changeIt}
+          </a>
+        </p>
         {client.mode === 'preview' ? <PreviewTips /> : null}
       </AuthCard>
     );
@@ -204,8 +210,14 @@ export function VerifyEmailScreen() {
       <ErrorNotice error={resend.error} />
 
       {confirming ? (
-        // The account's email can't be changed from here, so no "Change it" link.
-        <Notice>{copy.confirmHelp}</Notice>
+        // Signed in already: fixing a typo swaps the account's email (not a new sign-up).
+        <Notice>
+          {copy.confirmHelpBefore}{' '}
+          <a href={ReturnTo.append(SiteRoutes.changeEmail, returnTo)} className="auth-link">
+            {copy.changeIt}
+          </a>
+          .
+        </Notice>
       ) : (
         <Notice>
           {channel === 'sms' ? copy.helpSmsBefore : copy.helpEmailBefore}{' '}

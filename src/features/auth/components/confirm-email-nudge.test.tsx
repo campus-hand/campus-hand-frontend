@@ -20,13 +20,17 @@ class MemoryStorage implements PreferenceStorage {
 
 const unconfirmed = new Account('id-1', 'Nakato Sarah', 'nakato@gmail.com', false, '+256772123456');
 
-function renderNudge(account: Account | null, snooze = new EmailNudgeSnooze(new MemoryStorage())) {
+function renderNudge(
+  account: Account | null,
+  snooze = new EmailNudgeSnooze(new MemoryStorage()),
+  variant: 'panel' | 'slim' = 'panel',
+) {
   const source: AccountSource = { current: () => Promise.resolve(account) };
   const store = new AuthFlowStore(new MemoryStorage());
   const user = userEvent.setup();
   const view = render(
     <AuthProvider accountSource={source} flowStore={store}>
-      <ConfirmEmailNudge snooze={snooze} />
+      <ConfirmEmailNudge snooze={snooze} variant={variant} />
     </AuthProvider>,
   );
   return { user, store, snooze, view };
@@ -40,8 +44,29 @@ describe('ConfirmEmailNudge', () => {
     renderNudge(unconfirmed);
     expect(await screen.findByRole('heading', { name: 'Confirm your email' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Confirm your email' })).toHaveTextContent(
-      'nakato@gmail.com',
+      'So you can log in with nakato@gmail.com and reset your password if you forget it.',
     );
+  });
+
+  it('"Change it" opens the change-email screen and comes back to this page', async () => {
+    window.history.replaceState(null, '', '/blog?topic=fees');
+    const { user } = renderNudge(unconfirmed);
+    expect(await screen.findByText('Wrong email?')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Change it' }));
+    expect(router.push).toHaveBeenCalledWith('/change-email?returnTo=%2Fblog%3Ftopic%3Dfees');
+  });
+
+  it('is one slim line on full-screen pages like the reader', async () => {
+    window.history.replaceState(null, '', '/read/pp1');
+    const { user, store } = renderNudge(unconfirmed, undefined, 'slim');
+    const banner = await screen.findByRole('region', { name: 'Confirm your email' });
+    expect(banner).toHaveTextContent('nakato@gmail.com');
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm email' }));
+    expect(store.getSnapshot()?.reason).toBe('confirm');
+    expect(router.push).toHaveBeenCalledWith('/signup/verify?returnTo=%2Fread%2Fpp1');
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('shows nothing when signed out or already confirmed', async () => {

@@ -229,6 +229,44 @@ describe('ApiAuthClient', () => {
     });
   });
 
+  it('changes an unconfirmed email (bot-checked) and maps its refusals', async () => {
+    let token: string | null = null;
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(auth('/change-email'), async ({ request }) => {
+        token = request.headers.get('x-captcha-response');
+        bodies.push(await request.json());
+        return HttpResponse.json({ status: true });
+      }),
+    );
+    const checked = new ApiAuthClient(API, 'https://x', undefined, {
+      token: () => Promise.resolve('token-1'),
+    });
+    expect((await checked.changeEmail({ newEmail: 'a@gmail.com' })).ok).toBe(true);
+    expect(bodies).toEqual([{ newEmail: 'a@gmail.com' }]);
+    expect(token).toBe('token-1');
+
+    server.use(
+      http.post(auth('/change-email'), () =>
+        HttpResponse.json({ code: 'EMAIL_ALREADY_CONFIRMED' }, { status: 403 }),
+      ),
+    );
+    expect(await client.changeEmail({ newEmail: 'a@gmail.com' })).toEqual({
+      ok: false,
+      error: 'email_confirmed',
+    });
+
+    server.use(
+      http.post(auth('/change-email'), () =>
+        HttpResponse.json({ code: 'UNAUTHORIZED' }, { status: 401 }),
+      ),
+    );
+    expect(await client.changeEmail({ newEmail: 'a@gmail.com' })).toEqual({
+      ok: false,
+      error: 'signed_out',
+    });
+  });
+
   it('reports a network error when the request cannot be made', async () => {
     const offline = new ApiAuthClient(API, 'https://x', () =>
       Promise.reject(new TypeError('offline')),

@@ -3,7 +3,12 @@ import { SiteRoutes } from '@/lib/routes';
 const BASE = 'https://campushand.invalid';
 
 /** Auth screens are never a destination after signing in. */
-const AUTH_PATHS = [SiteRoutes.signup, SiteRoutes.login, SiteRoutes.forgotPassword];
+const AUTH_PATHS = [
+  SiteRoutes.signup,
+  SiteRoutes.login,
+  SiteRoutes.forgotPassword,
+  SiteRoutes.changeEmail,
+];
 
 /**
  * Where to send someone after they sign up or log in: the note or page that
@@ -12,20 +17,25 @@ const AUTH_PATHS = [SiteRoutes.signup, SiteRoutes.login, SiteRoutes.forgotPasswo
  */
 export class ReturnTo {
   static readonly PARAM = 'returnTo';
+  /**
+   * Where to go when nothing asked: the student's Home in the app, where a
+   * person who confirmed by SMS sees the "Confirm your email" panel.
+   */
+  static readonly DEFAULT = SiteRoutes.appHome;
 
   static sanitise(value: string | null | undefined): string {
     if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
-      return SiteRoutes.home;
+      return ReturnTo.DEFAULT;
     }
     let url: URL;
     try {
       url = new URL(value, BASE);
     } catch {
-      return SiteRoutes.home;
+      return ReturnTo.DEFAULT;
     }
-    if (url.origin !== BASE) return SiteRoutes.home;
+    if (url.origin !== BASE) return ReturnTo.DEFAULT;
     if (AUTH_PATHS.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`))) {
-      return SiteRoutes.home;
+      return ReturnTo.DEFAULT;
     }
     return `${url.pathname}${url.search}${url.hash}`;
   }
@@ -35,10 +45,10 @@ export class ReturnTo {
     return ReturnTo.sanitise(new URLSearchParams(search).get(ReturnTo.PARAM));
   }
 
-  /** Adds ?returnTo= to an auth link, leaving it off when it would just go home. */
+  /** Adds ?returnTo= to an auth link, leaving it off when it would just go to the default. */
   static append(path: string, returnTo: string): string {
     const safe = ReturnTo.sanitise(returnTo);
-    if (safe === SiteRoutes.home) return path;
+    if (safe === ReturnTo.DEFAULT) return path;
     return `${path}?${ReturnTo.PARAM}=${encodeURIComponent(safe)}`;
   }
 }

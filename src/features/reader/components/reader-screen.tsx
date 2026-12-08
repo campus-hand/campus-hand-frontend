@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ConfirmEmailNudge } from '@/features/auth/components/confirm-email-nudge';
 import { MageziChat } from '@/features/magezi/components/magezi-chat';
 import { MageziIcon } from '@/features/landing/icons/magezi-icon';
 import {
@@ -170,6 +171,8 @@ export function ReaderScreen({
           Download, {resource.sizeLabel}
         </button>
       </header>
+      {/* Slim, and outside the sticky bar, so it scrolls away instead of covering the note. */}
+      <ConfirmEmailNudge variant="slim" />
 
       <div className="flex flex-1 lg:grid lg:grid-cols-[150px_1fr_440px]">
         {/* Page thumbnails (desktop) */}

@@ -93,6 +93,18 @@ export class PreviewAuthClient implements AuthClient {
     return this.checkCode(input.code);
   }
 
+  /** Like the API: swaps an unconfirmed email; refuses a confirmed one. */
+  async changeEmail(input: { newEmail: string }): Promise<AuthResult> {
+    await this.wait();
+    const current = this.session?.read();
+    if (this.session && !current) return fail('signed_out');
+    if (current?.emailVerified) return fail('email_confirmed');
+    if (current && this.session) {
+      this.session.save({ ...current, email: input.newEmail, emailVerified: false });
+    }
+    return ok();
+  }
+
   async googleSignInUrl(): Promise<AuthResult<string>> {
     await this.wait();
     return fail('not_available');

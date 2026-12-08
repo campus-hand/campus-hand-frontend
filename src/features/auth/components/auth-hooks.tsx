@@ -8,7 +8,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { SiteRoutes } from '@/lib/routes';
 import { type Account, type AccountSource, createAccountSource } from '../models/account';
 import type { AuthClient, AuthErrorCode, AuthResult } from '../models/auth-client';
 import { AuthFlowStore, type AuthFlowState } from '../models/auth-flow-store';
@@ -54,14 +53,14 @@ export function useAuthClient(): AuthClient {
 }
 
 /**
- * The signed-in account, read after the page loads (null until then, when
- * signed out, or when the API can't say). Read again each time the component
- * mounts or comes back into view, so it is fresh after confirming an email.
+ * The signed-in account, read after the page loads: `undefined` until then,
+ * `null` when signed out (or the API can't say). Read again each time the
+ * component mounts or comes back into view, so it is fresh after a change.
  */
-export function useAccount(): Account | null {
+export function useAccount(): Account | null | undefined {
   const injected = useContext(AccountSourceContext);
   const source = injected ?? (defaultAccountSource ??= createAccountSource());
-  const [account, setAccount] = useState<Account | null>(null);
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
 
   useEffect(() => {
     let live = true;
@@ -109,7 +108,7 @@ export function useReturnTo(): string {
   return useSyncExternalStore(
     noSubscribe,
     () => ReturnTo.fromSearch(window.location.search),
-    () => SiteRoutes.home,
+    () => ReturnTo.DEFAULT,
   );
 }
 

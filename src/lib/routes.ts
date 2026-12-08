@@ -11,6 +11,8 @@ export class SiteRoutes {
   static readonly otherDevice = '/login/other-device';
   static readonly forgotPassword = '/forgot-password';
   static readonly resetPassword = '/forgot-password/reset';
+  /** Fix a typo in an email that was never confirmed (signed in by SMS). */
+  static readonly changeEmail = '/change-email';
   static readonly courseUnits = '/course-units';
   /** The signed-in student's dashboard. */
   static readonly appHome = '/home';

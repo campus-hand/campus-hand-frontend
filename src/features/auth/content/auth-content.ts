@@ -74,7 +74,7 @@ export const authContent = {
     confirmLeadAfter: '. Enter it on the next step.', // TODO(content)
     confirmSend: 'Email me a code', // TODO(content)
     confirmSending: 'Sending the code…', // TODO(content)
-    confirmHelp: 'Not there? Check Spam and Promotions, or resend it.', // TODO(content)
+    confirmHelpBefore: 'Not there? Check Spam and Promotions. Wrong email?', // TODO(content)
     missingTitle: 'Start again', // TODO(content)
     missingText:
       "We can't tell which email to check on this device. Sign up again, or log in if you already have an account.", // TODO(content)
@@ -82,11 +82,31 @@ export const authContent = {
 
   /** Panel at the top of the app for someone signed in whose email is not confirmed. */
   emailNudge: {
-    title: 'Confirm your email', // TODO(content)
-    textBefore: 'Confirm', // TODO(content)
-    textAfter: ' so you can log in with it and get back in if you forget your password.', // TODO(content)
-    confirm: 'Confirm email', // TODO(content)
-    later: 'Not now', // TODO(content)
+    title: 'Confirm your email',
+    textBefore: 'So you can log in with',
+    textAfter: ' and reset your password if you forget it.',
+    confirm: 'Confirm email',
+    later: 'Not now',
+    wrongEmail: 'Wrong email?',
+    changeIt: 'Change it',
+  },
+
+  /** Fixing a typo in an email that was never confirmed (from the nudge or the code screen). */
+  changeEmail: {
+    title: 'Change your email', // TODO(content)
+    leadBefore: 'Now:', // TODO(content)
+    lead: "Type the right address. We'll email a 6-digit code to it.", // TODO(content)
+    label: 'New email',
+    placeholder: 'you@gmail.com',
+    same: "That's the email you have now. Type the right one.", // TODO(content)
+    submit: 'Save and send code', // TODO(content)
+    submitting: 'Saving…', // TODO(content)
+    back: 'Back',
+    signedOutTitle: 'Log in first', // TODO(content)
+    signedOutText: 'Log in to change the email on your account.', // TODO(content)
+    confirmedTitle: 'Your email is confirmed', // TODO(content)
+    confirmedText:
+      "It's confirmed already, so it can't be changed here. Ask us for help if it's wrong.", // TODO(content)
   },
 
   logIn: {
@@ -175,6 +195,8 @@ export const authContent = {
     invalid_phone: 'Enter a Ugandan mobile number like 772 123 456.',
     bot_check: "We couldn't check that you're a person. Refresh the page and try again.",
     not_available: "This isn't switched on yet. Please use your email for now.",
+    signed_out: 'Log in first, then try again.', // TODO(content)
+    email_confirmed: "Your email is confirmed already, so it can't be changed here.", // TODO(content)
     network: "We couldn't reach Campus Hand. Check your connection and try again.",
     unknown: 'Something went wrong on our side. Please try again.',
   } satisfies Record<AuthErrorCode, string>,

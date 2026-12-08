@@ -236,7 +236,7 @@ describe('Check your email', () => {
     });
 
     it('sends nothing until asked, then asks for the code', async () => {
-      window.history.replaceState(null, '', '/signup/verify?returnTo=%2Fhome');
+      window.history.replaceState(null, '', '/signup/verify?returnTo=%2Fblog');
       const client = new PreviewAuthClient(0);
       const send = vi.spyOn(client, 'sendVerificationCode');
       const { user, store } = renderScreen(<VerifyEmailScreen />, {
@@ -247,7 +247,12 @@ describe('Check your email', () => {
       expect(screen.getByRole('heading', { name: 'Confirm your email' })).toBeInTheDocument();
       expect(screen.getByText('nakato.sarah@gmail.com')).toBeInTheDocument();
       expect(screen.queryByText('Step 2 of 2')).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/home');
+      expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/blog');
+      // A typo can be fixed before any code is sent.
+      expect(screen.getByRole('link', { name: 'Change it' })).toHaveAttribute(
+        'href',
+        '/change-email?returnTo=%2Fblog',
+      );
       expect(send).not.toHaveBeenCalled();
 
       await user.click(screen.getByRole('button', { name: 'Email me a code' }));
@@ -261,9 +266,13 @@ describe('Check your email', () => {
       // First send: no "New code sent." and no sign-up wording.
       expect(screen.queryByText('New code sent.')).not.toBeInTheDocument();
       expect(screen.queryByText(/emailed it a link/)).not.toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: 'Change it' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /SMS instead/ })).not.toBeInTheDocument();
-      expect(screen.getByText(/Check Spam and Promotions, or resend it/)).toBeInTheDocument();
+      expect(screen.getByText(/Check Spam and Promotions. Wrong email\?/)).toBeInTheDocument();
+      // Fixing a typo swaps the account's email; it never starts a new sign-up.
+      expect(screen.getByRole('link', { name: 'Change it' })).toHaveAttribute(
+        'href',
+        '/change-email?returnTo=%2Fblog',
+      );
     });
 
     it('goes back to the page it came from once the code is right', async () => {
@@ -451,7 +460,7 @@ describe('Signed in on another device', () => {
     await user.click(
       screen.getByRole('button', { name: 'Sign out the other device and continue' }),
     );
-    expect(router.replace).toHaveBeenCalledWith('/');
+    expect(router.replace).toHaveBeenCalledWith('/home');
     expect(store.getSnapshot()).toBeNull();
   });
 
@@ -505,7 +514,7 @@ describe('Forgot and reset password', () => {
     await user.type(field('New password'), 'Kampala-rain7');
     expect(screen.getByText(/Good. Long phrases like/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save and log in' }));
-    expect(router.replace).toHaveBeenCalledWith('/');
+    expect(router.replace).toHaveBeenCalledWith('/home');
     expect(store.getSnapshot()).toBeNull();
   });
 
