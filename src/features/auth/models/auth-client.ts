@@ -11,6 +11,10 @@ export type AuthErrorCode =
   | 'invalid_phone'
   /** The bot check (Cloudflare Turnstile) failed or could not run. */
   | 'bot_check'
+  /** Needs a session (changing the email) and there isn't one. */
+  | 'signed_out'
+  /** The email is confirmed already, so it can't be swapped. */
+  | 'email_confirmed'
   | 'not_available'
   | 'network'
   | 'unknown';
@@ -79,6 +83,13 @@ export interface AuthClient {
   }): Promise<AuthResult>;
   /** Signs the other device out with the takeover code and signs in here. */
   takeOverDevice(input: { code: string }): Promise<AuthResult>;
+  /**
+   * Signed in with an email that was never confirmed (confirmed by SMS): swap
+   * it for the right one, e.g. to fix a typo. The new address gets a 6-digit
+   * code. An address that already has an account gets the same answer (nothing
+   * changes and no code is sent), so this never says "taken".
+   */
+  changeEmail(input: { newEmail: string }): Promise<AuthResult>;
   /** URL of Google's sign-in page; the browser goes there. */
   googleSignInUrl(returnTo: string): Promise<AuthResult<string>>;
 }

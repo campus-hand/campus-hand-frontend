@@ -8,7 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { SiteRoutes } from '@/lib/routes';
+import { type Account, type AccountSource, createAccountSource } from '../models/account';
 import type { AuthClient, AuthErrorCode, AuthResult } from '../models/auth-client';
 import { AuthFlowStore, type AuthFlowState } from '../models/auth-flow-store';
 import { createAuthClient } from '../models/create-auth-client';
@@ -17,22 +17,30 @@ import { ReturnTo } from '../models/return-to';
 
 const AuthClientContext = createContext<AuthClient | null>(null);
 const FlowStoreContext = createContext<AuthFlowStore | null>(null);
+const AccountSourceContext = createContext<AccountSource | null>(null);
 
 let defaultClient: AuthClient | null = null;
+let defaultAccountSource: AccountSource | null = null;
 
-/** Lets tests hand the screens a fake client and an in-memory flow store. */
+/** Lets tests hand the screens a fake client, account source and an in-memory flow store. */
 export function AuthProvider({
   client,
   flowStore,
+  accountSource,
   children,
 }: {
   client?: AuthClient;
   flowStore?: AuthFlowStore;
+  accountSource?: AccountSource;
   children: ReactNode;
 }) {
   return (
     <AuthClientContext.Provider value={client ?? null}>
-      <FlowStoreContext.Provider value={flowStore ?? null}>{children}</FlowStoreContext.Provider>
+      <FlowStoreContext.Provider value={flowStore ?? null}>
+        <AccountSourceContext.Provider value={accountSource ?? null}>
+          {children}
+        </AccountSourceContext.Provider>
+      </FlowStoreContext.Provider>
     </AuthClientContext.Provider>
   );
 }
@@ -42,6 +50,32 @@ export function useAuthClient(): AuthClient {
   if (injected) return injected;
   defaultClient ??= createAuthClient();
   return defaultClient;
+}
+
+/**
+ * The signed-in account, read after the page loads: `undefined` until then,
+ * `null` when signed out (or the API can't say). Read again each time the
+ * component mounts or comes back into view, so it is fresh after a change.
+ */
+export function useAccount(): Account | null | undefined {
+  const injected = useContext(AccountSourceContext);
+  const source = injected ?? (defaultAccountSource ??= createAccountSource());
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+
+  useEffect(() => {
+    let live = true;
+    source.current().then(
+      (value) => {
+        if (live) setAccount(value);
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [source]);
+
+  return account;
 }
 
 const serverFlow = { subscribe: () => () => {}, getSnapshot: () => undefined };
@@ -74,7 +108,7 @@ export function useReturnTo(): string {
   return useSyncExternalStore(
     noSubscribe,
     () => ReturnTo.fromSearch(window.location.search),
-    () => SiteRoutes.home,
+    () => ReturnTo.DEFAULT,
   );
 }
 
@@ -111,6 +145,11 @@ export interface FormError {
 export function useRequest() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
+
+  // Next keeps a visited screen alive but hidden (React <Activity>) and shows
+  // it again on return. Effects are torn down when it hides, so release a held
+  // "busy" state then; otherwise the screen comes back stuck on its spinner.
+  useEffect(() => () => setPending(false), []);
 
   /**
    * `holdOnSuccess`: stay busy after success because the screen is about to

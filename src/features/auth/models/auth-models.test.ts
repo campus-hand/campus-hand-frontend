@@ -129,12 +129,18 @@ describe('ReturnTo', () => {
     '/login',
     '/signup/verify',
     '/forgot-password/reset',
-  ])('sends %s home instead', (value) => {
-    expect(ReturnTo.sanitise(value)).toBe('/');
+    '/change-email',
+  ])('sends %s to Home in the app instead', (value) => {
+    expect(ReturnTo.sanitise(value)).toBe('/home');
   });
 
-  it('adds ?returnTo= only when it goes somewhere other than home', () => {
-    expect(ReturnTo.append('/login', '/')).toBe('/login');
+  it('keeps the landing page when it asked', () => {
+    expect(ReturnTo.sanitise('/')).toBe('/');
+  });
+
+  it('adds ?returnTo= only when it goes somewhere other than Home', () => {
+    expect(ReturnTo.append('/login', '/home')).toBe('/login');
+    expect(ReturnTo.append('/login', '/')).toBe('/login?returnTo=%2F');
     expect(ReturnTo.append('/login', '/notes/a b')).toBe('/login?returnTo=%2Fnotes%2Fa%2520b');
   });
 });

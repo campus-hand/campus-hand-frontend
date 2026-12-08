@@ -27,10 +27,12 @@ const ERROR_CODES: Record<string, AuthErrorCode> = {
   INVALID_PHONE_NUMBER: 'invalid_phone',
   MISSING_RESPONSE: 'bot_check',
   VERIFICATION_FAILED: 'bot_check',
+  EMAIL_ALREADY_CONFIRMED: 'email_confirmed',
 };
 
 /** Routes the API bot-checks (Turnstile); they get a fresh token each time. */
 const BOT_CHECKED = new Set([
+  '/change-email',
   '/sign-up/email',
   '/sign-in/email',
   '/sign-in/phone-number',
@@ -168,6 +170,11 @@ export class ApiAuthClient implements AuthClient {
     return result.ok ? ok() : result;
   }
 
+  async changeEmail(input: { newEmail: string }): Promise<AuthResult> {
+    const result = await this.post('/change-email', { newEmail: input.newEmail });
+    return result.ok ? ok() : result;
+  }
+
   async googleSignInUrl(returnTo: string): Promise<AuthResult<string>> {
     const result = await this.post('/sign-in/social', {
       provider: 'google',
@@ -188,6 +195,7 @@ export class ApiAuthClient implements AuthClient {
     const mapped = ERROR_CODES[ApiAuthClient.code(data) ?? ''];
     if (mapped) return fail(mapped, retryAfter);
     if (response.status === 429) return fail('too_many_attempts', retryAfter);
+    if (response.status === 401) return fail('signed_out');
     if (response.status === 404) return fail('not_available');
     return fail('unknown');
   }
