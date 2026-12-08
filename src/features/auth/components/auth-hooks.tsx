@@ -78,6 +78,15 @@ export function useReturnTo(): string {
   );
 }
 
+/** The ?error= code Google sign-in comes back with (read after hydration, like useReturnTo). */
+export function useSignInError(): string | null {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).get('error'),
+    () => null,
+  );
+}
+
 /** Seconds left before "Resend" works; ticks once a second. */
 export function useResendCountdown(sentAt: number | undefined, clock: Clock = systemClock) {
   const [, tick] = useState(0);

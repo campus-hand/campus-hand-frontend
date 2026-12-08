@@ -71,9 +71,9 @@ export function SignUpScreen() {
     const input = checked.value;
     const result = await run(() => client.signUp(input), { holdOnSuccess: true });
     if (!result.ok) {
-      if (result.error === 'email_taken') {
-        setErrors({ email: authContent.errors.email_taken });
-        document.getElementById('signup-email')?.focus();
+      if (result.error === 'invalid_phone') {
+        setErrors({ phone: authContent.errors.invalid_phone });
+        document.getElementById('signup-phone')?.focus();
       }
       return;
     }
@@ -123,13 +123,6 @@ export function SignUpScreen() {
           error={errors.email}
           hint={copy.emailHint}
         />
-        {errors.email === authContent.errors.email_taken ? (
-          <p className="-mt-3 text-[15px]">
-            <Link href={loginHref} className="auth-link">
-              {copy.emailTakenAction}
-            </Link>
-          </p>
-        ) : null}
         <PasswordField
           id="signup-password"
           label={copy.passwordLabel}
@@ -160,7 +153,7 @@ export function SignUpScreen() {
           hint={copy.phoneHint}
         />
 
-        {error && error.code !== 'email_taken' ? <ErrorNotice error={error} /> : null}
+        {error && error.code !== 'invalid_phone' ? <ErrorNotice error={error} /> : null}
 
         <SubmitButton pending={pending} pendingLabel={copy.submitting}>
           {copy.submit}

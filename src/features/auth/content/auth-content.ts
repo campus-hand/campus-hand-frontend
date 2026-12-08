@@ -43,7 +43,6 @@ export const authContent = {
     privacy: 'Privacy Policy',
     haveAccount: 'Already have an account?',
     logIn: 'Log in',
-    emailTakenAction: 'Log in instead', // TODO(content)
   },
 
   verify: {
@@ -54,6 +53,8 @@ export const authContent = {
     sentEmailBefore: 'We sent a 6-digit code to',
     sentSmsBefore: 'We sent a 6-digit code by SMS to', // TODO(content)
     sentAfter: '. It works for 10 minutes.',
+    existingNote:
+      'If this email already has a Campus Hand account, we emailed it a link to log in instead of a code.', // TODO(content)
     unverifiedNote:
       'Confirm your email to finish setting up your account. We just sent you a new code.', // TODO(content)
     codeLabel: 'Code',
@@ -94,6 +95,8 @@ export const authContent = {
     title: ["You're signed in", 'on another device'],
     lead: 'Campus Hand stays on one device at a time, so your offline notes stay safe.',
     instructionBefore: 'To sign it out and continue here, enter the code we sent to',
+    instructionSmsBefore: 'To sign it out and continue here, enter the code we texted to', // TODO(content)
+    fallbackContact: 'your email', // TODO(content)
     instructionAfter: ". You don't need the other phone.",
     codeLabel: 'Code',
     submit: 'Sign out the other device and continue',
@@ -144,24 +147,35 @@ export const authContent = {
   },
 
   errors: {
-    email_taken: 'An account already uses this email.',
     invalid_credentials:
       "That email or phone and password don't match. Check them, or reset your password.",
-    invalid_code: "That code isn't right. Check the newest message and try again.",
-    expired_code: 'That code has expired. Send a new one and try again.',
+    // One message for both, so a code's state isn't given away.
+    invalid_code:
+      'That code is incorrect or has expired. Check the newest message, or send a new code.',
+    expired_code:
+      'That code is incorrect or has expired. Check the newest message, or send a new code.',
     too_many_attempts: 'Too many tries. Wait a few minutes, then try again.',
     weak_password: 'Choose a stronger password. A short phrase you can remember works well.',
+    invalid_phone: 'Enter a Ugandan mobile number like 772 123 456.',
+    bot_check: "We couldn't check that you're a person. Refresh the page and try again.",
     not_available: "This isn't switched on yet. Please use your email for now.",
     network: "We couldn't reach Campus Hand. Check your connection and try again.",
     unknown: 'Something went wrong on our side. Please try again.',
   } satisfies Record<AuthErrorCode, string>,
+
+  // Shown on the log-in page when Google sends the student back with ?error=.
+  // TODO(content)
+  googleErrors: {
+    account_not_linked:
+      'This email already has a Campus Hand account. Log in the way you did before, with your email or phone and password.',
+    other: "We couldn't sign you in with Google. Please try again, or log in with your email.",
+  },
 
   // Only shown on staging/preview builds (see PreviewAuthClient).
   preview: {
     summary: 'Preview mode: nothing is saved',
     tips: [
       'Any code is wrong except 123456. 000000 has expired; 999999 is too many tries.',
-      'An email with "taken" in it is already used.',
       'A password starting with "wrong" does not match.',
       'Log in with "unverified" in the email to confirm it first, or "busy" to meet the other-device screen.',
     ],
@@ -175,4 +189,11 @@ export function authErrorMessage(error: AuthErrorCode, retryAfterSeconds?: numbe
     return `Too many tries. Wait ${minutes} minute${minutes === 1 ? '' : 's'}, then try again.`; // TODO(content)
   }
   return authContent.errors[error];
+}
+
+/** Message for the ?error= code Google sign-in comes back with; deliberately general. */
+export function googleErrorMessage(code: string): string {
+  return code.toLowerCase() === 'account_not_linked'
+    ? authContent.googleErrors.account_not_linked
+    : authContent.googleErrors.other;
 }

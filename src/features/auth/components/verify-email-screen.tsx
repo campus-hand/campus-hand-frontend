@@ -113,6 +113,8 @@ export function VerifyEmailScreen() {
         </AuthHeading>
       </div>
       {fromLogIn ? <Notice>{copy.unverifiedNote}</Notice> : null}
+      {/* Everyone who signs up reads this, so the screen never says whether an account exists. */}
+      {!fromLogIn && channel === 'email' ? <Notice>{copy.existingNote}</Notice> : null}
 
       <form noValidate onSubmit={submit} className="flex flex-col gap-6">
         <CodeField

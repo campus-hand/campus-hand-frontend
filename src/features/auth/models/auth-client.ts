@@ -3,12 +3,14 @@ import type { Identifier } from './contact';
 import type { DeviceSummary } from './device-session';
 
 export type AuthErrorCode =
-  | 'email_taken'
   | 'invalid_credentials'
   | 'invalid_code'
   | 'expired_code'
   | 'too_many_attempts'
   | 'weak_password'
+  | 'invalid_phone'
+  /** The bot check (Cloudflare Turnstile) failed or could not run. */
+  | 'bot_check'
   | 'not_available'
   | 'network'
   | 'unknown';
@@ -35,8 +37,15 @@ export type LogInOutcome =
   | { status: 'signed_in' }
   /** Account exists but the email was never confirmed; a new code has been sent. */
   | { status: 'verify_email'; email: string }
-  /** Another device is signed in; a code to switch has been emailed. */
-  | { status: 'other_device'; device: DeviceSummary; maskedEmail: string };
+  /** Another device is signed in; a code to switch has been sent by email or SMS. */
+  | {
+      status: 'other_device';
+      device: DeviceSummary;
+      /** Where the takeover code went. */
+      channel: CodeChannel;
+      /** "n•••@gmail.com" or "+256 7•• ••• 456" */
+      maskedContact: string;
+    };
 
 /**
  * Everything the sign-up, log-in and password screens need from the server.
@@ -45,7 +54,10 @@ export type LogInOutcome =
  */
 export interface AuthClient {
   readonly mode: 'api' | 'preview';
-  /** Creates the account and sends the email code. */
+  /**
+   * Creates the account and sends the email code. A registered email gets the
+   * same answer (its owner is emailed instead), so this never says "taken".
+   */
   signUp(input: SignUpInput): Promise<AuthResult>;
   sendVerificationCode(input: {
     channel: CodeChannel;
@@ -65,7 +77,7 @@ export interface AuthClient {
     code: string;
     password: string;
   }): Promise<AuthResult>;
-  /** Signs the other device out with the emailed code and signs in here. */
+  /** Signs the other device out with the takeover code and signs in here. */
   takeOverDevice(input: { code: string }): Promise<AuthResult>;
   /** URL of Google's sign-in page; the browser goes there. */
   googleSignInUrl(returnTo: string): Promise<AuthResult<string>>;

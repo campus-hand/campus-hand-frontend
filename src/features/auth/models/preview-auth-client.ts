@@ -16,7 +16,6 @@ import { PasswordStrength } from './password-strength';
  *
  * Rules (also shown in the preview tips on each screen):
  * - code 123456 works, 000000 has expired, 999999 means too many tries;
- * - an email containing "taken" is already used;
  * - a password starting with "wrong" does not match;
  * - logging in with "unverified" in the email asks to confirm it first;
  * - logging in with "busy" in the email or phone shows the other-device screen.
@@ -32,7 +31,6 @@ export class PreviewAuthClient implements AuthClient {
 
   async signUp(input: SignUpInput): Promise<AuthResult> {
     await this.wait();
-    if (input.email.includes('taken')) return fail('email_taken');
     if (!PasswordStrength.assess(input.password).acceptable) return fail('weak_password');
     return ok();
   }
@@ -61,7 +59,8 @@ export class PreviewAuthClient implements AuthClient {
       const email = identifier.kind === 'email' ? identifier.value : 'nakato.sarah@gmail.com';
       return ok({
         status: 'other_device',
-        maskedEmail: EmailAddress.mask(email),
+        channel: 'email',
+        maskedContact: EmailAddress.mask(email),
         device: {
           name: 'Tecno Spark 20, Chrome',
           lastActiveAt: new Date(this.now() - 2 * 3_600_000).toISOString(),
