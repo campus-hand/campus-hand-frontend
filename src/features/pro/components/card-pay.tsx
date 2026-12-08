@@ -1,7 +1,9 @@
 'use client';
 
 import { Repeat } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
+import { SiteRoutes } from '@/lib/routes';
 import { checkoutContent as copy } from '../content/checkout';
 import type { CheckoutSource } from '../models/checkout';
 import { type Plan, shortDate } from '../models/plan';
@@ -64,9 +66,18 @@ export function CardPay({
             </label>
           </div>
           <p className="text-[15.5px]" aria-live="polite">
-            {renew
-              ? `We charge ${plan.priceLabel} to this card on ${ends}, then every ${plan.period}. You get a reminder 2 days before each charge. Turn it off any time in Settings, under Pro.`
-              : `Pro ends on ${ends} and nothing more is charged. We remind you 2 days before.`}
+            {renew ? (
+              <>
+                We charge {plan.priceLabel} to this card on {ends}, then every {plan.period}. You
+                get a reminder 2 days before each charge. Turn it off any time in{' '}
+                <Link href={SiteRoutes.settingsPro} className="text-link font-bold underline">
+                  Settings, under Pro
+                </Link>
+                .
+              </>
+            ) : (
+              `Pro ends on ${ends} and nothing more is charged. We remind you 2 days before.`
+            )}
           </p>
         </div>
       ) : (

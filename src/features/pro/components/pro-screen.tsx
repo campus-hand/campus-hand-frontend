@@ -65,11 +65,19 @@ export function ProScreen({
         <div className="flex min-w-0 flex-col gap-7">
           <header className="flex flex-col items-start gap-4">
             {hasPro ? (
-              <p className="tag tag-daily h-auto min-h-9 gap-2 px-3.5 text-[15px]">
-                <CircleCheck className="size-4" aria-hidden="true" />
-                {/* TODO(content): what to say about buying more while Pro runs. */}
-                {proUntil ? `You have Pro until ${shortDate(proUntil)}` : 'You have Pro'}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p className="tag tag-daily h-auto min-h-9 gap-2 px-3.5 text-[15px]">
+                  <CircleCheck className="size-4" aria-hidden="true" />
+                  {/* TODO(content): what to say about buying more while Pro runs. */}
+                  {proUntil ? `You have Pro until ${shortDate(proUntil)}` : 'You have Pro'}
+                </p>
+                <Link
+                  href={SiteRoutes.settingsPro}
+                  className="text-link inline-flex min-h-11 items-center text-[15.5px] font-bold underline"
+                >
+                  Manage Pro
+                </Link>
+              </div>
             ) : (
               <p className="tag tag-paper h-auto min-h-9 gap-2 px-3.5 text-[15px]">
                 <Clock className="size-4" aria-hidden="true" />

@@ -6,6 +6,7 @@ import {
   type PaymentLookup,
   PaymentRecord,
 } from './checkout';
+import type { PreviewAutoRenewSource } from './auto-renew';
 import { PlanCatalog } from './plan';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -25,10 +26,16 @@ export class PreviewCheckoutSource implements CheckoutSource {
     private readonly confirmAfterMs = 4_000,
     private readonly now: () => number = () => Date.now(),
     private readonly catalog = new PlanCatalog(),
+    /** Remembers a card that asked to renew, for Settings. */
+    private readonly renewals: PreviewAutoRenewSource | null = null,
   ) {}
 
   async start(request: CheckoutRequest): Promise<CheckoutStart> {
-    const id = `preview-${request.plan.id}-${this.now()}`;
+    const startedAt = this.now();
+    const id = `preview-${request.plan.id}-${startedAt}`;
+    if (request.method === 'card' && request.autoRenew && request.plan.cardRenews) {
+      this.renewals?.remember(request.plan, startedAt);
+    }
     return { ok: true, redirectUrl: SiteRoutes.proConfirmingFor(id) };
   }
 

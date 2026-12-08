@@ -21,6 +21,10 @@ export class SiteRoutes {
   static readonly shelf = '/shelf';
   static readonly studyPlan = '/plan';
   static readonly notifications = '/notifications';
+  /** The signed-in person's settings (Pro and card renewal for now). */
+  static readonly settings = '/settings';
+  /** Settings, scrolled to the Pro section. */
+  static readonly settingsPro = '/settings#pro';
   static courseUnit(id: string): string {
     return `/course-units/${encodeURIComponent(id)}`;
   }

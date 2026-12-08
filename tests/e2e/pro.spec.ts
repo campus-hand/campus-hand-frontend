@@ -84,3 +84,31 @@ test('the confirming page without a payment says it cannot find it', async ({ pa
   await expect(page.getByRole('heading', { name: 'We can’t find this payment' })).toBeVisible();
   await expectNoSeriousAxeIssues(page);
 });
+
+test('a card that renews is turned off in Settings, under Pro', async ({ page }) => {
+  await page.goto('/pro/pay/card?plan=month');
+  await page.getByRole('button', { name: 'Pay UGX 1,500' }).click();
+  await expect(page.getByRole('heading', { name: 'Pro is on' })).toBeVisible({ timeout: 15_000 });
+
+  await page.goto('/pro/pay/card?plan=month');
+  await page.getByRole('link', { name: 'Settings, under Pro' }).click();
+  await expect(page).toHaveURL(/\/settings#pro$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  await expect(page.getByText(/Your card renews Pro, 1 month by itself/)).toBeVisible();
+  await expectNoSeriousAxeIssues(page);
+
+  await page.getByRole('button', { name: 'Turn off automatic renewal' }).click();
+  await expect(page.getByRole('heading', { name: 'Turn off automatic renewal?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Turn it off' }).click();
+  await expect(page.getByRole('heading', { name: 'Automatic renewal is off' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/No card renews your Pro/)).toBeVisible();
+});
+
+test('Settings opens from the profile chip on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/home');
+  await page.getByRole('link', { name: /Settings/ }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByText(/You’re on Free/)).toBeVisible();
+});

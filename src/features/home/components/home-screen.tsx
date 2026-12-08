@@ -74,7 +74,9 @@ export async function HomeScreen() {
               >
                 <Bell className="size-5" aria-hidden="true" />
               </Link>
-              <Avatar initials={viewer.initials} className="size-12" />
+              <Link href={SiteRoutes.settings} aria-label="Settings" className="rounded-full">
+                <Avatar initials={viewer.initials} className="size-12" />
+              </Link>
             </div>
           </header>
 

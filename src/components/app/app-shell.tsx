@@ -1,4 +1,4 @@
-import { ArrowUpFromLine } from 'lucide-react';
+import { ArrowUpFromLine, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
@@ -39,13 +39,18 @@ async function SemesterUnits() {
 async function ViewerChip() {
   const viewer = await getViewer();
   return (
-    <div className="flex items-center gap-3 px-2">
+    <Link
+      href={SiteRoutes.settings}
+      className="hover:bg-paper flex min-h-11 items-center gap-3 rounded-[14px] px-2 py-1.5"
+    >
       <Avatar initials={viewer.initials} />
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-bold">{viewer.name}</p>
-        <p className="text-mute truncate text-[13.5px]">{viewer.statusLabel}</p>
-      </div>
-    </div>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-bold">{viewer.name}</span>
+        <span className="text-mute block truncate text-[13.5px]">{viewer.statusLabel}</span>
+      </span>
+      <Settings className="text-mute size-5 flex-none" aria-hidden="true" />
+      <span className="sr-only">Settings</span>
+    </Link>
   );
 }
 
