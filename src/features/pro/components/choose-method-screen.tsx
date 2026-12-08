@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronRight, Lock, Repeat } from 'lucide-react';
 import Link from 'next/link';
 import { SiteRoutes } from '@/lib/routes';
-import { PAYMENT_METHODS } from '../models/payment';
+import { OFFERED_METHODS } from '../models/payment';
 import type { Plan } from '../models/plan';
 import { MethodIcon, OrderSummary } from './pay-bits';
 
@@ -40,7 +40,7 @@ export function ChooseMethodScreen({ plan }: { plan: Plan }) {
         How do you want to pay?
       </h2>
       <ul className="flex flex-col gap-4">
-        {PAYMENT_METHODS.map((m) => (
+        {OFFERED_METHODS.map((m) => (
           <li key={m.id}>
             <Link
               href={SiteRoutes.proPayWith(m.id, plan.id)}

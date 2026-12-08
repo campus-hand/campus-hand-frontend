@@ -9,8 +9,8 @@ import {
 /**
  * Payments are not live yet: nothing here leaves the browser, and no phone
  * number, tag or card detail is sent anywhere. A request "approves" itself
- * after `approveAfterMs` so the screens can be clicked through.
- * TODO(backend): payments module (Pesapal) behind this interface.
+ * after `approveAfterMs` so the screens can be clicked through. Backs the
+ * Chipper Cash and in-app prompt screens kept for later.
  */
 export class PreviewPaymentSource implements PaymentSource {
   private readonly started = new Map<string, number>();
@@ -42,10 +42,6 @@ export class PreviewPaymentSource implements PaymentSource {
     const waited = this.now() - at;
     if (waited >= APPROVAL_WINDOW_MS) return 'expired';
     return waited >= this.approveAfterMs ? 'paid' : 'pending';
-  }
-
-  async startCard(): Promise<{ redirectUrl: string | null }> {
-    return { redirectUrl: null };
   }
 
   async bankReference(): Promise<string> {

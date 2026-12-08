@@ -15,7 +15,14 @@ export class Plan {
     readonly days: number,
     readonly priceUgx: number,
     private readonly note: string | null,
+    /** A card can renew it by itself; otherwise it is paid once. */
+    readonly cardRenews = false,
   ) {}
+
+  /** The API's code for it: "pro-week", "pro-month", "pro-semester". */
+  get apiCode(): string {
+    return `pro-${this.id}`;
+  }
 
   get priceLabel(): string {
     return ugx(this.priceUgx);
@@ -56,12 +63,19 @@ export class PlanCatalog {
   readonly plans: readonly Plan[];
 
   constructor(content = PLAN_CONTENT) {
-    this.plans = content.map((p) => new Plan(p.id, p.label, p.days, p.priceUgx, p.note));
+    this.plans = content.map(
+      (p) => new Plan(p.id, p.label, p.days, p.priceUgx, p.note, p.cardRenews),
+    );
   }
 
   /** The plan for a ?plan= value; 1 month when missing or unknown. */
   find(id: string | undefined): Plan {
     return this.plans.find((p) => p.id === id) ?? this.plans.find((p) => p.id === 'month')!;
+  }
+
+  /** The plan for an API code ("pro-week"); null when it isn't one of ours. */
+  fromApiCode(code: string): Plan | null {
+    return this.plans.find((p) => p.apiCode === code) ?? null;
   }
 }
 

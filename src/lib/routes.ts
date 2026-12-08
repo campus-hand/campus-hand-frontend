@@ -64,9 +64,18 @@ export class SiteRoutes {
   static proPay(plan: string): string {
     return `/pro/pay?plan=${encodeURIComponent(plan)}`;
   }
-  /** One way to pay ("mobile-money", "card", "chipper", "bank") for a plan. */
+  /** One way to pay ("mobile-money", "card", "bank") for a plan. */
   static proPayWith(method: string, plan: string): string {
     return `/pro/pay/${encodeURIComponent(method)}?plan=${encodeURIComponent(plan)}`;
+  }
+  /**
+   * Where the payment partner sends a student back after paying. The API gives
+   * Pesapal `/pro/confirming`, and Pesapal adds `OrderMerchantReference` (our
+   * payment id) to it; the preview builds the same link.
+   */
+  static readonly proConfirming = '/pro/confirming';
+  static proConfirmingFor(paymentId: string): string {
+    return `/pro/confirming?OrderMerchantReference=${encodeURIComponent(paymentId)}`;
   }
   static readonly universities = '/universities';
   static readonly report = '/report';

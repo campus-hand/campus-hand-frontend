@@ -14,7 +14,7 @@ async function expectNoSeriousAxeIssues(page: Page) {
   }
 }
 
-test('Pro on a phone: pick a plan, choose Mobile Money, approve', async ({ page }) => {
+test('Pro on a phone: pick a plan, Mobile Money on Pesapal, confirmed', async ({ page }) => {
   await page.goto('/pro');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Keep studying with no daily limit' }),
@@ -26,33 +26,39 @@ test('Pro on a phone: pick a plan, choose Mobile Money, approve', async ({ page 
   await page.getByRole('link', { name: 'Choose how to pay' }).click();
   await expect(page).toHaveURL(/\/pro\/pay\?plan=week$/);
   await expect(page.getByRole('heading', { name: 'How do you want to pay?' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Chipper/ })).toHaveCount(0);
   await expectNoSeriousAxeIssues(page);
 
   await page.getByRole('link', { name: /Mobile Money/ }).click();
   await expect(page).toHaveURL(/\/pro\/pay\/mobile-money\?plan=week$/);
-  await page.getByLabel('MTN number').fill('0772 123 456');
-  await page.getByRole('button', { name: 'Send payment request' }).click();
-  await expect(page.getByRole('heading', { name: 'Check your phone' })).toBeVisible();
-  await expect(page.getByText(/Waiting for approval/)).toBeVisible();
-  // The preview approves by itself after a few seconds.
-  await expect(page.getByRole('heading', { name: 'Pro is on' })).toBeVisible({ timeout: 15_000 });
-});
-
-test('bank transfer shows a reference to copy', async ({ page }) => {
-  await page.goto('/pro/pay/bank?plan=month');
-  await expect(page.getByRole('heading', { name: 'Send exactly UGX 1,500' })).toBeVisible();
-  await expect(page.getByText(/^CH-[2-9A-Z]{5}$/)).toBeVisible();
   await expectNoSeriousAxeIssues(page);
-  await page.getByRole('button', { name: "I've sent the money" }).click();
-  await expect(page.getByRole('heading', { name: "We're watching for it" })).toBeVisible();
+  await page.getByLabel('Mobile Money number').fill('0772 123 456');
+  await page.getByRole('button', { name: 'Continue to Pesapal' }).click();
+  // The preview skips the partner's page and comes straight back, like Pesapal's return link.
+  await expect(page).toHaveURL(/\/pro\/confirming\?OrderMerchantReference=preview-week-\d+$/);
+  await expect(page.getByRole('heading', { name: 'Confirming your payment' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pro is on' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/Pro, 1 week is paid\. Pro runs until/)).toBeVisible();
+  await expectNoSeriousAxeIssues(page);
 });
 
-test('card hands over to the payment partner, which is not connected yet', async ({ page }) => {
+test('bank goes to the partner page too', async ({ page }) => {
+  await page.goto('/pro/pay/bank?plan=month');
+  await expect(page.getByRole('heading', { name: 'Pay from your bank' })).toBeVisible();
+  await expectNoSeriousAxeIssues(page);
+  await page.getByRole('button', { name: 'Continue to Pesapal' }).click();
+  await expect(page).toHaveURL(/\/pro\/confirming\?OrderMerchantReference=preview-month-\d+$/);
+});
+
+test('card renews week and month, and charges the semester once', async ({ page }) => {
   await page.goto('/pro/pay/card?plan=month');
   await expect(page.getByRole('switch', { name: 'Renew automatically' })).toBeChecked();
   await expectNoSeriousAxeIssues(page);
-  await page.getByRole('button', { name: 'Pay UGX 1,500' }).click();
-  await expect(page.getByRole('status')).toContainText('Nothing was charged');
+  await page.goto('/pro/pay/card?plan=semester');
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(page.getByText(/Paid once\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Pay UGX 5,000' }).click();
+  await expect(page).toHaveURL(/\/pro\/confirming\?OrderMerchantReference=preview-semester-\d+$/);
 });
 
 test('desktop shows the Pay with panel beside the plans', async ({ page }) => {
@@ -60,12 +66,21 @@ test('desktop shows the Pay with panel beside the plans', async ({ page }) => {
   await page.goto('/pro?plan=semester');
   const panel = page.getByRole('complementary', { name: 'Pay with' });
   await expect(panel.getByText('Pro, whole semester')).toBeVisible();
-  await panel.getByText('Chipper Cash', { exact: true }).click();
-  await expect(panel.getByRole('heading', { name: 'Approve it in Chipper' })).toBeVisible();
+  await expect(panel.getByText('Chipper Cash', { exact: true })).toHaveCount(0);
+  await panel.getByText('Visa or Mastercard', { exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Pay UGX 5,000' })).toBeVisible();
   await expectNoSeriousAxeIssues(page);
 });
 
-test('an unknown way to pay says so', async ({ page }) => {
-  await page.goto('/pro/pay/crypto');
-  await expect(page.getByRole('heading', { level: 1, name: "We can't find that" })).toBeVisible();
+test('a hidden or unknown way to pay says so', async ({ page }) => {
+  for (const method of ['chipper', 'crypto']) {
+    await page.goto(`/pro/pay/${method}`);
+    await expect(page.getByRole('heading', { level: 1, name: "We can't find that" })).toBeVisible();
+  }
+});
+
+test('the confirming page without a payment says it cannot find it', async ({ page }) => {
+  await page.goto('/pro/confirming');
+  await expect(page.getByRole('heading', { name: 'We can’t find this payment' })).toBeVisible();
+  await expectNoSeriousAxeIssues(page);
 });

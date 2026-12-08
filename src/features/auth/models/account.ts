@@ -11,6 +11,8 @@ export class Account {
     readonly emailVerified: boolean,
     /** "+2567XXXXXXXX", only once proven with an SMS code. */
     readonly phoneNumber: string | null = null,
+    /** When their paid Pro ends (null: no Pro now). */
+    readonly proUntil: Date | null = null,
   ) {}
 
   /**
@@ -19,6 +21,11 @@ export class Account {
    */
   get needsEmailConfirmation(): boolean {
     return !this.emailVerified && this.email.length > 0;
+  }
+
+  /** True while their Pro runs. */
+  hasProAt(now: Date): boolean {
+    return this.proUntil !== null && this.proUntil.getTime() > now.getTime();
   }
 
   /** Reads a /me body; null when it isn't one (so a bad answer never nags anyone). */
@@ -32,12 +39,14 @@ export class Account {
     ) {
       return null;
     }
+    const proUntil = typeof body.proUntil === 'string' ? new Date(body.proUntil) : null;
     return new Account(
       body.id,
       typeof body.name === 'string' ? body.name : '',
       body.email,
       body.emailVerified,
       typeof body.phoneNumber === 'string' ? body.phoneNumber : null,
+      proUntil && !Number.isNaN(proUntil.getTime()) ? proUntil : null,
     );
   }
 }
