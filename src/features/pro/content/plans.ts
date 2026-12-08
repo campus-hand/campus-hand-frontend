@@ -12,10 +12,26 @@ export const PLAN_CONTENT: readonly {
   priceUgx: number;
   /** Shown under the label; null to show the price per week instead. */
   note: string | null;
+  /** A card can renew it by itself (owner's decision: week and month; the semester is paid once). */
+  cardRenews: boolean;
 }[] = [
-  { id: 'week', label: '1 week', days: 7, priceUgx: 500, note: 'Exam week top-up' },
-  { id: 'month', label: '1 month', days: 30, priceUgx: 1_500, note: null },
-  { id: 'semester', label: 'Whole semester', days: 120, priceUgx: 5_000, note: null },
+  {
+    id: 'week',
+    label: '1 week',
+    days: 7,
+    priceUgx: 500,
+    note: 'Exam week top-up',
+    cardRenews: true,
+  },
+  { id: 'month', label: '1 month', days: 30, priceUgx: 1_500, note: null, cardRenews: true },
+  {
+    id: 'semester',
+    label: 'Whole semester',
+    days: 120,
+    priceUgx: 5_000,
+    note: null,
+    cardRenews: false,
+  },
 ];
 
 /** Free vs Pro, row by row. */

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   APPROVAL_WINDOW_MS,
   countdownLabel,
+  isOfferedMethod,
   isPaymentMethod,
   MobileNumber,
+  OFFERED_METHODS,
   parseChipperTag,
   paymentReference,
 } from './payment';
@@ -97,9 +99,25 @@ describe('payment helpers', () => {
     expect(paymentReference()).toMatch(/^CH-[2-9A-HJKMNP-Z]{5}$/);
   });
 
-  it('knows the ways to pay', () => {
+  it('knows the ways to pay, and offers all but Chipper Cash for now', () => {
     expect(isPaymentMethod('mobile-money')).toBe(true);
+    expect(isPaymentMethod('chipper')).toBe(true);
     expect(isPaymentMethod('crypto')).toBe(false);
+    expect(OFFERED_METHODS.map((m) => m.id)).toEqual(['mobile-money', 'card', 'bank']);
+    expect(isOfferedMethod('bank')).toBe(true);
+    expect(isOfferedMethod('chipper')).toBe(false);
+  });
+});
+
+describe('plan codes', () => {
+  it('matches the API plan codes, and only week and month renew by card', () => {
+    expect(catalog.plans.map((p) => [p.apiCode, p.cardRenews])).toEqual([
+      ['pro-week', true],
+      ['pro-month', true],
+      ['pro-semester', false],
+    ]);
+    expect(catalog.fromApiCode('pro-semester')?.id).toBe('semester');
+    expect(catalog.fromApiCode('pro-forever')).toBeNull();
   });
 });
 
@@ -117,9 +135,8 @@ describe('PreviewPaymentSource', () => {
     expect(await source.status('unknown')).toBe('failed');
   });
 
-  it('never sends anyone to a card page in preview', async () => {
+  it('makes bank references and Chipper requests in preview', async () => {
     const source = new PreviewPaymentSource();
-    expect(await source.startCard()).toEqual({ redirectUrl: null });
     expect(await source.bankReference()).toMatch(/^CH-/);
     await expect(source.confirmBankTransfer()).resolves.toBeUndefined();
     expect((await source.requestChipper()).id).toMatch(/^preview-/);

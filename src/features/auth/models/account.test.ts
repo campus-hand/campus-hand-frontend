@@ -65,6 +65,16 @@ describe('Account', () => {
       new Account('a', '', 'a@b.c', true, null),
     );
   });
+
+  it('reads when Pro ends, and whether it still runs', () => {
+    const now = new Date('2026-12-08T09:00:00Z');
+    const pro = Account.fromApi({ ...me, proUntil: '2026-12-12T09:00:00.000Z' })!;
+    expect(pro.proUntil?.toISOString()).toBe('2026-12-12T09:00:00.000Z');
+    expect(pro.hasProAt(now)).toBe(true);
+    expect(pro.hasProAt(new Date('2026-12-13T00:00:00Z'))).toBe(false);
+    expect(Account.fromApi({ ...me, proUntil: null })?.hasProAt(now)).toBe(false);
+    expect(Account.fromApi({ ...me, proUntil: 'soon' })?.proUntil).toBeNull();
+  });
 });
 
 describe('ApiAccountSource', () => {

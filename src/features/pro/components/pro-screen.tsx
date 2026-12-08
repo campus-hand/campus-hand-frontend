@@ -6,10 +6,13 @@ import { useState } from 'react';
 import { Logo } from '@/components/brand/logo';
 import { SiteRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { useAccount } from '@/features/auth/components/auth-hooks';
 import { PLAN_COMPARISON } from '../content/plans';
-import { PAYMENT_METHODS, type PaymentMethod, type PaymentSource } from '../models/payment';
-import type { PlanId } from '../models/plan';
+import type { CheckoutSource } from '../models/checkout';
+import { OFFERED_METHODS, type PaymentMethod, type PaymentSource } from '../models/payment';
+import { type PlanId, shortDate } from '../models/plan';
 import { PreviewPaymentSource } from '../models/preview-payment-source';
+import { defaultCheckoutSource, type Navigate } from './checkout-hooks';
 import { MethodIcon } from './pay-bits';
 import { PayMethod } from './pay-method';
 import { planCatalog } from './plan-catalog';
@@ -20,21 +23,30 @@ export function ProScreen({
   credits,
   isPro,
   nowMs,
+  checkout: checkoutProp,
   source: sourceProp,
   pollMs,
+  navigate,
 }: {
   planId: PlanId;
   credits: { left: number; perDay: number };
+  /** From the server's viewer (preview); the signed-in account's /me wins once loaded. */
   isPro: boolean;
   nowMs: number;
+  checkout?: CheckoutSource;
   source?: PaymentSource;
   pollMs?: number;
+  navigate?: Navigate;
 }) {
+  const [checkout] = useState<CheckoutSource>(() => checkoutProp ?? defaultCheckoutSource());
   const [source] = useState<PaymentSource>(() => sourceProp ?? new PreviewPaymentSource());
   const [selected, setSelected] = useState<PlanId>(planId);
   const [method, setMethod] = useState<PaymentMethod>('mobile-money');
+  const account = useAccount();
   const plan = planCatalog.find(selected);
   const usedUp = credits.left <= 0;
+  const proUntil = account?.hasProAt(new Date(nowMs)) ? account.proUntil : null;
+  const hasPro = proUntil !== null || isPro;
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-5 pt-4 pb-40 sm:px-8 lg:pb-12">
@@ -52,10 +64,11 @@ export function ProScreen({
       <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-7">
           <header className="flex flex-col items-start gap-4">
-            {isPro ? (
+            {hasPro ? (
               <p className="tag tag-daily h-auto min-h-9 gap-2 px-3.5 text-[15px]">
                 <CircleCheck className="size-4" aria-hidden="true" />
-                You have Pro
+                {/* TODO(content): what to say about buying more while Pro runs. */}
+                {proUntil ? `You have Pro until ${shortDate(proUntil)}` : 'You have Pro'}
               </p>
             ) : (
               <p className="tag tag-paper h-auto min-h-9 gap-2 px-3.5 text-[15px]">
@@ -150,7 +163,7 @@ export function ProScreen({
           </div>
           <fieldset className="flex flex-col gap-2.5">
             <legend className="sr-only">Way to pay</legend>
-            {PAYMENT_METHODS.map((m) => {
+            {OFFERED_METHODS.map((m) => {
               const on = m.id === method;
               return (
                 <label
@@ -187,9 +200,11 @@ export function ProScreen({
             key={`${method}-${plan.id}`}
             method={method}
             plan={plan}
+            checkout={checkout}
             source={source}
             nowMs={nowMs}
             pollMs={pollMs}
+            navigate={navigate}
             compact
           />
         </aside>
@@ -199,9 +214,7 @@ export function ProScreen({
         <Link href={SiteRoutes.proPay(plan.id)} className="btn btn-sun w-full">
           Choose how to pay
         </Link>
-        <p className="text-ink-2 text-center text-[14.5px]">
-          Mobile Money, card, Chipper Cash or bank transfer.
-        </p>
+        <p className="text-ink-2 text-center text-[14.5px]">Mobile Money, card or bank.</p>
       </div>
     </div>
   );
