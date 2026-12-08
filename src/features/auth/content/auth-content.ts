@@ -68,9 +68,25 @@ export const authContent = {
     helpEmailBefore: 'Not there? Check Spam and Promotions. Wrong email?',
     helpSmsBefore: 'Not there? SMS can take a minute on busy networks. Wrong number?', // TODO(content)
     changeIt: 'Change it',
+    // From the app's "Confirm your email" nudge (signed in, email not confirmed yet).
+    confirmTitle: 'Confirm your email', // TODO(content)
+    confirmLeadBefore: 'We will email a 6-digit code to', // TODO(content)
+    confirmLeadAfter: '. Enter it on the next step.', // TODO(content)
+    confirmSend: 'Email me a code', // TODO(content)
+    confirmSending: 'Sending the code…', // TODO(content)
+    confirmHelp: 'Not there? Check Spam and Promotions, or resend it.', // TODO(content)
     missingTitle: 'Start again', // TODO(content)
     missingText:
       "We can't tell which email to check on this device. Sign up again, or log in if you already have an account.", // TODO(content)
+  },
+
+  /** Panel at the top of the app for someone signed in whose email is not confirmed. */
+  emailNudge: {
+    title: 'Confirm your email', // TODO(content)
+    textBefore: 'Confirm', // TODO(content)
+    textAfter: ' so you can log in with it and get back in if you forget your password.', // TODO(content)
+    confirm: 'Confirm email', // TODO(content)
+    later: 'Not now', // TODO(content)
   },
 
   logIn: {

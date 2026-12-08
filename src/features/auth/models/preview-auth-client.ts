@@ -1,3 +1,4 @@
+import type { PreviewSession } from './account';
 import {
   type AuthClient,
   type AuthResult,
@@ -12,7 +13,9 @@ import { PasswordStrength } from './password-strength';
 
 /**
  * Stand-in for the API until its sign-in feature exists, so the screens can
- * be clicked through on staging and tested. Nothing is saved.
+ * be clicked through on staging and tested. Nothing is sent anywhere. Given a
+ * PreviewSession, it remembers who confirmed their email or phone, so screens
+ * that read the signed-in person (GET /me with the API) can be previewed too.
  *
  * Rules (also shown in the preview tips on each screen):
  * - code 123456 works, 000000 has expired, 999999 means too many tries;
@@ -27,6 +30,7 @@ export class PreviewAuthClient implements AuthClient {
   constructor(
     private readonly delayMs = 700,
     private readonly now: () => number = () => Date.now(),
+    private readonly session: PreviewSession | null = null,
   ) {}
 
   async signUp(input: SignUpInput): Promise<AuthResult> {
@@ -42,7 +46,9 @@ export class PreviewAuthClient implements AuthClient {
 
   async verifyContact(input: VerifyInput): Promise<AuthResult> {
     await this.wait();
-    return this.checkCode(input.code);
+    const result = this.checkCode(input.code);
+    if (result.ok) this.remember(input);
+    return result;
   }
 
   async logIn(input: {
@@ -90,6 +96,22 @@ export class PreviewAuthClient implements AuthClient {
   async googleSignInUrl(): Promise<AuthResult<string>> {
     await this.wait();
     return fail('not_available');
+  }
+
+  /**
+   * Like the API: a correct SMS code proves the phone only (the email stays
+   * unconfirmed); a correct email code confirms the email.
+   */
+  private remember(input: VerifyInput): void {
+    if (!this.session) return;
+    const before = this.session.read();
+    const same = before?.email === input.email ? before : null;
+    const phone = input.channel === 'sms' ? input.phone : same?.phone;
+    this.session.save({
+      email: input.email,
+      emailVerified: input.channel === 'email' || (same?.emailVerified ?? false),
+      ...(phone ? { phone } : {}),
+    });
   }
 
   private checkCode(code: string): AuthResult {

@@ -133,3 +133,62 @@ test('desktop shows the brand panel beside the form', async ({ page }) => {
   await expect(page.getByRole('complementary', { name: 'About Campus Hand' })).toBeVisible();
   await expect(page.getByText('Pass every')).toBeVisible();
 });
+
+test('confirmed by SMS: the app asks to confirm the email, then stops asking', async ({ page }) => {
+  await page.goto('/signup?returnTo=%2Fhome');
+  await visible(page, 'Full name').fill('Nakato Sarah');
+  await visible(page, 'Email').fill('nakato.sarah@gmail.com');
+  await visible(page, 'Password', { exact: true }).fill('mango tea at 4pm');
+  await visible(page, 'Phone').fill('772 123 456');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Send by SMS instead' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your phone' })).toBeVisible();
+  await visible(page, 'Code').fill('123456');
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page).toHaveURL(/\/home$/);
+
+  // Signed in by SMS only: the email is not confirmed yet.
+  const nudge = page.getByRole('region', { name: 'Confirm your email' });
+  await expect(nudge).toContainText('nakato.sarah@gmail.com');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    // Reload so axe sees settled colours, not buttons mid-transition between themes.
+    await page.emulateMedia({ colorScheme });
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      colorScheme === 'dark' ? 'night' : 'day',
+    );
+    await expect(nudge).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).include('#app-main > section').analyze();
+    expect(violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+
+  await nudge.getByRole('button', { name: 'Confirm email' }).click();
+  await expect(page).toHaveURL(/\/signup\/verify\?returnTo=%2Fhome$/);
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+  await visible(page, 'Code').fill('123456');
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Confirm your email' })).toHaveCount(0);
+});
+
+test('"Not now" hides the confirm-email nudge for the visit', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('ch-preview-session')) {
+      sessionStorage.setItem(
+        'ch-preview-session',
+        JSON.stringify({ email: 'a@gmail.com', emailVerified: false }),
+      );
+    }
+  });
+  await page.goto('/course-units');
+  const nudge = page.getByRole('region', { name: 'Confirm your email' });
+  await nudge.getByRole('button', { name: 'Not now' }).click();
+  await expect(nudge).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(nudge).toHaveCount(0);
+});

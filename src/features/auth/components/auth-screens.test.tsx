@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactElement } from 'react';
+import { Activity, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreferenceStorage } from '@/features/theme/theme-store';
 import { ThemePill } from '@/features/theme/theme-pill';
@@ -226,6 +226,104 @@ describe('Check your email', () => {
     expect(screen.getByText(/Confirm your email to finish/)).toBeInTheDocument();
     expect(screen.queryByText('Step 2 of 2')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/login');
+  });
+
+  describe('confirming the email from the app (signed in already)', () => {
+    const confirmFlow = (): AuthFlowState => ({
+      email: 'nakato.sarah@gmail.com',
+      channel: 'email',
+      reason: 'confirm',
+    });
+
+    it('sends nothing until asked, then asks for the code', async () => {
+      window.history.replaceState(null, '', '/signup/verify?returnTo=%2Fhome');
+      const client = new PreviewAuthClient(0);
+      const send = vi.spyOn(client, 'sendVerificationCode');
+      const { user, store } = renderScreen(<VerifyEmailScreen />, {
+        flow: confirmFlow(),
+        client,
+      });
+
+      expect(screen.getByRole('heading', { name: 'Confirm your email' })).toBeInTheDocument();
+      expect(screen.getByText('nakato.sarah@gmail.com')).toBeInTheDocument();
+      expect(screen.queryByText('Step 2 of 2')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/home');
+      expect(send).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: 'Email me a code' }));
+      expect(send).toHaveBeenCalledWith({
+        channel: 'email',
+        email: 'nakato.sarah@gmail.com',
+        phone: undefined,
+      });
+      expect(await screen.findByLabelText('Code', { selector: 'input' })).toBeInTheDocument();
+      expect(store.getSnapshot()?.codeSentAt).toEqual(expect.any(Number));
+      // First send: no "New code sent." and no sign-up wording.
+      expect(screen.queryByText('New code sent.')).not.toBeInTheDocument();
+      expect(screen.queryByText(/emailed it a link/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Change it' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /SMS instead/ })).not.toBeInTheDocument();
+      expect(screen.getByText(/Check Spam and Promotions, or resend it/)).toBeInTheDocument();
+    });
+
+    it('goes back to the page it came from once the code is right', async () => {
+      window.history.replaceState(null, '', '/signup/verify?returnTo=%2Fcourse-units');
+      const { user, store } = renderScreen(<VerifyEmailScreen />, {
+        flow: { ...confirmFlow(), codeSentAt: Date.now() },
+      });
+      expect(screen.getByRole('heading', { name: 'Confirm your email' })).toBeInTheDocument();
+      await user.type(field('Code'), '123456');
+      await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+      expect(router.replace).toHaveBeenCalledWith('/course-units');
+      expect(store.getSnapshot()).toBeNull();
+    });
+
+    it('shows why the code could not be sent', async () => {
+      const client = new PreviewAuthClient(0);
+      vi.spyOn(client, 'sendVerificationCode').mockResolvedValue({
+        ok: false,
+        error: 'network',
+      });
+      const { user } = renderScreen(<VerifyEmailScreen />, { flow: confirmFlow(), client });
+      await user.click(screen.getByRole('button', { name: 'Email me a code' }));
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Email me a code' })).toBeInTheDocument();
+    });
+  });
+});
+
+describe('Coming back to a screen Next kept alive', () => {
+  it('is not stuck on "Checking the code…" after it succeeded earlier', async () => {
+    const client = new PreviewAuthClient(0);
+    const store = new AuthFlowStore(new MemoryStorage());
+    store.start({ email: 'a@gmail.com', channel: 'email', codeSentAt: Date.now() });
+    const user = userEvent.setup();
+    const ui = (mode: 'visible' | 'hidden') => (
+      <AuthProvider client={client} flowStore={store}>
+        <Activity mode={mode}>
+          <VerifyEmailScreen />
+        </Activity>
+      </AuthProvider>
+    );
+    const view = render(ui('visible'));
+    await user.type(field('Code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+    // Success: the flow is cleared and the screen navigates (its button stays busy meanwhile).
+    expect(router.replace).toHaveBeenCalled();
+    expect(store.getSnapshot()).toBeNull();
+
+    // Navigated away (hidden), then back with a new flow from the app's nudge.
+    view.rerender(ui('hidden'));
+    act(() =>
+      store.start({
+        email: 'a@gmail.com',
+        channel: 'email',
+        reason: 'confirm',
+        codeSentAt: Date.now(),
+      }),
+    );
+    view.rerender(ui('visible'));
+    expect(await screen.findByRole('button', { name: 'Confirm and continue' })).toBeEnabled();
   });
 });
 

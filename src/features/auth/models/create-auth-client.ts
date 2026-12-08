@@ -1,3 +1,4 @@
+import { PreviewSession } from './account';
 import { ApiAuthClient } from './api-auth-client';
 import type { AuthClient } from './auth-client';
 import { noBotCheck, TurnstileBotCheck } from './bot-check';
@@ -31,7 +32,7 @@ export function createAuthClient(
   },
 ): AuthClient {
   const useApi = env.appEnv === 'production' || env.mode === 'api';
-  if (!useApi) return new PreviewAuthClient();
+  if (!useApi) return new PreviewAuthClient(undefined, undefined, PreviewSession.forBrowser());
   return new ApiAuthClient(
     env.apiUrl ?? 'http://localhost:4000',
     env.siteUrl ?? 'http://localhost:3000',

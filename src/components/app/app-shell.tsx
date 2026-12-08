@@ -2,6 +2,7 @@ import { ArrowUpFromLine } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
+import { ConfirmEmailNudge } from '@/features/auth/components/confirm-email-nudge';
 import { getTermUnits, getViewer } from '@/features/student-app/data';
 import { SiteRoutes } from '@/lib/routes';
 import { BottomTabs, BottomTabsView, SidebarNav, SidebarNavView } from './app-nav';
@@ -87,6 +88,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         <main id="app-main" className="min-w-0 pb-28 lg:pb-12">
+          {/* Read after load from GET /me: shows only when the email isn't confirmed yet. */}
+          <ConfirmEmailNudge />
           {children}
         </main>
       </div>

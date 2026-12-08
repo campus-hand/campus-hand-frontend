@@ -20,8 +20,11 @@ export interface AuthFlowState {
   channel?: CodeChannel;
   /** When the last code was sent (ms), for "Resend in 0:42". */
   codeSentAt?: number;
-  /** Set when someone logs in before confirming their email. */
-  reason?: 'unverified';
+  /**
+   * "unverified": someone logged in before confirming their email.
+   * "confirm": a signed-in person chose to confirm their email from the app's nudge.
+   */
+  reason?: 'unverified' | 'confirm';
   /** The other signed-in device, for the one-device-at-a-time screen. */
   device?: DeviceSummary;
   /** Where the takeover code went, masked: "n•••@gmail.com" or "+256 7•• ••• 456". */

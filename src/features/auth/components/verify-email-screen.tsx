@@ -59,7 +59,15 @@ export function VerifyEmailScreen() {
   const phone = flow?.phone ? UgandaPhoneNumber.parse(flow.phone) : null;
   const channel: CodeChannel = flow?.channel === 'sms' && phone ? 'sms' : 'email';
   const fromLogIn = flow?.reason === 'unverified';
-  const other: CodeChannel | null = channel === 'sms' ? 'email' : phone ? 'sms' : null;
+  /** Signed in already and confirming the email from the app's nudge. */
+  const confirming = flow?.reason === 'confirm';
+  const other: CodeChannel | null = confirming
+    ? null
+    : channel === 'sms'
+      ? 'email'
+      : phone
+        ? 'sms'
+        : null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,6 +94,7 @@ export function VerifyEmailScreen() {
   }
 
   async function sendCode(via: CodeChannel) {
+    const firstCode = flow?.codeSentAt === undefined;
     setResent(false);
     const result = await resend.run(() =>
       client.sendVerificationCode({ channel: via, email, phone: phone?.e164 }),
@@ -94,19 +103,58 @@ export function VerifyEmailScreen() {
     store?.update({ channel: via, codeSentAt: systemClock.now() });
     setCode('');
     setCodeError(undefined);
-    setResent(true);
+    if (firstCode) {
+      // The code form replaces the "Email me a code" button: put the cursor in it.
+      window.requestAnimationFrame(() => document.getElementById('verify-code')?.focus());
+    } else {
+      setResent(true);
+    }
   }
 
-  const backHref = ReturnTo.append(fromLogIn ? SiteRoutes.login : SiteRoutes.signup, returnTo);
+  const backHref = confirming
+    ? returnTo
+    : ReturnTo.append(fromLogIn ? SiteRoutes.login : SiteRoutes.signup, returnTo);
   const changeHref = `${ReturnTo.append(SiteRoutes.signup, returnTo)}#${channel === 'sms' ? 'phone' : 'email'}`;
   const verifyError = verify.error && !CODE_ERRORS.has(verify.error.code) ? verify.error : null;
+
+  // From the nudge, nothing has been sent yet: send the code from here, where
+  // the bot check (if Cloudflare asks for one) has its slot.
+  if (confirming && flow?.codeSentAt === undefined) {
+    return (
+      <AuthCard>
+        <BackLink href={backHref}>{copy.back}</BackLink>
+        <AuthHeading title={copy.confirmTitle}>
+          {copy.confirmLeadBefore} <b className="text-ink break-all">{email}</b>
+          {copy.confirmLeadAfter}
+        </AuthHeading>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void sendCode('email');
+          }}
+          className="flex flex-col gap-6"
+        >
+          <ErrorNotice error={resend.error} />
+          <SubmitButton pending={resend.pending} pendingLabel={copy.confirmSending}>
+            {copy.confirmSend}
+          </SubmitButton>
+        </form>
+        {client.mode === 'preview' ? <PreviewTips /> : null}
+      </AuthCard>
+    );
+  }
 
   return (
     <AuthCard>
       <BackLink href={backHref}>{copy.back}</BackLink>
       <div className="flex flex-col gap-3">
-        {fromLogIn ? null : <StepIndicator step={2} of={2} label={copy.step} />}
-        <AuthHeading title={channel === 'sms' ? copy.titleSms : copy.titleEmail}>
+        {fromLogIn || confirming ? null : <StepIndicator step={2} of={2} label={copy.step} />}
+        <AuthHeading
+          title={
+            confirming ? copy.confirmTitle : channel === 'sms' ? copy.titleSms : copy.titleEmail
+          }
+        >
           {channel === 'sms' ? copy.sentSmsBefore : copy.sentEmailBefore}{' '}
           <b className="text-ink break-all">{channel === 'sms' ? phone?.display() : email}</b>
           {copy.sentAfter}
@@ -114,7 +162,9 @@ export function VerifyEmailScreen() {
       </div>
       {fromLogIn ? <Notice>{copy.unverifiedNote}</Notice> : null}
       {/* Everyone who signs up reads this, so the screen never says whether an account exists. */}
-      {!fromLogIn && channel === 'email' ? <Notice>{copy.existingNote}</Notice> : null}
+      {!fromLogIn && !confirming && channel === 'email' ? (
+        <Notice>{copy.existingNote}</Notice>
+      ) : null}
 
       <form noValidate onSubmit={submit} className="flex flex-col gap-6">
         <CodeField
@@ -153,13 +203,18 @@ export function VerifyEmailScreen() {
       {resent ? <Notice tone="success">{copy.resent}</Notice> : null}
       <ErrorNotice error={resend.error} />
 
-      <Notice>
-        {channel === 'sms' ? copy.helpSmsBefore : copy.helpEmailBefore}{' '}
-        <a href={changeHref} className="auth-link">
-          {copy.changeIt}
-        </a>
-        .
-      </Notice>
+      {confirming ? (
+        // The account's email can't be changed from here, so no "Change it" link.
+        <Notice>{copy.confirmHelp}</Notice>
+      ) : (
+        <Notice>
+          {channel === 'sms' ? copy.helpSmsBefore : copy.helpEmailBefore}{' '}
+          <a href={changeHref} className="auth-link">
+            {copy.changeIt}
+          </a>
+          .
+        </Notice>
+      )}
       {client.mode === 'preview' ? <PreviewTips /> : null}
     </AuthCard>
   );
