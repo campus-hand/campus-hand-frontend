@@ -6,12 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { SiteRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { authContent } from '../content/auth-content';
+import { emailNudgeContent } from '../content/email-nudge-content';
 import { EmailNudgeSnooze } from '../models/email-nudge-snooze';
 import { ReturnTo } from '../models/return-to';
-import { useAccount, useAuthFlow } from './auth-hooks';
+import { useAccount, useAuthFlow } from './account-context';
 
-const copy = authContent.emailNudge;
+const copy = emailNudgeContent;
 
 /** This page (path and query), for coming back after confirming or changing the email. */
 function here(): string {

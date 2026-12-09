@@ -3,7 +3,7 @@
 import { CircleCheck, Repeat } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useAccount } from '@/features/auth/components/auth-hooks';
+import { useAccount } from '@/features/auth/components/account-context';
 import { ReturnTo } from '@/features/auth/models/return-to';
 import { SiteRoutes } from '@/lib/routes';
 import { proSettingsContent as copy } from '../content/pro-settings';

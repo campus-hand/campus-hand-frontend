@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Logo } from '@/components/brand/logo';
 import { SiteRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { useAccount } from '@/features/auth/components/auth-hooks';
+import { useAccount } from '@/features/auth/components/account-context';
 import { PLAN_COMPARISON } from '../content/plans';
 import type { CheckoutSource } from '../models/checkout';
 import { OFFERED_METHODS, type PaymentMethod, type PaymentSource } from '../models/payment';
