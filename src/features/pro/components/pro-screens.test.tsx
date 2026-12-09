@@ -154,6 +154,10 @@ describe('ProScreen', () => {
       account,
     );
     expect(await screen.findByText('You have Pro until 12 Dec')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manage Pro' })).toHaveAttribute(
+      'href',
+      '/settings#pro',
+    );
   });
 });
 
@@ -273,6 +277,10 @@ describe('Card', () => {
     expect(
       screen.getByText(/We charge UGX 1,500 to this card on 12 Dec, then every month/),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Settings, under Pro' })).toHaveAttribute(
+      'href',
+      '/settings#pro',
+    );
     await user.click(screen.getByRole('switch', { name: 'Renew automatically' }));
     expect(screen.getByText(/Pro ends on 12 Dec and nothing more is charged/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Pay UGX 1,500' }));

@@ -1,4 +1,5 @@
 import { ApiCheckoutSource } from './api-checkout-source';
+import { PreviewAutoRenewSource } from './auto-renew';
 import type { CheckoutSource } from './checkout';
 import { PreviewCheckoutSource } from './preview-checkout-source';
 
@@ -22,6 +23,13 @@ export function createCheckoutSource(
   },
 ): CheckoutSource {
   const useApi = env.appEnv === 'production' || env.mode === 'api';
-  if (!useApi) return new PreviewCheckoutSource();
+  if (!useApi) {
+    return new PreviewCheckoutSource(
+      undefined,
+      undefined,
+      undefined,
+      PreviewAutoRenewSource.forBrowser(),
+    );
+  }
   return new ApiCheckoutSource(env.apiUrl ?? 'http://localhost:4000');
 }
