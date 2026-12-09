@@ -58,7 +58,7 @@ export interface ChosenFile {
 
 /** Files we can convert and show (PDF, Word, PowerPoint, photos). */
 export const ACCEPTED_FILES = '.pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png';
-/** TODO(content): confirm the upload size limit with the owner. */
+/** Largest file we accept (owner's decision: 25 MB). */
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 const ACCEPTED_EXTENSIONS = ACCEPTED_FILES.split(',');

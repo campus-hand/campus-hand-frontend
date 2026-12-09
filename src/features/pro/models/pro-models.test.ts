@@ -7,7 +7,6 @@ import {
   MobileNumber,
   OFFERED_METHODS,
   parseChipperTag,
-  paymentReference,
 } from './payment';
 import { PlanCatalog, shortDate, ugx } from './plan';
 import { PreviewPaymentSource } from './preview-payment-source';
@@ -94,11 +93,6 @@ describe('payment helpers', () => {
     expect(countdownLabel(-3)).toBe('0:00');
   });
 
-  it('makes bank references without letters that are easy to misread', () => {
-    expect(paymentReference(() => 0)).toBe('CH-22222');
-    expect(paymentReference()).toMatch(/^CH-[2-9A-HJKMNP-Z]{5}$/);
-  });
-
   it('knows the ways to pay, and offers all but Chipper Cash for now', () => {
     expect(isPaymentMethod('mobile-money')).toBe(true);
     expect(isPaymentMethod('chipper')).toBe(true);
@@ -135,10 +129,8 @@ describe('PreviewPaymentSource', () => {
     expect(await source.status('unknown')).toBe('failed');
   });
 
-  it('makes bank references and Chipper requests in preview', async () => {
+  it('makes Chipper requests in preview', async () => {
     const source = new PreviewPaymentSource();
-    expect(await source.bankReference()).toMatch(/^CH-/);
-    await expect(source.confirmBankTransfer()).resolves.toBeUndefined();
     expect((await source.requestChipper()).id).toMatch(/^preview-/);
   });
 });

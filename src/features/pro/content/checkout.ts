@@ -1,9 +1,6 @@
 import type { CheckoutError } from '../models/checkout';
 
-/**
- * Copy for paying on the partner's page and coming back. "Continue to
- * Pesapal" is the owner's decision; the rest is TODO(content).
- */
+/** Copy for paying on the partner's page and coming back (approved by the owner). */
 export const checkoutContent = {
   continueLabel: 'Continue to Pesapal',
   opening: 'Opening Pesapal…',
@@ -47,8 +44,8 @@ export const checkoutContent = {
     checkingBody: 'This takes a few seconds. Keep this page open.',
     paidTitle: 'Pro is on',
     paidUntil: (plan: string, ends: string) =>
-      `${plan} is paid. Pro runs until ${ends}. Ask Magezi as much as you need.`,
-    paidNoDate: (plan: string) => `${plan} is paid. Ask Magezi as much as you need.`,
+      `${plan} is paid. Pro runs until ${ends}. Your Magezi credits are topped up.`,
+    paidNoDate: (plan: string) => `${plan} is paid. Your Magezi credits are topped up.`,
     backToStudying: 'Back to studying',
     notPaidTitle: 'The payment didn’t go through',
     notPaidBody: 'Nothing was charged. You can try again, or choose another way to pay.',

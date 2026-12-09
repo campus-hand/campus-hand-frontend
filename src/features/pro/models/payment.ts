@@ -5,7 +5,7 @@ export type PaymentMethod = 'mobile-money' | 'card' | 'chipper' | 'bank';
 /** The ways to pay the payment partner's checkout page offers (all but Chipper). */
 export type CheckoutMethod = Exclude<PaymentMethod, 'chipper'>;
 
-// TODO(content): method lines, rewritten for paying on Pesapal's page.
+// Method lines for paying on Pesapal's page (approved by the owner).
 export const PAYMENT_METHODS: readonly {
   id: PaymentMethod;
   title: string;
@@ -116,18 +116,6 @@ export function countdownLabel(secondsLeft: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** Letters and digits that can't be misread (no 0/O, 1/I/L). */
-const REFERENCE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-
-/** "CH-7Q4K2": the reference a student writes on a bank transfer. */
-export function paymentReference(random: () => number = Math.random): string {
-  let code = '';
-  for (let i = 0; i < 5; i++) {
-    code += REFERENCE_ALPHABET[Math.floor(random() * REFERENCE_ALPHABET.length)];
-  }
-  return `CH-${code}`;
-}
-
 /** Where a payment request stands. */
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
 
@@ -139,7 +127,7 @@ export interface PaymentRequest {
 
 /**
  * In-app payment requests: a prompt sent straight to the phone (Mobile Money,
- * Chipper) and a manual bank transfer. Not used at launch: payments go
+ * Chipper). Not used at launch: payments go
  * through the partner's own page (CheckoutSource) until the direct prompt is
  * decided. Kept, with its screens, for then. Preview only.
  */
@@ -147,10 +135,6 @@ export interface PaymentSource {
   requestMobileMoney(plan: Plan, number: MobileNumber): Promise<PaymentRequest>;
   requestChipper(plan: Plan, tag: string): Promise<PaymentRequest>;
   status(requestId: string): Promise<PaymentStatus>;
-  /** A reference for a bank transfer, valid for 7 days. */
-  bankReference(plan: Plan): Promise<string>;
-  /** The student says they sent a bank transfer; we watch for it. */
-  confirmBankTransfer(reference: string): Promise<void>;
 }
 
 /** How long a student has to approve a Mobile Money or Chipper request. */

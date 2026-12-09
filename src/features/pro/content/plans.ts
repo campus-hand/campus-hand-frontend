@@ -1,10 +1,6 @@
 import type { PlanId } from '../models/plan';
 
-/**
- * TODO(content): Pro prices and allowances in one place. Prices are the owner's
- * decision (UGX 500 a week, 1,500 a month, 5,000 a semester); the allowances
- * are still proposals and may change.
- */
+/** Pro prices and allowances in one place (the owner's decisions). */
 export const PLAN_CONTENT: readonly {
   id: PlanId;
   label: string;
@@ -36,17 +32,18 @@ export const PLAN_CONTENT: readonly {
 
 /** Free vs Pro, row by row. */
 export const PLAN_COMPARISON: readonly { feature: string; free: string; pro: string }[] = [
-  { feature: 'Magezi questions and quizzes', free: '3 a day', pro: '300 a month' },
-  { feature: 'Daily limit', free: 'Yes', pro: 'None' },
+  {
+    feature: 'Magezi credits (questions and quizzes)',
+    free: '3 credits every 5 hours',
+    pro: '300 credits a month (Pro Week: 70)',
+  },
+  { feature: 'How credits refill', free: 'Every 5 hours', pro: 'Monthly pool' },
   { feature: 'Study plans', free: '1 a semester', pro: 'Weekly re-plans' },
-  { feature: 'Notes and past papers, online', free: 'Free', pro: 'Free' },
+  {
+    feature: 'Notes and past papers, online',
+    free: 'Free for verified students',
+    pro: 'Free for verified students',
+  },
   { feature: 'Offline reading, inside the app', free: 'No', pro: 'Yes' },
   { feature: 'Ads', free: 'Yes', pro: 'None' },
 ];
-
-/** TODO(content): the bank account for transfers, once it is open. */
-export const BANK_ACCOUNT = {
-  bank: '[Bank name]',
-  accountName: '[Account name]',
-  accountNumber: '[Account number]',
-} as const;

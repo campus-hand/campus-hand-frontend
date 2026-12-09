@@ -29,7 +29,7 @@ export function ProScreen({
   navigate,
 }: {
   planId: PlanId;
-  credits: { left: number; perDay: number };
+  credits: { left: number; perRefill: number };
   /** From the server's viewer (preview); the signed-in account's /me wins once loaded. */
   isPro: boolean;
   nowMs: number;
@@ -65,33 +65,39 @@ export function ProScreen({
         <div className="flex min-w-0 flex-col gap-7">
           <header className="flex flex-col items-start gap-4">
             {hasPro ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="tag tag-daily h-auto min-h-9 gap-2 px-3.5 text-[15px]">
-                  <CircleCheck className="size-4" aria-hidden="true" />
-                  {/* TODO(content): what to say about buying more while Pro runs. */}
-                  {proUntil ? `You have Pro until ${shortDate(proUntil)}` : 'You have Pro'}
-                </p>
-                <Link
-                  href={SiteRoutes.settingsPro}
-                  className="text-link inline-flex min-h-11 items-center text-[15.5px] font-bold underline"
-                >
-                  Manage Pro
-                </Link>
+              <div className="flex flex-col items-start gap-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <p className="tag tag-daily h-auto min-h-9 gap-2 px-3.5 text-[15px]">
+                    <CircleCheck className="size-4" aria-hidden="true" />
+                    {proUntil ? `You have Pro until ${shortDate(proUntil)}` : 'You have Pro'}
+                  </p>
+                  <Link
+                    href={SiteRoutes.settingsPro}
+                    className="text-link inline-flex min-h-11 items-center text-[15.5px] font-bold underline"
+                  >
+                    Manage Pro
+                  </Link>
+                </div>
+                {proUntil ? (
+                  <p className="text-ink-2 text-[15.5px]">
+                    Buying again adds the days on after {shortDate(proUntil)}.
+                  </p>
+                ) : null}
               </div>
             ) : (
               <p className="tag tag-paper h-auto min-h-9 gap-2 px-3.5 text-[15px]">
                 <Clock className="size-4" aria-hidden="true" />
                 {usedUp
-                  ? `Today's ${credits.perDay} free questions are used up`
-                  : `${credits.left} of ${credits.perDay} free questions left today`}
+                  ? `Your ${credits.perRefill} free credits are used up`
+                  : `${credits.left} of ${credits.perRefill} free credits left`}
               </p>
             )}
             <h1 className="display text-[clamp(48px,7.5vw,84px)] leading-[0.92]">
-              Keep studying with no daily limit
+              Keep studying without the wait
             </h1>
             <p className="text-ink-2 text-[18px]">
-              {usedUp ? 'Your free questions come back tomorrow at midnight. ' : ''}Pro lifts the
-              daily limit now, and works offline inside the app.
+              {usedUp ? 'Your free credits refill every 5 hours. ' : ''}Pro gives you a monthly pool
+              of Magezi credits, and works offline inside the app.
             </p>
           </header>
 

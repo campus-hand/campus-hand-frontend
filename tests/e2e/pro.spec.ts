@@ -17,7 +17,7 @@ async function expectNoSeriousAxeIssues(page: Page) {
 test('Pro on a phone: pick a plan, Mobile Money on Pesapal, confirmed', async ({ page }) => {
   await page.goto('/pro');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Keep studying with no daily limit' }),
+    page.getByRole('heading', { level: 1, name: 'Keep studying without the wait' }),
   ).toBeVisible();
   await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 412);
   await expectNoSeriousAxeIssues(page);

@@ -73,7 +73,7 @@ export function ReaderScreen({
   backHref: string;
   backLabel: string;
   units: readonly ShelfUnitOption[];
-  allowance: { left: number; perDay: number; unlimited?: boolean };
+  allowance: { left: number; perRefill: number; unlimited?: boolean };
   isPro: boolean;
 }) {
   const [page, setPage] = useState(() => clampPage(resource, resource.startPage));

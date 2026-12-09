@@ -1,9 +1,9 @@
-/** TODO(content): copy for Settings › Pro and turning card renewal off. */
+/** Copy for Settings › Pro and turning card renewal off (approved by the owner). */
 export const proSettingsContent = {
   heading: 'Pro',
   loading: 'Loading your Pro…',
   proUntil: (date: string) => `You have Pro until ${date}.`,
-  free: 'You’re on Free: 3 Magezi questions a day.',
+  free: 'You’re on Free: 3 Magezi credits every 5 hours.',
   getPro: 'Get Pro',
   renewingTitle: 'Renews by card',
   renewingBody: (plans: string) =>

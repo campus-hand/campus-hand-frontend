@@ -14,7 +14,6 @@ import {
 import { PlanCatalog } from '../models/plan';
 import { PreviewCheckoutSource } from '../models/preview-checkout-source';
 import { PreviewPaymentSource } from '../models/preview-payment-source';
-import { BankPay } from './bank-pay';
 import { ChooseMethodScreen } from './choose-method-screen';
 import { ConfirmingScreen } from './confirming-screen';
 import { MobileMoneyPay } from './mobile-money-pay';
@@ -75,15 +74,15 @@ describe('ProScreen', () => {
     withAccount(
       <ProScreen
         planId="month"
-        credits={{ left: 0, perDay: 3 }}
+        credits={{ left: 0, perRefill: 3 }}
         isPro={false}
         nowMs={NOW}
         checkout={new FakeCheckout()}
       />,
     );
-    expect(screen.getByText("Today's 3 free questions are used up")).toBeInTheDocument();
+    expect(screen.getByText('Your 3 free credits are used up')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Keep studying with no daily limit' }),
+      screen.getByRole('heading', { level: 1, name: 'Keep studying without the wait' }),
     ).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'Free and Pro compared' });
     const offline = within(table).getByRole('row', { name: /Offline reading/ });
@@ -103,14 +102,14 @@ describe('ProScreen', () => {
     withAccount(
       <ProScreen
         planId="month"
-        credits={{ left: 2, perDay: 3 }}
+        credits={{ left: 2, perRefill: 3 }}
         isPro={false}
         nowMs={NOW}
         checkout={checkout}
         navigate={navigate}
       />,
     );
-    expect(screen.getByText('2 of 3 free questions left today')).toBeInTheDocument();
+    expect(screen.getByText('2 of 3 free credits left')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /Whole semester/ }));
     expect(screen.getByRole('link', { name: 'Choose how to pay' })).toHaveAttribute(
       'href',
@@ -132,7 +131,7 @@ describe('ProScreen', () => {
     withAccount(
       <ProScreen
         planId="week"
-        credits={{ left: 3, perDay: 3 }}
+        credits={{ left: 3, perRefill: 3 }}
         isPro
         nowMs={NOW}
         checkout={new FakeCheckout()}
@@ -146,7 +145,7 @@ describe('ProScreen', () => {
     withAccount(
       <ProScreen
         planId="week"
-        credits={{ left: 3, perDay: 3 }}
+        credits={{ left: 3, perRefill: 3 }}
         isPro={false}
         nowMs={NOW}
         checkout={new FakeCheckout()}
@@ -154,6 +153,7 @@ describe('ProScreen', () => {
       account,
     );
     expect(await screen.findByText('You have Pro until 12 Dec')).toBeInTheDocument();
+    expect(screen.getByText('Buying again adds the days on after 12 Dec.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Manage Pro' })).toHaveAttribute(
       'href',
       '/settings#pro',
@@ -369,7 +369,7 @@ describe('ConfirmingScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Check again' }));
     expect(await screen.findByRole('heading', { name: 'Pro is on' })).toBeInTheDocument();
     expect(
-      screen.getByText('Pro, 1 month is paid. Ask Magezi as much as you need.'),
+      screen.getByText('Pro, 1 month is paid. Your Magezi credits are topped up.'),
     ).toBeInTheDocument();
   });
 
@@ -455,16 +455,5 @@ describe('kept for later: in-app prompts and manual bank transfer', () => {
     await screen.findByRole('heading', { name: 'Open Chipper' });
     await user.click(screen.getByRole('button', { name: 'Use a different tag' }));
     expect(screen.getByLabelText('Your Chipper tag')).toBeInTheDocument();
-  });
-
-  it('manual bank transfer shows the account and a reference, then watches for it', async () => {
-    const user = userEvent.setup();
-    render(<BankPay plan={catalog.find('semester')} source={never()} />);
-    expect(screen.getByRole('heading', { name: 'Send exactly UGX 5,000' })).toBeInTheDocument();
-    const reference = await screen.findByText(/^CH-/);
-    await user.click(screen.getByRole('button', { name: 'Copy reference' }));
-    await user.click(screen.getByRole('button', { name: "I've sent the money" }));
-    expect(await screen.findByRole('heading', { name: "We're watching for it" })).toHaveFocus();
-    expect(screen.getByText(reference.textContent!)).toBeInTheDocument();
   });
 });

@@ -5,7 +5,7 @@ import { SiteRoutes } from '@/lib/routes';
 
 export const metadata: Metadata = { title: 'Write a post' };
 
-/** TODO(content): the post editor comes with the blog API; until then, explain what is coming. */
+/** The post editor comes with the blog API; until then, explain what is coming. */
 export default function WritePostPage() {
   return (
     <div className="mx-auto flex max-w-[720px] flex-col items-start gap-5 px-5 pt-16 sm:px-8 lg:pt-24">

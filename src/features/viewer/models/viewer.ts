@@ -17,8 +17,8 @@ export class Viewer {
     readonly role: ViewerRole,
     readonly verified: boolean,
     readonly studyPlace: StudyPlace,
-    /** Free Magezi credits left today and the daily allowance (docs: 3 a day). */
-    readonly credits: { readonly left: number; readonly perDay: number },
+    /** Free Magezi credits left and how many each refill gives (3 every 5 hours). */
+    readonly credits: { readonly left: number; readonly perRefill: number },
     readonly plan: 'free' | 'pro' = 'free',
   ) {}
 
@@ -47,10 +47,10 @@ export class Viewer {
       : `${role[0].toUpperCase()}${role.slice(1)} (not verified yet)`;
   }
 
-  /** Share of today's free Magezi credits still left, 0 to 1. */
+  /** Share of the free Magezi credits still left, 0 to 1. */
   get creditsLeftShare(): number {
-    if (this.credits.perDay <= 0) return 0;
-    return Math.min(1, Math.max(0, this.credits.left / this.credits.perDay));
+    if (this.credits.perRefill <= 0) return 0;
+    return Math.min(1, Math.max(0, this.credits.left / this.credits.perRefill));
   }
 }
 
@@ -72,6 +72,6 @@ export class PreviewViewerSource implements ViewerSource {
         ? { institutionSlug: 'uict', programmeCode: 'SAMPLE-DCS', year: 1, semester: 2 }
         : { institutionSlug: 'sample', programmeCode: 'BSCS', year: 2, semester: 1 };
     // TODO(content): sample student from the design canvas.
-    return new Viewer('Nakato Sarah', 'student', true, studyPlace, { left: 2, perDay: 3 });
+    return new Viewer('Nakato Sarah', 'student', true, studyPlace, { left: 2, perRefill: 3 });
   }
 }

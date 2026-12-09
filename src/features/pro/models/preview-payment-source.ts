@@ -3,7 +3,6 @@ import {
   type PaymentRequest,
   type PaymentSource,
   type PaymentStatus,
-  paymentReference,
 } from './payment';
 
 /**
@@ -43,10 +42,4 @@ export class PreviewPaymentSource implements PaymentSource {
     if (waited >= APPROVAL_WINDOW_MS) return 'expired';
     return waited >= this.approveAfterMs ? 'paid' : 'pending';
   }
-
-  async bankReference(): Promise<string> {
-    return paymentReference();
-  }
-
-  async confirmBankTransfer(): Promise<void> {}
 }

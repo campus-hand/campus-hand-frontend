@@ -63,10 +63,13 @@ describe('LandingPage', () => {
     expect(await screen.findByRole('button', { name: /link copied/i })).toBeInTheDocument();
   });
 
-  it('has labelled follow links and a footer appearance control', () => {
+  it('hides the follow links until the profiles exist, and has a footer appearance control', () => {
     render(<LandingPage />);
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'Campus Hand on TikTok' })).toBeInTheDocument();
+    expect(within(footer).queryByRole('heading', { name: 'Follow us' })).not.toBeInTheDocument();
+    expect(
+      within(footer).queryByRole('link', { name: 'Campus Hand on TikTok' }),
+    ).not.toBeInTheDocument();
     expect(within(footer).getByRole('switch', { name: 'Night mode' })).toBeInTheDocument();
   });
 });

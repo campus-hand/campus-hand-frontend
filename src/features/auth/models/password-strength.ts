@@ -35,7 +35,6 @@ const LABELS: Record<StrengthScore, StrengthResult['label']> = {
   4: 'Strong',
 };
 
-// TODO(content): only the "Good" line comes from the design canvas.
 const MESSAGES: Record<StrengthScore, string> = {
   0: "Too easy to guess. Try a short phrase you'll remember.",
   1: 'Weak. Add a few more words or characters.',
