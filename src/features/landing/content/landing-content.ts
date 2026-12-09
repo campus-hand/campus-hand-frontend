@@ -80,7 +80,7 @@ export const landingContent = {
     quiz: {
       title: 'Quiz you before the exam',
       body: "Ten questions from this week's topics and past papers, marked at once, with the right answer explained.",
-      plan: 'Free to try, unlimited on Pro',
+      plan: 'Free to try, more on Pro',
     },
     roadmap: {
       title: 'Plan your revision week',
@@ -213,22 +213,19 @@ export const landingContent = {
     items: [
       {
         q: 'Is it free?',
-        a: 'Browsing and reading online are free for verified students. Premium adds offline reading inside the app, lifts the daily Magezi limit and lets you create group quizzes.',
+        a: 'Yes. Verified students read notes and past papers free and get 3 Magezi credits every 5 hours. Pro adds offline reading in the app, a bigger monthly Magezi allowance, no ads and group quiz creation.',
       },
       {
-        // TODO(content): answer not on the design boards yet; confirm wording.
         q: 'Who uploads the notes?',
         a: 'Students, lecturers and tutors. Every note and past paper is filed under its university, course, year, semester and course unit, and our moderators check uploads.',
       },
       {
-        // TODO(content): answer not on the design boards yet; confirm wording.
         q: 'Can I read without data?',
         a: 'Reading online needs data. With Pro you can save notes and past papers in the app and read them offline.',
       },
       {
-        // TODO(content): answer not on the design boards yet; confirm wording.
         q: 'Is my university on Campus Hand?',
-        a: 'We are starting with Makerere University and adding more universities soon.',
+        a: "We're starting with one university in Kampala and adding more soon. Tell us which one you want next.",
       },
     ],
   },

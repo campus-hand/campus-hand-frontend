@@ -3,7 +3,7 @@ import { Logo } from '@/components/brand/logo';
 import { AppearanceSwitch } from '@/features/theme/appearance-switch';
 import { landingContent } from '../content/landing-content';
 import { KampalaHills } from '../icons/kampala-hills';
-import { socialChannels } from '../icons/social-icons';
+import { liveSocialChannels } from '../icons/social-icons';
 
 export function SiteFooter() {
   const { footer } = landingContent;
@@ -44,27 +44,29 @@ export function SiteFooter() {
               </ul>
             </div>
           ))}
-          <div className="col-span-2 sm:col-span-1">
-            <h3 className="eyebrow text-ft-mute mb-1">Follow us</h3>
-            <div className="ft-socials">
-              <ul className="grid grid-cols-[repeat(4,42px)] gap-2">
-                {socialChannels.map((channel) => (
-                  <li key={channel.slug}>
-                    <a
-                      href={channel.href}
-                      aria-label={channel.label}
-                      className={`social-sticker ${channel.variant}`}
-                      style={{ ['--brand' as string]: channel.brandColor }}
-                    >
-                      <svg viewBox={channel.viewBox} aria-hidden="true">
-                        {channel.glyph}
-                      </svg>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          {liveSocialChannels.length > 0 ? (
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="eyebrow text-ft-mute mb-1">Follow us</h3>
+              <div className="ft-socials">
+                <ul className="grid grid-cols-[repeat(4,42px)] gap-2">
+                  {liveSocialChannels.map((channel) => (
+                    <li key={channel.slug}>
+                      <a
+                        href={channel.href}
+                        aria-label={channel.label}
+                        className={`social-sticker ${channel.variant}`}
+                        style={{ ['--brand' as string]: channel.brandColor }}
+                      >
+                        <svg viewBox={channel.viewBox} aria-hidden="true">
+                          {channel.glyph}
+                        </svg>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          ) : null}
         </nav>
 
         <div className="border-ft-rule flex flex-wrap items-center justify-between gap-x-7 gap-y-1 border-t pt-5">

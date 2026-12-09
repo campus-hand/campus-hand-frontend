@@ -25,7 +25,7 @@ test('the reader opens a past paper and Magezi explains a question', async ({ pa
   await page.getByRole('button', { name: 'Ask Magezi about this page' }).click();
   await page.getByRole('button', { name: 'Explain 2(a)' }).click();
   await expect(page.getByText('From Lecture 5, page 7')).toBeVisible();
-  await expect(page.getByText('1 of 3 free questions left today')).toBeVisible();
+  await expect(page.getByText('1 of 3 free credits left')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Your question for Magezi' })).toBeVisible();
   await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 412);
 });

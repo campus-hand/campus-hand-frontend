@@ -25,7 +25,7 @@ export interface MageziChatProps {
   courseUnitCode?: string;
   /** Questions offered as chips before the first one is asked. */
   suggestions: readonly string[];
-  allowance: { left: number; perDay: number; unlimited?: boolean };
+  allowance: { left: number; perRefill: number; unlimited?: boolean };
   /** Asked straight away (e.g. from the Home "Ask the campus assistant" box). */
   initialQuestion?: string;
   placeholder?: string;
@@ -40,7 +40,7 @@ export interface MageziChatProps {
 const chipClass =
   'min-h-11 rounded-full bg-surface px-4 text-[15.5px] font-bold shadow-[inset_0_0_0_2px_var(--edge)] hover:bg-sunken';
 
-/** Magezi conversation: questions, answers with drawings and sources, and today's allowance. */
+/** Magezi conversation: questions, answers with drawings and sources, and the free credits left. */
 export function MageziChat({
   scope,
   resourceId,
@@ -59,7 +59,7 @@ export function MageziChat({
     () =>
       new MageziAllowance(
         initialAllowance.left,
-        initialAllowance.perDay,
+        initialAllowance.perRefill,
         initialAllowance.unlimited ?? false,
       ),
   );
@@ -185,11 +185,13 @@ export function MageziChat({
             role="status"
           >
             <p className="text-[16px] font-bold">
-              Today&apos;s {allowance.perDay} free questions are used up
+              Your {allowance.perRefill} free credits are used up
             </p>
-            <p className="text-[15px]">They come back at midnight. Pro has no daily limit.</p>
+            <p className="text-[15px]">
+              They refill every 5 hours. Pro gives you a monthly pool of credits.
+            </p>
             <Link href={SiteRoutes.pro} className="btn btn-sun mt-1 self-start">
-              Go unlimited with Pro
+              Get more with Pro
             </Link>
           </div>
         ) : null}
@@ -201,7 +203,7 @@ export function MageziChat({
           <span className="text-ink-2">{allowance.label}</span>
           {!allowance.unlimited ? (
             <Link href={SiteRoutes.pro} className="text-link font-bold">
-              Go unlimited
+              Get more credits
             </Link>
           ) : null}
         </div>

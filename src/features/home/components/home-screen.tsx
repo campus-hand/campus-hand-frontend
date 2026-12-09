@@ -310,22 +310,22 @@ export async function HomeScreen() {
           <section aria-labelledby="credits-h" className="panel p-6">
             <div className="flex items-baseline justify-between">
               <h2 id="credits-h" className="text-[17px] font-bold">
-                Magezi today
+                Magezi credits
               </h2>
               <span className="text-ink-2 text-[15px]">
-                {viewer.credits.left} of {viewer.credits.perDay} left
+                {viewer.credits.left} of {viewer.credits.perRefill} left
               </span>
             </div>
             <ProgressBar
               value={viewer.creditsLeftShare}
-              label={`${viewer.credits.left} of ${viewer.credits.perDay} free Magezi questions left today`}
+              label={`${viewer.credits.left} of ${viewer.credits.perRefill} free Magezi credits left`}
               className="mt-3 h-2"
             />
             <Link
               href={SiteRoutes.pro}
               className="text-link mt-4 inline-block text-[16px] font-bold"
             >
-              Go unlimited with Pro
+              Get more with Pro
             </Link>
           </section>
         </aside>

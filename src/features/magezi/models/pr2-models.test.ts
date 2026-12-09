@@ -13,22 +13,22 @@ import { MageziAllowance } from './magezi';
 import { BST_QUIZ_TOPIC, PreviewMageziSource } from './preview-magezi-source';
 
 describe('MageziAllowance', () => {
-  it('counts down free questions and stops at zero', () => {
+  it('counts down free credits and stops at zero', () => {
     const a = new MageziAllowance(2, 3);
-    expect(a.label).toBe('2 of 3 free questions left today');
+    expect(a.label).toBe('2 of 3 free credits left');
     const b = a.spend().spend();
     expect(b.left).toBe(0);
     expect(b.canAsk).toBe(false);
-    expect(b.label).toBe('No free questions left today');
+    expect(b.label).toBe('No free credits left');
     expect(b.spend().left).toBe(0);
-    expect(new MageziAllowance(1, 1).label).toBe('1 of 1 free question left today');
+    expect(new MageziAllowance(1, 1).label).toBe('1 of 1 free credit left');
   });
 
-  it('has no daily limit on Pro', () => {
+  it('does not count Pro credits here', () => {
     const pro = new MageziAllowance(0, 3, true);
     expect(pro.canAsk).toBe(true);
     expect(pro.spend()).toBe(pro);
-    expect(pro.label).toBe('Pro: no daily limit');
+    expect(pro.label).toBe('Using your Pro credits');
   });
 });
 

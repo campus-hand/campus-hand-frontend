@@ -18,17 +18,17 @@ const units = [
 beforeEach(() => localStorage.clear());
 
 describe('MageziChat', () => {
-  it('answers a suggestion, offers follow-ups and counts down the free questions', async () => {
+  it('answers a suggestion, offers follow-ups and counts down the free credits', async () => {
     const user = userEvent.setup();
     render(
       <MageziChat
         scope="page"
         suggestions={['Explain 2(a)']}
-        allowance={{ left: 2, perDay: 3 }}
+        allowance={{ left: 2, perRefill: 3 }}
         source={new PreviewMageziSource(0)}
       />,
     );
-    expect(screen.getByText('2 of 3 free questions left today')).toBeInTheDocument();
+    expect(screen.getByText('2 of 3 free credits left')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Explain 2(a)' }));
 
     const log = screen.getByRole('log', { name: 'Conversation with Magezi' });
@@ -38,33 +38,30 @@ describe('MageziChat', () => {
       'href',
       `/quiz/${BST_QUIZ_TOPIC}`,
     );
-    expect(screen.getByText('1 of 3 free questions left today')).toBeInTheDocument();
+    expect(screen.getByText('1 of 3 free credits left')).toBeInTheDocument();
 
     await user.type(screen.getByRole('textbox', { name: 'Your question for Magezi' }), 'Do 2(b)');
     await user.click(screen.getByRole('button', { name: 'Send' }));
     expect(await within(log).findByText(/O\(n\)/)).toBeInTheDocument();
 
     // Free questions used up: an upgrade note, and nothing more can be asked.
-    expect(screen.getByText("Today's 3 free questions are used up")).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go unlimited with Pro' })).toHaveAttribute(
-      'href',
-      '/pro',
-    );
+    expect(screen.getByText('Your 3 free credits are used up')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get more with Pro' })).toHaveAttribute('href', '/pro');
     expect(screen.getByRole('textbox', { name: 'Your question for Magezi' })).toBeDisabled();
   });
 
-  it('asks an opening question straight away and has no limit on Pro', async () => {
+  it('asks an opening question straight away and uses Pro credits on Pro', async () => {
     render(
       <MageziChat
         scope="campus"
         suggestions={[]}
-        allowance={{ left: 0, perDay: 3, unlimited: true }}
+        allowance={{ left: 0, perRefill: 3, unlimited: true }}
         initialQuestion="Where do I pay for a retake?"
         source={new PreviewMageziSource(0)}
       />,
     );
     expect(await screen.findByText(/can’t look up campus offices/)).toBeInTheDocument();
-    expect(screen.getByText('Pro: no daily limit')).toBeInTheDocument();
+    expect(screen.getByText('Using your Pro credits')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Go unlimited' })).not.toBeInTheDocument();
   });
 });
@@ -187,7 +184,7 @@ describe('ReaderScreen', () => {
         backHref="/course-units/csc-2100"
         backLabel="CSC 2100"
         units={units}
-        allowance={{ left: 2, perDay: 3 }}
+        allowance={{ left: 2, perRefill: 3 }}
         isPro={false}
       />,
     );

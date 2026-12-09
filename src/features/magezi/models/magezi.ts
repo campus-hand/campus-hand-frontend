@@ -30,13 +30,13 @@ export interface MageziSource {
 }
 
 /**
- * Free Magezi questions left today. Free students get 3 a day (docs: AI costs
- * by feature), reset at midnight Kampala time; Pro has no daily limit here.
+ * Free Magezi credits left. Free students get 3, refilled every 5 hours
+ * (owner decision, 24 Nov 2026). Pro draws on a monthly pool, not counted here.
  */
 export class MageziAllowance {
   constructor(
     readonly left: number,
-    readonly perDay: number,
+    readonly perRefill: number,
     readonly unlimited = false,
   ) {}
 
@@ -47,13 +47,13 @@ export class MageziAllowance {
   /** The allowance after asking one question (unchanged on Pro). */
   spend(): MageziAllowance {
     if (this.unlimited) return this;
-    return new MageziAllowance(Math.max(0, this.left - 1), this.perDay, false);
+    return new MageziAllowance(Math.max(0, this.left - 1), this.perRefill, false);
   }
 
-  /** "2 of 3 free questions left today", "No free questions left today". */
+  /** "2 of 3 free credits left", "No free credits left". */
   get label(): string {
-    if (this.unlimited) return 'Pro: no daily limit';
-    if (this.left === 0) return 'No free questions left today';
-    return `${this.left} of ${this.perDay} free question${this.perDay === 1 ? '' : 's'} left today`;
+    if (this.unlimited) return 'Using your Pro credits';
+    if (this.left === 0) return 'No free credits left';
+    return `${this.left} of ${this.perRefill} free credit${this.perRefill === 1 ? '' : 's'} left`;
   }
 }
