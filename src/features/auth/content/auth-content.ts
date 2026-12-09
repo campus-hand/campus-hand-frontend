@@ -1,4 +1,5 @@
 import type { AuthErrorCode } from '../models/auth-client';
+import { emailNudgeContent } from './email-nudge-content';
 
 /**
  * Copy for the sign-up, log-in and password screens. Text from the design
@@ -81,15 +82,7 @@ export const authContent = {
   },
 
   /** Panel at the top of the app for someone signed in whose email is not confirmed. */
-  emailNudge: {
-    title: 'Confirm your email',
-    textBefore: 'So you can log in with',
-    textAfter: ' and reset your password if you forget it.',
-    confirm: 'Confirm email',
-    later: 'Not now',
-    wrongEmail: 'Wrong email?',
-    changeIt: 'Change it',
-  },
+  emailNudge: emailNudgeContent,
 
   /** Fixing a typo in an email that was never confirmed (from the nudge or the code screen). */
   changeEmail: {
