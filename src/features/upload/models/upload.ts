@@ -176,11 +176,17 @@ export function validateUpload(v: UploadValues, mode: UploaderMode): UploadError
   return errors;
 }
 
-/** Points the canvas promises when an upload is approved (signed-in students only). */
-export const POINTS_NOTE =
-  'Daily notes 5, notes for a topic 15, a past paper 20 (50 with worked answers). Spend points on Pro.';
+/**
+ * Points are not promised during the beta (content upload decisions, Dec
+ * 2026): they arrive before launch and count uploads from now on.
+ * TODO(content): owner to confirm this wording.
+ */
+export const TRACKING_NOTE =
+  'Every upload shows under Your uploads, with what the moderator decided.';
 
-export type UploadStatus = 'live' | 'review' | 'changes';
+/** Where an upload is, as Your uploads shows it. */
+export type UploadStatus =
+  'live' | 'review' | 'changes' | 'rejected' | 'removed' | 'refused' | 'sending' | 'expired';
 
 export interface MyUpload {
   readonly id: string;
@@ -192,10 +198,65 @@ export interface MyUpload {
   readonly moderatorNote?: string;
 }
 
+/** What a visitor's device keeps so their uploads can move into an account later. */
+export interface DeviceClaim {
+  /** Secret, sent back with later uploads and after sign-up. */
+  readonly token: string;
+  /** "K7QM-3XPA": typed on another device to claim the uploads there. */
+  readonly code: string;
+}
+
+/** Why sending stopped; the form explains each one. */
+export type SendProblem =
+  | 'invalid'
+  | 'bot_check'
+  | 'signed_out'
+  | 'uploads_off'
+  | 'storage'
+  | 'file_mismatch'
+  | 'expired'
+  | 'too_many'
+  | 'network';
+
+export type SendResult =
+  | {
+      readonly ok: true;
+      /** "UP-3F9A1C2B", for the success screen. */
+      readonly reference: string;
+      /** Visitors: the code to show (new or this device's existing one). */
+      readonly claimCode: string | null;
+    }
+  | {
+      readonly ok: false;
+      readonly problem: SendProblem;
+      /** Per-field messages from the API, keyed like the form's errors. */
+      readonly fieldErrors?: UploadErrors;
+    };
+
+export type ClaimResult =
+  | { readonly ok: true; readonly claimed: number }
+  | { readonly ok: false; readonly problem: 'not_found' | 'signed_out' | 'too_many' | 'network' };
+
 export interface UploadSource {
-  /** Sends the file, reporting progress from 0 to 1. */
-  sendFile(file: ChosenFile, onProgress: (share: number) => void): Promise<{ fileId: string }>;
-  /** Sends the details for review (or adds a book to the reading list). */
-  submit(values: UploadValues, mode: UploaderMode): Promise<{ ok: boolean; reference: string }>;
-  myUploads(): Promise<MyUpload[]>;
+  readonly mode: 'api' | 'preview';
+  /**
+   * Sends the details, then the file (reporting progress from 0 to 1), then
+   * says it is done. A book for the reading list has no file.
+   */
+  send(
+    values: UploadValues,
+    mode: UploaderMode,
+    file: Blob | null,
+    onProgress: (share: number) => void,
+  ): Promise<SendResult>;
+  /** The signed-in student's uploads, newest first; null when signed out. */
+  myUploads(): Promise<MyUpload[] | null>;
+  /** Moves visitor uploads into the signed-in account, by this device's token or a typed code. */
+  claim(by: { token?: string; code?: string }): Promise<ClaimResult>;
+}
+
+/** "K7QM-3XPA" from whatever was typed; null when it can't be a code. */
+export function claimCodeFrom(typed: string): string | null {
+  const v = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return v.length === 8 ? `${v.slice(0, 4)}-${v.slice(4)}` : null;
 }

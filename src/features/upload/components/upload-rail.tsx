@@ -1,4 +1,5 @@
 import { BookMarked, MessageSquareWarning } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { SectionTitle } from '@/components/app/bits';
 import { cn } from '@/lib/utils';
 import type { MyUpload, UploadStatus } from '../models/upload';
@@ -6,17 +7,32 @@ import type { MyUpload, UploadStatus } from '../models/upload';
 const STATUS: Record<UploadStatus, { label: string; className: string }> = {
   live: { label: 'Live', className: 'tag-daily' },
   review: { label: 'In review', className: 'tag-paper' },
+  sending: { label: 'Sending', className: 'tag-paper' },
   changes: { label: 'Changes asked', className: 'bg-surface text-red-text' },
+  rejected: { label: 'Not accepted', className: 'bg-surface text-red-text' },
+  removed: { label: 'Removed', className: 'bg-surface text-red-text' },
+  refused: { label: 'File refused', className: 'bg-surface text-red-text' },
+  expired: { label: 'Not received', className: 'bg-surface text-red-text' },
 };
 
 /** "Your uploads" with their review status. */
-export function MyUploads({ uploads }: { uploads: readonly MyUpload[] }) {
+export function MyUploads({
+  uploads,
+  children,
+}: {
+  /** null while loading. */
+  uploads: readonly MyUpload[] | null;
+  /** Shown under the list (the claim code form). */
+  children?: ReactNode;
+}) {
   return (
     <section aria-labelledby="mine-h" className="panel flex flex-col gap-4 p-5">
       <SectionTitle id="mine-h" className="text-[26px] sm:text-[28px]">
         Your uploads
       </SectionTitle>
-      {uploads.length === 0 ? (
+      {uploads === null ? (
+        <p className="text-ink-2 text-[15.5px]">Loading your uploads…</p>
+      ) : uploads.length === 0 ? (
         <p className="text-ink-2 text-[15.5px]">Nothing yet. Your first upload shows here.</p>
       ) : (
         <ul className="flex flex-col divide-y-2 divide-[var(--rule)]">
@@ -33,7 +49,7 @@ export function MyUploads({ uploads }: { uploads: readonly MyUpload[] }) {
                   <p className="text-red-text flex items-start gap-2 text-[14.5px] font-semibold">
                     <MessageSquareWarning className="mt-0.5 size-4 flex-none" aria-hidden="true" />
                     <span>
-                      <span className="sr-only">Moderator: </span>
+                      <span className="sr-only">Note: </span>
                       {u.moderatorNote}
                     </span>
                   </p>
@@ -43,6 +59,7 @@ export function MyUploads({ uploads }: { uploads: readonly MyUpload[] }) {
           })}
         </ul>
       )}
+      {children}
     </section>
   );
 }

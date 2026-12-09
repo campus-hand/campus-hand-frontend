@@ -42,21 +42,30 @@ export function Avatar({
   initials,
   tone = 'sun',
   className,
+  textless = false,
 }: {
   initials: string;
   tone?: keyof typeof AVATAR_TONES;
   className?: string;
+  /**
+   * Draw the initials with CSS instead of text. For an avatar inside a
+   * labelled link ("Settings"): the letters are then picture, not words the
+   * link's name must contain (WCAG 2.5.3, axe label-content-name-mismatch).
+   */
+  textless?: boolean;
 }) {
   return (
     <span
       aria-hidden="true"
+      data-initials={textless ? initials : undefined}
       className={cn(
         'display inline-flex size-11 flex-none items-center justify-center rounded-full text-lg',
+        textless && 'before:content-[attr(data-initials)]',
         AVATAR_TONES[tone],
         className,
       )}
     >
-      {initials}
+      {textless ? null : initials}
     </span>
   );
 }

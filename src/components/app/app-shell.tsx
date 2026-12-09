@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
 import { ConfirmEmailNudge } from '@/features/auth/components/confirm-email-nudge';
 import { getTermUnits, getViewer } from '@/features/student-app/data';
+import { DeviceClaimSync } from '@/features/upload/components/device-claim-sync';
 import { SiteRoutes } from '@/lib/routes';
 import { BottomTabs, BottomTabsView, SidebarNav, SidebarNavView } from './app-nav';
 import { Avatar } from './bits';
@@ -95,6 +96,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="app-main" className="min-w-0 pb-28 lg:pb-12">
           {/* Read after load from GET /me: shows only when the email isn't confirmed yet. */}
           <ConfirmEmailNudge />
+          {/* Moves uploads this device shared without an account into the account. */}
+          <DeviceClaimSync />
           {children}
         </main>
       </div>

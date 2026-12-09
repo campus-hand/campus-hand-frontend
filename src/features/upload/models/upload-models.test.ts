@@ -192,16 +192,36 @@ describe('PreviewUploadSource', () => {
   it('reports progress up to 1 and gives a reference', async () => {
     const source = new PreviewUploadSource(0, 4);
     const seen: number[] = [];
-    await source.sendFile(pdf, (s) => seen.push(s));
-    expect(seen).toEqual([0.25, 0.5, 0.75, 1]);
-    expect((await source.submit(ready, 'member')).reference).toMatch(/^UP-M\d+$/);
-    expect(
-      (await source.submit({ ...ready, kind: 'book', bookChoice: 'list' }, 'guest')).reference,
-    ).toMatch(/^RL-G\d+$/);
+    const sent = await source.send(ready, 'member', new Blob(['x']), (s) => seen.push(s));
+    expect(seen).toEqual([0, 0.25, 0.5, 0.75, 1]);
+    expect(sent).toMatchObject({
+      ok: true,
+      reference: expect.stringMatching(/^UP-M\d+$/),
+      claimCode: null,
+    });
+    const listed = await source.send(
+      { ...ready, kind: 'book', bookChoice: 'list' },
+      'guest',
+      null,
+      () => {},
+    );
+    expect(listed).toMatchObject({
+      ok: true,
+      reference: expect.stringMatching(/^RL-G\d+$/),
+      claimCode: PreviewUploadSource.SAMPLE_CODE,
+    });
+  });
+
+  it('claims the sample code and refuses others', async () => {
+    const source = new PreviewUploadSource(0);
+    expect(await source.claim({ code: 'K7QM-3XPA' })).toEqual({ ok: true, claimed: 2 });
+    expect(await source.claim({ code: 'AAAA-BBBB' })).toEqual({ ok: false, problem: 'not_found' });
+    expect(await source.claim({ token: 't' })).toEqual({ ok: true, claimed: 1 });
   });
 
   it('lists sample uploads in each status', async () => {
     const mine = await new PreviewUploadSource(0).myUploads();
+    expect(new PreviewUploadSource().mode).toBe('preview');
     expect(mine.map((u) => u.status)).toEqual(['live', 'review', 'changes']);
     expect(mine[2].moderatorNote).toMatch(/blurry/);
   });

@@ -6,22 +6,25 @@ import {
   CircleHelp,
   Ellipsis,
   FileText,
+  KeyRound,
+  ListChecks,
   Lock,
   type LucideIcon,
   NotebookTabs,
   PencilLine,
   ShieldAlert,
-  Trophy,
 } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useMemo, useRef, useState } from 'react';
+import { useAccount } from '@/features/auth/components/account-context';
 import { TextField } from '@/features/auth/components/fields';
+import { ReturnTo } from '@/features/auth/models/return-to';
 import type { CatalogueSource } from '@/features/catalogue/models/catalogue';
 import { createCatalogueSource } from '@/features/catalogue/models/create-catalogue-source';
 import { SiteRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { createUploadSource } from '../models/create-upload-source';
 import { EMPTY_PLACEMENT, type Placement } from '../models/placement';
-import { PreviewUploadSource } from '../models/preview-upload-source';
 import {
   type BookChoice,
   EMPTY_BOOK,
@@ -29,7 +32,8 @@ import {
   examYears,
   fileProblem,
   isReadingListEntry,
-  POINTS_NOTE,
+  type SendProblem,
+  TRACKING_NOTE,
   UPLOAD_KINDS,
   type UploadErrors,
   type UploadKind,
@@ -74,6 +78,20 @@ const FIELD_ORDER = [
   'rights',
 ];
 
+/** Why sending stopped, in words. ("invalid" marks the fields instead.) */
+export const SEND_PROBLEM: Record<Exclude<SendProblem, 'invalid'>, string> = {
+  bot_check:
+    'We could not check that you are not a robot. Tick the box if one shows, then send again.',
+  signed_out: 'You have been logged out. Log in again, then send it.',
+  uploads_off: 'Uploads are switched off for a moment. Try again later.',
+  storage: 'The file did not reach us. Check your connection and send again.',
+  file_mismatch:
+    'The file is not the type its name says, or only part of it arrived. Choose it again and send.',
+  expired: 'Sending took too long. Send it again.',
+  too_many: 'That is a lot of uploads in one minute. Wait a minute, then send again.',
+  network: 'We could not reach Campus Hand. Check your connection and send again.',
+};
+
 function initialValues(placement: Placement): UploadValues {
   return {
     file: null,
@@ -107,70 +125,100 @@ export function UploadForm({
   source?: UploadSource;
 }) {
   const catalogue = useMemo(() => catalogueProp ?? createCatalogueSource(), [catalogueProp]);
-  const [uploadSource] = useState<UploadSource>(() => source ?? new PreviewUploadSource());
+  const [uploadSource] = useState<UploadSource>(() => source ?? createUploadSource());
   const [values, setValues] = useState<UploadValues>(() =>
     initialValues(profile ?? EMPTY_PLACEMENT),
   );
   const [progress, setProgress] = useState<number | null>(null);
   const [errors, setErrors] = useState<UploadErrors>({});
+  const [problem, setProblem] = useState<string | null>(null);
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
   const [reference, setReference] = useState('');
+  const [claimCode, setClaimCode] = useState<string | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
-  const uploadRun = useRef(0);
+  const fileBlob = useRef<File | null>(null);
+  const account = useAccount();
 
   const listing = isReadingListEntry(values);
   const update = (patch: Partial<UploadValues>) => setValues((v) => ({ ...v, ...patch }));
 
-  async function chooseFile(file: File) {
+  function chooseFile(file: File) {
     const chosen = { name: file.name, sizeBytes: file.size, type: file.type };
+    fileBlob.current = file;
     update({ file: chosen });
+    setProgress(null);
     setErrors((e) => ({ ...e, file: fileProblem(chosen) ?? undefined }));
-    if (fileProblem(chosen)) {
-      setProgress(null);
-      return;
-    }
-    const run = ++uploadRun.current;
-    setProgress(0);
-    await uploadSource.sendFile(chosen, (share) => {
-      if (run === uploadRun.current) setProgress(share);
-    });
   }
 
   function removeFile() {
-    uploadRun.current++;
+    fileBlob.current = null;
     update({ file: null });
     setProgress(null);
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const found = validateUpload(values, mode);
-    if (!listing && values.file && progress !== null && progress < 1) {
-      found.file = 'Wait for the file to finish uploading.';
-    }
+  function showErrors(found: UploadErrors): boolean {
     setErrors(found);
     const first = FIELD_ORDER.find((f) => found[f]);
-    if (first) {
-      summaryRef.current?.focus();
-      document.getElementById(first)?.focus({ preventScroll: false });
-      return;
-    }
+    if (!first) return false;
+    summaryRef.current?.focus();
+    document.getElementById(first)?.focus({ preventScroll: false });
+    return true;
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setProblem(null);
+    if (showErrors(validateUpload(values, mode))) return;
     setState('sending');
-    const result = await uploadSource.submit(values, mode);
+    const result = await uploadSource.send(
+      values,
+      mode,
+      listing ? null : fileBlob.current,
+      setProgress,
+    );
     if (result.ok) {
       setReference(result.reference);
+      setClaimCode(result.claimCode);
       setState('sent');
-    } else {
-      setState('editing');
+      return;
     }
+    setState('editing');
+    setProgress(null);
+    if (result.problem === 'invalid' && result.fieldErrors && showErrors(result.fieldErrors)) {
+      return;
+    }
+    setProblem(result.problem === 'invalid' ? SEND_PROBLEM.network : SEND_PROBLEM[result.problem]);
+    summaryRef.current?.focus();
   }
 
   function startAgain() {
-    uploadRun.current++;
+    fileBlob.current = null;
     setValues(initialValues(values.placement));
     setProgress(null);
     setErrors({});
+    setProblem(null);
     setState('editing');
+  }
+
+  // Through the API, the signed-in upload page needs a session; visitors use the guest page.
+  if (mode === 'member' && uploadSource.mode === 'api' && account === null) {
+    return (
+      <section className="panel flex flex-col items-start gap-4 p-6 sm:p-8">
+        <h2 className="display text-[36px]">Log in to upload</h2>
+        <p className="text-[17px]">
+          Log in so your uploads show under Your uploads. No account? You can still share without
+          one.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href={ReturnTo.append(SiteRoutes.login, SiteRoutes.upload)} className="btn btn-sun">
+            Log in
+          </Link>
+          <Link href={SiteRoutes.uploadGuest} className="btn btn-line">
+            Share without an account
+          </Link>
+        </div>
+      </section>
+    );
   }
 
   if (state === 'sent') {
@@ -197,13 +245,24 @@ export function UploadForm({
             {mode === 'member' ? 'Back to Home' : 'Back to Campus Hand'}
           </Link>
         </div>
-        {mode === 'guest' ? (
-          <p className="text-ink-2 text-[15px]">
-            Want points for Pro time and to track your upload?{' '}
-            <Link href={SiteRoutes.signup} className="text-link font-bold underline">
+        {mode === 'guest' && claimCode ? (
+          <div className="bg-sunken flex w-full flex-col gap-2 rounded-[18px] p-5 shadow-[inset_0_0_0_2px_var(--edge)]">
+            <p className="flex items-center gap-2 text-[16px] font-bold">
+              <KeyRound className="size-5" aria-hidden="true" />
+              Your claim code
+            </p>
+            <p className="display text-[40px] tracking-[0.08em]" translate="no">
+              {claimCode}
+            </p>
+            <p className="text-[15.5px]">
+              Write it down. Sign up on this phone or computer and your uploads move into your
+              account by themselves. On another device, enter the code under Your uploads after you
+              sign up.
+            </p>
+            <Link href={SiteRoutes.signup} className="btn btn-sun mt-1 self-start">
               Sign up free
             </Link>
-          </p>
+          </div>
         ) : null}
       </section>
     );
@@ -219,6 +278,10 @@ export function UploadForm({
             {errorCount === 1 ? 'One thing needs fixing' : `${errorCount} things need fixing`}{' '}
             before this can be sent. They are marked below.
           </p>
+        ) : problem ? (
+          <p role="alert" className="notice notice-error">
+            {problem}
+          </p>
         ) : null}
       </div>
 
@@ -226,7 +289,7 @@ export function UploadForm({
         <FilePicker
           file={values.file}
           progress={progress}
-          onChoose={(f) => void chooseFile(f)}
+          onChoose={chooseFile}
           onRemove={removeFile}
           error={errors.file}
         />
@@ -362,10 +425,8 @@ export function UploadForm({
 
       {mode === 'member' && !listing ? (
         <p className="bg-daily-bg text-daily-fg flex items-start gap-3 rounded-[18px] p-4 text-[15.5px] shadow-[inset_0_0_0_2px_var(--green)]">
-          <Trophy className="mt-0.5 size-5 flex-none" aria-hidden="true" />
-          <span>
-            <strong>Earn points when it is approved.</strong> {POINTS_NOTE}
-          </span>
+          <ListChecks className="mt-0.5 size-5 flex-none" aria-hidden="true" />
+          <span>{TRACKING_NOTE}</span>
         </p>
       ) : null}
 
@@ -390,6 +451,9 @@ export function UploadForm({
             onChange={(e) => update({ guestContact: e.target.value })}
             error={errors.guestContact}
           />
+          <p className="text-ink-2 text-[14.5px]">
+            We use it only to tell you about this upload, and delete it after 60 days.
+          </p>
         </section>
       ) : null}
 
@@ -413,6 +477,9 @@ export function UploadForm({
         </div>
       ) : null}
 
+      {/* Cloudflare shows its "not a robot" box here when it wants a visitor to tick it. */}
+      {mode === 'guest' ? <div id="bot-check" /> : null}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
         <button
           type="submit"
@@ -434,10 +501,11 @@ export function UploadForm({
       </div>
       {mode === 'guest' ? (
         <p className="text-ink-2 text-center text-[15px]">
-          Want points for Pro time and to track your upload?{' '}
+          Want to track your uploads?{' '}
           <Link href={SiteRoutes.signup} className="text-link font-bold underline">
             Sign up free
           </Link>
+          . What you share from this device moves into your account.
         </p>
       ) : null}
     </form>

@@ -15,8 +15,6 @@ import { PreviewResourceSource } from '@/features/reader/models/preview-resource
 import type { ReaderResource } from '@/features/reader/models/resource';
 import { PreviewTutorSource } from '@/features/tutors/models/preview-tutor-source';
 import { EMPTY_PLACEMENT, type Placement } from '@/features/upload/models/placement';
-import { PreviewUploadSource } from '@/features/upload/models/preview-upload-source';
-import type { MyUpload } from '@/features/upload/models/upload';
 import type { TutorProfile } from '@/features/tutors/models/tutors';
 import { PreviewViewerSource, type StudyPlace, type Viewer } from '@/features/viewer/models/viewer';
 import { SiteRoutes } from '@/lib/routes';
@@ -96,11 +94,6 @@ export async function getProfilePlacement(place: StudyPlace): Promise<Placement 
     year: place.year,
     semester: place.semester,
   };
-}
-
-/** The viewer's uploads and their review status (preview data until uploads exist). */
-export function getMyUploads(): Promise<MyUpload[]> {
-  return new PreviewUploadSource(0).myUploads();
 }
 
 /** Campus blog posts a moderator has checked (preview data until the blog API exists). */
