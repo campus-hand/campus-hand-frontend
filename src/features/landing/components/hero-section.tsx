@@ -5,7 +5,7 @@ import { landingContent } from '../content/landing-content';
 import { MageziIcon } from '../icons/magezi-icon';
 
 export function HeroSection() {
-  const { hero, launchUniversity } = landingContent;
+  const { hero, universityChip } = landingContent;
 
   return (
     <section className="border-edge bg-sun text-on-sun border-y-[2.5px]">
@@ -13,9 +13,8 @@ export function HeroSection() {
         <div className="flex flex-col gap-6">
           <Link href={SiteRoutes.universities} className="chip self-start">
             <GraduationCap className="size-4" aria-hidden="true" />
-            {launchUniversity}
+            {universityChip}
             <ChevronDown className="size-4" aria-hidden="true" />
-            <span className="sr-only">(change university)</span>
           </Link>
           <h1 className="display text-[clamp(52px,7.4vw,99px)]">{hero.title}</h1>
           <p className="max-w-[46ch] text-[19px] font-medium">{hero.lead}</p>
