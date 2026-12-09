@@ -63,6 +63,15 @@ describe('LandingPage', () => {
     expect(await screen.findByRole('button', { name: /link copied/i })).toBeInTheDocument();
   });
 
+  it('asks visitors to choose their university, without naming one yet', () => {
+    render(<LandingPage />);
+    expect(screen.getByRole('link', { name: 'Choose your university' })).toHaveAttribute(
+      'href',
+      '/universities',
+    );
+    expect(screen.queryByText('Makerere University')).not.toBeInTheDocument();
+  });
+
   it('hides the follow links until the profiles exist, and has a footer appearance control', () => {
     render(<LandingPage />);
     const footer = screen.getByRole('contentinfo');

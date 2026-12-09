@@ -179,7 +179,6 @@ export function validateUpload(v: UploadValues, mode: UploaderMode): UploadError
 /**
  * Points are not promised during the beta (content upload decisions, Dec
  * 2026): they arrive before launch and count uploads from now on.
- * TODO(content): owner to confirm this wording.
  */
 export const TRACKING_NOTE =
   'Every upload shows under Your uploads, with what the moderator decided.';
