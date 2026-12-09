@@ -96,6 +96,16 @@ describe('CourseUnitTabs', () => {
 });
 
 describe('shared app bits', () => {
+  it('draws a textless avatar with CSS, so a labelled link has no stray text', () => {
+    const { container } = render(
+      <a href="/settings" aria-label="Settings">
+        <Avatar initials="SN" textless />
+      </a>,
+    );
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveTextContent(/^$/);
+    expect(container.querySelector('[data-initials="SN"]')).not.toBeNull();
+  });
+
   it('renders progress, avatars, tiles, tags and loading states accessibly', () => {
     render(
       <>
