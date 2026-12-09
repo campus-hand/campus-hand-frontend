@@ -1,36 +1,60 @@
-import type { ChosenFile, MyUpload, UploadSource, UploadValues, UploaderMode } from './upload';
+import { DeviceClaimStore } from './device-claim';
+import {
+  type ClaimResult,
+  isReadingListEntry,
+  type MyUpload,
+  type SendResult,
+  type UploaderMode,
+  type UploadSource,
+  type UploadValues,
+} from './upload';
 
 /**
- * Stand-in until uploads exist in the API: the file never leaves the browser.
- * Progress is simulated so the screen can be clicked through.
- * TODO(backend): R2 signed upload + content API. TODO(content): sample uploads.
+ * Click-through stand-in for the upload API: the file never leaves the
+ * browser and progress is simulated. Visitors get a sample claim code.
+ * TODO(content): sample uploads.
  */
 export class PreviewUploadSource implements UploadSource {
+  readonly mode = 'preview' as const;
+  static readonly SAMPLE_CODE = 'K7QM-3XPA';
+
   constructor(
     private readonly stepMs = 120,
     private readonly steps = 10,
+    private readonly claims: DeviceClaimStore = new DeviceClaimStore(null),
   ) {}
 
-  async sendFile(
-    file: ChosenFile,
-    onProgress: (share: number) => void,
-  ): Promise<{ fileId: string }> {
-    for (let i = 1; i <= this.steps; i++) {
-      if (this.stepMs > 0) await new Promise((r) => setTimeout(r, this.stepMs));
-      onProgress(i / this.steps);
-    }
-    return { fileId: `preview-${file.name}` };
+  private wait(ms: number) {
+    return ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve();
   }
 
-  async submit(
+  async send(
     values: UploadValues,
     mode: UploaderMode,
-  ): Promise<{ ok: boolean; reference: string }> {
-    if (this.stepMs > 0) await new Promise((r) => setTimeout(r, this.stepMs * 3));
-    const prefix = values.kind === 'book' && values.bookChoice === 'list' ? 'RL' : 'UP';
+    file: Blob | null,
+    onProgress: (share: number) => void,
+  ): Promise<SendResult> {
+    if (file) {
+      for (let i = 0; i <= this.steps; i++) {
+        await this.wait(this.stepMs);
+        onProgress(i / this.steps);
+      }
+    }
+    await this.wait(this.stepMs * 3);
+    const prefix = isReadingListEntry(values) ? 'RL' : 'UP';
+    let claimCode: string | null = null;
+    if (mode === 'guest') {
+      const claim = this.claims.current() ?? {
+        token: 'preview-claim-token',
+        code: PreviewUploadSource.SAMPLE_CODE,
+      };
+      this.claims.save(claim);
+      claimCode = claim.code;
+    }
     return {
       ok: true,
       reference: `${prefix}-${mode === 'guest' ? 'G' : 'M'}${Date.now() % 100000}`,
+      claimCode,
     };
   }
 
@@ -56,5 +80,13 @@ export class PreviewUploadSource implements UploadSource {
         moderatorNote: 'Page 3 is blurry, please retake the photo.',
       },
     ];
+  }
+
+  async claim(by: { token?: string; code?: string }): Promise<ClaimResult> {
+    await this.wait(this.stepMs);
+    if (by.token) return { ok: true, claimed: 1 };
+    return by.code === PreviewUploadSource.SAMPLE_CODE
+      ? { ok: true, claimed: 2 }
+      : { ok: false, problem: 'not_found' };
   }
 }

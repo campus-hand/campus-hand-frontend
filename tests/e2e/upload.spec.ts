@@ -27,7 +27,7 @@ test('a signed-in student uploads notes, starting from their profile', async ({ 
   await expectNoSeriousAxeIssues(page);
 
   await page.getByLabel(/Choose a file/).setInputFiles(notes);
-  await expect(page.getByText(/Uploaded$/)).toBeVisible();
+  await expect(page.getByText(/Ready to send$/)).toBeVisible();
   const unit = page.getByLabel('Course unit');
   await expect(unit.locator('option')).not.toHaveCount(1);
   await unit.selectOption({ index: 1 });
@@ -82,6 +82,9 @@ test('anyone can add a book to the reading list without an account', async ({ pa
 
   await page.getByRole('button', { name: 'Add to the reading list' }).click();
   await expect(page.getByRole('heading', { name: 'Added to the reading list' })).toBeVisible();
+  // Visitors get a code to claim their uploads after signing up.
+  await expect(page.getByText('Your claim code')).toBeVisible();
+  await expect(page.getByText('K7QM-3XPA')).toBeVisible();
 });
 
 test('desktop shows your uploads beside the form', async ({ page }) => {

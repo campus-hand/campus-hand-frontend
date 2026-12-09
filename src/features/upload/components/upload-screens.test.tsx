@@ -1,9 +1,22 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AccountSourceContext } from '@/features/auth/components/account-context';
+import { Account, type AccountSource } from '@/features/auth/models/account';
 import { PreviewCatalogueSource } from '@/features/catalogue/models/preview-catalogue-source';
 import type { Placement } from '../models/placement';
+import { DeviceClaimStore } from '../models/device-claim';
 import { PreviewUploadSource } from '../models/preview-upload-source';
+import type {
+  ClaimResult,
+  MyUpload,
+  SendResult,
+  UploaderMode,
+  UploadSource,
+  UploadValues,
+} from '../models/upload';
+import { DeviceClaimSync } from './device-claim-sync';
+import { movedMessage, MyUploadsPanel } from './my-uploads-panel';
 import { MyUploads, SharingABook } from './upload-rail';
 import { UploadForm } from './upload-form';
 
@@ -41,7 +54,7 @@ describe('UploadForm (signed in)', () => {
     expect(screen.getByRole('radio', { name: 'Year 2' })).toHaveAttribute('aria-checked', 'true');
 
     await user.upload(screen.getByLabelText(/Choose a file/), pdf());
-    expect(await screen.findByText(/Uploaded/)).toBeInTheDocument();
+    expect(screen.getByText(/Ready to send/)).toBeInTheDocument();
 
     await screen.findByRole('option', { name: /CSC 2100/ });
     await user.selectOptions(screen.getByLabelText('Course unit'), 'csc-2100');
@@ -51,7 +64,7 @@ describe('UploadForm (signed in)', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Lecture notes' }));
     await user.type(screen.getByLabelText('Title'), 'AVL rotations, worked examples');
-    expect(screen.getByText(/Earn points when it is approved/)).toBeInTheDocument();
+    expect(screen.getByText(/Every upload shows under Your uploads/)).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /my own notes/ }));
     await user.click(screen.getByRole('button', { name: 'Send for review' }));
 
@@ -174,6 +187,11 @@ describe('UploadForm (guest)', () => {
       within(sent).getByRole('heading', { name: 'Added to the reading list' }),
     ).toBeInTheDocument();
     expect(within(sent).getByText(/Reference: RL-G/)).toBeInTheDocument();
+    expect(within(sent).getByText('K7QM-3XPA')).toBeInTheDocument();
+    expect(within(sent).getByRole('link', { name: 'Sign up free' })).toHaveAttribute(
+      'href',
+      '/signup',
+    );
     expect(within(sent).getByRole('link', { name: 'Back to Campus Hand' })).toHaveAttribute(
       'href',
       '/',
@@ -207,5 +225,191 @@ describe('upload rail', () => {
   it('says when there are no uploads yet', () => {
     render(<MyUploads uploads={[]} />);
     expect(screen.getByText(/Your first upload shows here/)).toBeInTheDocument();
+  });
+});
+
+/** An upload source whose answers each test sets. */
+class FakeSource implements UploadSource {
+  mode: 'api' | 'preview' = 'api';
+  sendResult: SendResult = { ok: true, reference: 'UP-1', claimCode: null };
+  uploads: MyUpload[] | null = [];
+  claimResults: ClaimResult[] = [];
+  readonly send = vi.fn(
+    async (
+      _values: UploadValues,
+      _mode: UploaderMode,
+      _file: Blob | null,
+      onProgress: (share: number) => void,
+    ) => {
+      onProgress(0.5);
+      return this.sendResult;
+    },
+  );
+  readonly myUploads = vi.fn(async () => this.uploads);
+  readonly claim = vi.fn<UploadSource['claim']>(
+    async () => this.claimResults.shift() ?? { ok: false, problem: 'network' },
+  );
+}
+
+async function fillMember(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByRole('option', { name: 'BSc Computer Science' });
+  await user.upload(screen.getByLabelText(/Choose a file/), pdf());
+  await screen.findByRole('option', { name: /CSC 2100/ });
+  await user.selectOptions(screen.getByLabelText('Course unit'), 'csc-2100');
+  await user.click(screen.getByRole('radio', { name: 'Lecture notes' }));
+  await user.type(screen.getByLabelText('Title'), 'AVL rotations');
+  await user.click(screen.getByRole('checkbox', { name: /my own notes/ }));
+}
+
+function renderMember(source: FakeSource, account: Account | null = null) {
+  const accounts: AccountSource = { current: async () => account };
+  render(
+    <AccountSourceContext.Provider value={accounts}>
+      <UploadForm
+        mode="member"
+        profile={profile}
+        currentYear={2026}
+        catalogue={new PreviewCatalogueSource()}
+        source={source}
+      />
+    </AccountSourceContext.Provider>,
+  );
+}
+
+describe('UploadForm through the API', () => {
+  const someone = new Account('u1', 'Nakato Sarah', 'nakato@example.com', true);
+
+  it('asks a signed-out student to log in or share without an account', async () => {
+    renderMember(new FakeSource());
+    expect(await screen.findByRole('heading', { name: 'Log in to upload' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/login?returnTo=%2Fupload',
+    );
+    expect(screen.getByRole('link', { name: 'Share without an account' })).toHaveAttribute(
+      'href',
+      '/upload/guest',
+    );
+  });
+
+  it('sends the chosen file and explains when it fails', async () => {
+    const user = userEvent.setup();
+    const source = new FakeSource();
+    source.sendResult = { ok: false, problem: 'uploads_off' };
+    renderMember(source, someone);
+    await fillMember(user);
+    await user.click(screen.getByRole('button', { name: 'Send for review' }));
+
+    expect(await screen.findByText(/Uploads are switched off/)).toBeInTheDocument();
+    const [, mode, file] = source.send.mock.calls[0];
+    expect(mode).toBe('member');
+    expect(file).toBeInstanceOf(File);
+    // The form is kept, ready to send again.
+    expect(screen.getByLabelText('Title')).toHaveValue('AVL rotations');
+    expect(screen.getByText(/Ready to send/)).toBeInTheDocument();
+
+    source.sendResult = {
+      ok: false,
+      problem: 'invalid',
+      fieldErrors: { title: 'Give it a title students will recognise.' },
+    };
+    await user.click(screen.getByRole('button', { name: 'Send for review' }));
+    expect(await screen.findByText('Give it a title students will recognise.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toHaveFocus();
+
+    source.sendResult = { ok: false, problem: 'invalid' };
+    await user.click(screen.getByRole('button', { name: 'Send for review' }));
+    expect(await screen.findByText(/could not reach Campus Hand/)).toBeInTheDocument();
+
+    source.sendResult = { ok: true, reference: 'UP-3F9A1C2B', claimCode: null };
+    await user.click(screen.getByRole('button', { name: 'Send for review' }));
+    expect(await screen.findByText('Reference: UP-3F9A1C2B')).toBeInTheDocument();
+    expect(screen.queryByText('Your claim code')).not.toBeInTheDocument();
+  });
+});
+
+describe('Your uploads panel', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('first moves this device’s visitor uploads into the account, then lists them', async () => {
+    localStorage.setItem(
+      DeviceClaimStore.KEY,
+      JSON.stringify({ token: 'device-token', code: 'K7QM-3XPA' }),
+    );
+    const source = new FakeSource();
+    source.claimResults = [{ ok: true, claimed: 1 }];
+    source.uploads = [{ id: 'a', title: 'Deadlocks', detail: 'CSC 2104', status: 'sending' }];
+    render(<MyUploadsPanel source={source} />);
+    expect(screen.getByText(/Loading your uploads/)).toBeInTheDocument();
+    expect(await screen.findByText('Deadlocks')).toBeInTheDocument();
+    expect(screen.getByText('Sending')).toBeInTheDocument();
+    expect(source.claim).toHaveBeenCalledWith({ token: 'device-token' });
+    expect(localStorage.getItem(DeviceClaimStore.KEY)).toBeNull();
+  });
+
+  it('asks a signed-out visitor to log in', async () => {
+    const source = new FakeSource();
+    source.uploads = null;
+    render(<MyUploadsPanel source={source} />);
+    expect(await screen.findByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/login?returnTo=%2Fupload',
+    );
+    expect(source.claim).not.toHaveBeenCalled();
+  });
+
+  it('claims uploads with a code typed here', async () => {
+    const user = userEvent.setup();
+    const source = new FakeSource();
+    source.claimResults = [
+      { ok: false, problem: 'not_found' },
+      { ok: true, claimed: 2 },
+      { ok: true, claimed: 0 },
+    ];
+    render(<MyUploadsPanel source={source} />);
+    await screen.findByText(/Nothing yet/);
+    const field = screen.getByLabelText('Claim code');
+    const claim = screen.getByRole('button', { name: 'Claim' });
+
+    await user.type(field, 'abc');
+    await user.click(claim);
+    expect(screen.getByText(/8 letters and digits/)).toBeInTheDocument();
+    expect(source.claim).not.toHaveBeenCalled();
+
+    await user.clear(field);
+    await user.type(field, 'k7qm 3xpa');
+    await user.click(claim);
+    expect(await screen.findByText(/That code is not right/)).toBeInTheDocument();
+    expect(source.claim).toHaveBeenLastCalledWith({ code: 'K7QM-3XPA' });
+
+    await user.click(claim);
+    expect(await screen.findByText('Moved 2 uploads into your account.')).toBeInTheDocument();
+    expect(field).toHaveValue('');
+    // The list is read again after uploads moved.
+    await vi.waitFor(() => expect(source.myUploads).toHaveBeenCalledTimes(2));
+
+    await user.type(field, 'K7QM-3XPA');
+    await user.click(claim);
+    expect(await screen.findByText(/already in your account/)).toBeInTheDocument();
+  });
+
+  it('words the count', () => {
+    expect(movedMessage(1)).toBe('Moved one upload into your account.');
+  });
+});
+
+describe('DeviceClaimSync', () => {
+  it('does nothing without a waiting claim', () => {
+    localStorage.clear();
+    const { container } = render(<DeviceClaimSync />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('leaves a waiting claim alone in preview mode', async () => {
+    localStorage.setItem(DeviceClaimStore.KEY, JSON.stringify({ token: 't', code: 'c' }));
+    render(<DeviceClaimSync />);
+    await vi.dynamicImportSettled();
+    expect(localStorage.getItem(DeviceClaimStore.KEY)).not.toBeNull();
+    localStorage.clear();
   });
 });

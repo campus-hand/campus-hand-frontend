@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { ACCEPTED_FILES, type ChosenFile, fileBadge, fileSizeLabel } from '../models/upload';
 import { FieldError } from './form-bits';
 
-/** Choose a file; once chosen, show it with its upload progress and a remove button. */
+/** Choose a file; once chosen, show it with a remove button, and its progress while it is sent. */
 export function FilePicker({
   file,
   progress,
@@ -16,7 +16,7 @@ export function FilePicker({
   error,
 }: {
   file: ChosenFile | null;
-  /** 0 to 1, or null before the upload starts. */
+  /** 0 to 1 while sending, or null before (the form sends the file with the details). */
   progress: number | null;
   onChoose: (file: File) => void;
   onRemove: () => void;
@@ -77,19 +77,19 @@ export function FilePicker({
             {file.name}
           </p>
           <p className="text-ink-2 text-[15px]" aria-live="polite">
-            {fileSizeLabel(file.sizeBytes)}. {done ? 'Uploaded' : `Uploading, ${percent}%`}
+            {fileSizeLabel(file.sizeBytes)}.{' '}
+            {progress === null ? 'Ready to send' : done ? 'Uploaded' : `Uploading, ${percent}%`}
           </p>
-          <ProgressBar
-            value={progress ?? 0}
-            label={`Upload of ${file.name}`}
-            className="mt-2 h-2"
-          />
+          {progress === null ? null : (
+            <ProgressBar value={progress} label={`Upload of ${file.name}`} className="mt-2 h-2" />
+          )}
         </div>
         <button
           type="button"
           onClick={onRemove}
+          disabled={progress !== null}
           aria-label={`Remove ${file.name}`}
-          className="hover:bg-sunken flex size-11 flex-none items-center justify-center rounded-full"
+          className="hover:bg-sunken flex size-11 flex-none items-center justify-center rounded-full disabled:opacity-40"
         >
           <X className="size-6" aria-hidden="true" />
         </button>
