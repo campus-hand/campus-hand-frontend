@@ -11,7 +11,8 @@ import { Tutor } from '../models/tutor';
  * design; swap them for real data once the API serves it.
  */
 export const landingContent = {
-  launchUniversity: 'Makerere University',
+  /** Hero badge; shows the first university's name once the owner announces it. */
+  universityChip: 'Choose your university',
 
   hero: {
     title: 'Find the past paper. Understand the answer.',
