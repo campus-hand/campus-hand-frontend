@@ -41,6 +41,15 @@ function renderSettings(source: AutoRenewSource, account: Account | null = pro) 
 }
 
 describe('ProSettings', () => {
+  it('names a plan once when two older series renew it', async () => {
+    const again = new RenewingPlan('s2', 'pro-month', 'Pro, 1 month', new Date('2026-12-05'));
+    renderSettings(new FakeRenewals('api', [{ ok: true, renewing: [monthly, again] }]));
+    expect(
+      await screen.findByText('Your card renews Pro, 1 month by itself.', { exact: false }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Pro, 1 month and Pro, 1 month/)).not.toBeInTheDocument();
+  });
+
   it('shows when Pro ends and turns card renewal off after asking', async () => {
     const user = userEvent.setup();
     const source = new FakeRenewals();

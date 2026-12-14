@@ -10,19 +10,11 @@ import { proSettingsContent as copy } from '../content/pro-settings';
 import {
   type AutoRenewLookup,
   type AutoRenewSource,
-  createAutoRenewSource,
+  defaultAutoRenewSource,
 } from '../models/auto-renew';
 import { shortDate } from '../models/plan';
 import { NotLiveNote } from './pay-bits';
 import { planCatalog } from './plan-catalog';
-
-let defaultSource: AutoRenewSource | null = null;
-
-/** One auto-renew source for the app (the API or the preview, from the env). */
-function defaultAutoRenewSource(): AutoRenewSource {
-  defaultSource ??= createAutoRenewSource();
-  return defaultSource;
-}
 
 type Step = 'idle' | 'confirm' | 'stopping' | 'stopped' | 'failed';
 
@@ -133,7 +125,9 @@ export function ProSettings({
                 {copy.renewingTitle}
               </h3>
               <p className="text-[15.5px]">
-                {copy.renewingBody(renewing.map((r) => r.title(planCatalog)).join(' and '))}
+                {copy.renewingBody(
+                  [...new Set(renewing.map((r) => r.title(planCatalog)))].join(' and '),
+                )}
               </p>
             </div>
             {step === 'idle' ? (

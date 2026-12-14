@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ConfirmEmailNudge } from '@/features/auth/components/confirm-email-nudge';
 import { SiteRoutes } from '@/lib/routes';
+import type { AutoRenewSource } from '../models/auto-renew';
 import type { CheckoutSource } from '../models/checkout';
 import type { PaymentMethod, PaymentSource } from '../models/payment';
 import type { PlanId } from '../models/plan';
@@ -37,6 +38,7 @@ export function PayScreen({
   source: sourceProp,
   pollMs,
   navigate,
+  renewals,
 }: {
   method: PaymentMethod;
   planId: PlanId;
@@ -45,6 +47,7 @@ export function PayScreen({
   source?: PaymentSource;
   pollMs?: number;
   navigate?: Navigate;
+  renewals?: AutoRenewSource;
 }) {
   const [checkout] = useState<CheckoutSource>(() => checkoutProp ?? defaultCheckoutSource());
   const [source] = useState<PaymentSource>(() => sourceProp ?? new PreviewPaymentSource());
@@ -65,6 +68,7 @@ export function PayScreen({
           nowMs={nowMs}
           pollMs={pollMs}
           navigate={navigate}
+          renewals={renewals}
           chooseAnother={
             <Link
               href={chooseHref}

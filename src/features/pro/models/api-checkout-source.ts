@@ -23,6 +23,7 @@ function checkoutError(status: number): CheckoutError {
   if (status === 503) return 'unavailable';
   if (status === 502 || status === 504) return 'partner_down';
   if (status === 400 || status === 404) return 'rejected';
+  if (status === 409) return 'already_renewing';
   return 'partner_down';
 }
 

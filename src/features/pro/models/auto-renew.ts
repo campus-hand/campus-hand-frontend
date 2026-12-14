@@ -198,3 +198,11 @@ export function createAutoRenewSource(
   if (!useApi) return PreviewAutoRenewSource.forBrowser();
   return new ApiAutoRenewSource(env.apiUrl ?? 'http://localhost:4000');
 }
+
+let defaultSource: AutoRenewSource | null = null;
+
+/** One auto-renew source for the app (the API or the preview, from the env). */
+export function defaultAutoRenewSource(): AutoRenewSource {
+  defaultSource ??= createAutoRenewSource();
+  return defaultSource;
+}
