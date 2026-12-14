@@ -1,17 +1,26 @@
 /**
  * Contributor points and badges, as the Rewards screen shows them. Every
- * number (points per upload, the weekly limit, waiting days) comes from the
- * API: the rules live in the backend, never in this public code.
+ * number (points per upload, the weekly limit, waiting days, what Pro costs
+ * in points) comes from the API: the rules live in the backend, never in
+ * this public code.
  */
 
 export type PointsState = 'pending' | 'available' | 'expired';
 export type BadgeKind = 'helper' | 'note_taker' | 'founding_contributor';
+export type SpendOption = 'day' | 'week' | 'month';
+
+/** Days of Pro the points can buy, at the price the API sets. */
+export interface SpendOffer {
+  readonly option: SpendOption;
+  readonly days: number;
+  readonly points: number;
+}
 
 export interface PointsEntry {
   readonly id: string;
-  /** Negative when points were taken back. */
+  /** Negative when points were taken back or spent. */
   readonly amount: number;
-  readonly reason: 'upload_approved' | 'takedown';
+  readonly reason: 'upload_approved' | 'takedown' | 'spend';
   readonly resource: { readonly id: string; readonly title: string } | null;
   readonly earnedAt: Date;
   readonly availableAt: Date;
@@ -19,6 +28,8 @@ export interface PointsEntry {
   readonly state: PointsState;
   /** The full award, when the weekly limit cut it down. */
   readonly cappedFrom: number | null;
+  /** Spends: the days of Pro bought. */
+  readonly proDays: number | null;
 }
 
 export interface RewardsSummary {
@@ -27,6 +38,8 @@ export interface RewardsSummary {
   /** Still waiting. */
   readonly pending: number;
   readonly week: { readonly earned: number; readonly cap: number };
+  /** Cheapest first. */
+  readonly offers: readonly SpendOffer[];
   /** Newest first. */
   readonly history: readonly PointsEntry[];
   readonly badges: readonly { readonly badge: BadgeKind; readonly awardedAt: Date }[];
@@ -35,9 +48,15 @@ export interface RewardsSummary {
 export type RewardsResult =
   { ok: true; summary: RewardsSummary } | { ok: false; problem: 'signed_out' | 'network' };
 
+export type SpendResult =
+  | { ok: true; points: number; days: number; proUntil: Date; available: number }
+  | { ok: false; problem: 'not_enough' | 'not_offered' | 'signed_out' | 'too_many' | 'network' };
+
 export interface RewardsSource {
   readonly mode: 'api' | 'preview';
   summary(): Promise<RewardsResult>;
+  /** Swaps points ready to use for days of Pro. */
+  spend(option: SpendOption): Promise<SpendResult>;
 }
 
 const DAY = new Intl.DateTimeFormat('en-GB', {
@@ -96,13 +115,32 @@ export class RewardsView {
     return cap > 0 && earned >= cap;
   }
 
+  /** "1 day of Pro", "1 week of Pro", "30 days of Pro" */
+  static proLength(days: number): string {
+    if (days === 7) return '1 week of Pro';
+    return `${days} ${days === 1 ? 'day' : 'days'} of Pro`;
+  }
+
+  /** "Pro until 21 Dec 2026" */
+  static proUntil(date: Date): string {
+    return `Pro until ${DAY_YEAR.format(date)}`;
+  }
+
+  /** What an offer still needs: null when the points ready cover it. */
+  shortBy(offer: SpendOffer): number | null {
+    const short = offer.points - this.summary.available;
+    return short > 0 ? short : null;
+  }
+
   /** What the history row is about. */
   static title(entry: PointsEntry): string {
+    if (entry.reason === 'spend') return `Spent on ${RewardsView.proLength(entry.proDays ?? 0)}`;
     return entry.resource?.title ?? 'An upload that is no longer listed';
   }
 
   /** The small line under a history row. */
   static note(entry: PointsEntry): string {
+    if (entry.reason === 'spend') return `Spent ${DAY.format(entry.earnedAt)}.`;
     if (entry.reason === 'takedown') {
       return `Taken back ${DAY.format(entry.earnedAt)}: the upload was removed.`;
     }
@@ -125,6 +163,7 @@ export class RewardsView {
 
   static stateLabel(entry: PointsEntry): string {
     if (entry.reason === 'takedown') return 'Taken back';
+    if (entry.reason === 'spend') return 'Spent';
     return { pending: 'Waiting', available: 'Ready', expired: 'Expired' }[entry.state];
   }
 }

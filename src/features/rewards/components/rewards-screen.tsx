@@ -15,6 +15,8 @@ import {
   type RewardsSource,
   type RewardsSummary,
   RewardsView,
+  type SpendOffer,
+  type SpendResult,
 } from '../models/rewards';
 
 const STATE_TAG: Record<string, string> = {
@@ -22,7 +24,130 @@ const STATE_TAG: Record<string, string> = {
   Waiting: 'tag-paper',
   Expired: 'bg-surface text-mute',
   'Taken back': 'bg-surface text-red-text',
+  Spent: 'tag-note',
 };
+
+const SPEND_PROBLEM: Record<Exclude<SpendResult, { ok: true }>['problem'], string> = {
+  not_enough: 'You do not have enough points ready for that yet.',
+  not_offered: 'That option is not offered right now.',
+  signed_out: 'Log in again, then try once more.',
+  too_many: 'Too many tries. Wait a minute, then try again.',
+  network: 'We could not reach Campus Hand. Check your connection and try again.',
+};
+
+/** TODO(content): spending copy (no design yet). */
+function SpendOnPro({
+  summary,
+  source,
+  onSpent,
+}: {
+  summary: RewardsSummary;
+  source: Pick<RewardsSource, 'spend'>;
+  onSpent: () => void;
+}) {
+  const view = new RewardsView(summary);
+  const [picked, setPicked] = useState<SpendOffer | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+
+  async function confirm(offer: SpendOffer) {
+    setBusy(true);
+    const result = await source.spend(offer.option);
+    setBusy(false);
+    setPicked(null);
+    if (result.ok) {
+      setMessage({
+        text: `Done: ${RewardsView.proLength(result.days)} added. ${RewardsView.proUntil(result.proUntil)}.`,
+        error: false,
+      });
+      onSpent();
+    } else {
+      setMessage({ text: SPEND_PROBLEM[result.problem], error: true });
+    }
+  }
+
+  if (summary.offers.length === 0) return null;
+  return (
+    <section aria-labelledby="spend-h" className="panel flex flex-col gap-4 p-5">
+      <SectionTitle id="spend-h" className="text-[26px] sm:text-[28px]">
+        Spend on Pro
+      </SectionTitle>
+      <p className="text-ink-2 text-[15.5px]">
+        Swap points ready to use for Pro. It starts now, or after the Pro you already have.
+      </p>
+      <ul className="flex flex-col gap-2.5">
+        {summary.offers.map((offer) => {
+          const short = view.shortBy(offer);
+          return (
+            <li key={offer.option} className="flex items-center justify-between gap-3">
+              <span>
+                <span className="block text-[16.5px] font-bold">
+                  {RewardsView.proLength(offer.days)}
+                </span>
+                <span className="text-ink-2 block text-[14.5px]">
+                  {RewardsView.points(offer.points)}
+                  {short ? `, ${short} more needed` : ''}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="btn btn-line flex-none"
+                disabled={short !== null || busy}
+                aria-label={`Spend ${RewardsView.points(offer.points)} on ${RewardsView.proLength(offer.days)}`}
+                onClick={() => {
+                  setMessage(null);
+                  setPicked(offer);
+                }}
+              >
+                Spend
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {picked ? (
+        <div
+          role="group"
+          aria-labelledby="spend-confirm"
+          className="border-rule flex flex-col gap-3 border-t-2 pt-4"
+        >
+          <p id="spend-confirm" className="text-[15.5px] font-bold">
+            Spend {RewardsView.points(picked.points)} on {RewardsView.proLength(picked.days)}?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-sun"
+              disabled={busy}
+              aria-busy={busy}
+              onClick={() => void confirm(picked)}
+            >
+              {busy ? 'Spending…' : 'Yes, spend them'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-line"
+              disabled={busy}
+              onClick={() => setPicked(null)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+      <p
+        role="status"
+        className={
+          message?.error
+            ? 'text-red-text text-[14.5px] font-semibold'
+            : 'text-[14.5px] font-semibold'
+        }
+      >
+        {message?.text}
+      </p>
+    </section>
+  );
+}
 
 function Balance({ summary }: { summary: RewardsSummary }) {
   const view = new RewardsView(summary);
@@ -45,10 +170,10 @@ function Balance({ summary }: { summary: RewardsSummary }) {
           <span className="text-ink-2 text-[15.5px] font-semibold">waiting</span>
         </p>
       </div>
-      {/* TODO(content): how points are spent (Pro days) arrives with R2. */}
+      {/* TODO(content): explanation copy (no design yet). */}
       <p className="text-ink-2 text-[15.5px]">
         Points come from uploads that go live. New points wait a few days before you can use them,
-        in case an upload is taken down. Soon you can spend them on Pro.
+        in case an upload is taken down. Spend them on Pro.
       </p>
       <div className="flex flex-col gap-2">
         <ProgressBar value={view.weekShare} label={view.weekLine} />
@@ -139,7 +264,7 @@ function History({ summary }: { summary: RewardsSummary }) {
   );
 }
 
-/** Points ready and waiting, this week's limit, badges and history (read in the browser). */
+/** Points ready and waiting, this week's limit, spending on Pro, badges and history (read in the browser). */
 export function RewardsScreen({ source: sourceProp }: { source?: RewardsSource }) {
   const [source] = useState<RewardsSource>(() => sourceProp ?? createRewardsSource());
   const [result, setResult] = useState<RewardsResult | null>(null);
@@ -194,6 +319,11 @@ export function RewardsScreen({ source: sourceProp }: { source?: RewardsSource }
         <History summary={result.summary} />
       </div>
       <div className="flex flex-col gap-6">
+        <SpendOnPro
+          summary={result.summary}
+          source={source}
+          onSpent={() => setRound((n) => n + 1)}
+        />
         <Badges summary={result.summary} />
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import type { RewardsResult, RewardsSource } from '../models/rewards';
+import type { RewardsResult, RewardsSource, SpendOption, SpendResult } from '../models/rewards';
 import { RewardsScreen } from './rewards-screen';
 
 class FakeSource implements RewardsSource {
@@ -13,6 +13,12 @@ class FakeSource implements RewardsSource {
     this.calls++;
     return Promise.resolve(answer);
   }
+  spent: SpendOption[] = [];
+  spendAnswer: SpendResult = { ok: false, problem: 'network' };
+  spend(option: SpendOption): Promise<SpendResult> {
+    this.spent.push(option);
+    return Promise.resolve(this.spendAnswer);
+  }
 }
 
 const d = (iso: string) => new Date(iso);
@@ -23,6 +29,10 @@ const full: RewardsResult = {
     available: 40,
     pending: 30,
     week: { earned: 100, cap: 100 },
+    offers: [
+      { option: 'day', days: 1, points: 10 },
+      { option: 'week', days: 7, points: 60 },
+    ],
     history: [
       {
         id: 'e2',
@@ -34,6 +44,7 @@ const full: RewardsResult = {
         expiresAt: d('2027-12-10T09:00:00Z'),
         state: 'pending',
         cappedFrom: null,
+        proDays: null,
       },
       {
         id: 'e1',
@@ -45,6 +56,7 @@ const full: RewardsResult = {
         expiresAt: d('2027-11-28T09:00:00Z'),
         state: 'available',
         cappedFrom: null,
+        proDays: null,
       },
     ],
     badges: [{ badge: 'helper', awardedAt: d('2026-11-28T09:00:00Z') }],
@@ -85,6 +97,7 @@ describe('RewardsScreen', () => {
                 available: 0,
                 pending: 0,
                 week: { earned: 0, cap: 100 },
+                offers: [],
                 history: [],
                 badges: [],
               },
@@ -114,5 +127,77 @@ describe('RewardsScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('points ready')).toBeVisible();
     expect(source.calls).toBe(2);
+  });
+
+  it('spends points on Pro after asking, then shows the new Pro end', async () => {
+    const source = new FakeSource([full]);
+    source.spendAnswer = {
+      ok: true,
+      points: 10,
+      days: 1,
+      proUntil: d('2026-12-21T09:00:00Z'),
+      available: 30,
+    };
+    render(<RewardsScreen source={source} />);
+    const spend = await screen.findByRole('region', { name: 'Spend on Pro' });
+    expect(
+      within(spend).getByRole('button', { name: 'Spend 60 points on 1 week of Pro' }),
+    ).toBeDisabled();
+    expect(within(spend).getByText('60 points, 20 more needed')).toBeVisible();
+
+    await userEvent.click(
+      within(spend).getByRole('button', { name: 'Spend 10 points on 1 day of Pro' }),
+    );
+    expect(within(spend).getByText('Spend 10 points on 1 day of Pro?')).toBeVisible();
+    await userEvent.click(within(spend).getByRole('button', { name: 'Cancel' }));
+    expect(source.spent).toEqual([]);
+
+    await userEvent.click(
+      within(spend).getByRole('button', { name: 'Spend 10 points on 1 day of Pro' }),
+    );
+    await userEvent.click(within(spend).getByRole('button', { name: 'Yes, spend them' }));
+    expect(await within(spend).findByRole('status')).toHaveTextContent(
+      'Done: 1 day of Pro added. Pro until 21 Dec 2026.',
+    );
+    expect(source.spent).toEqual(['day']);
+    expect(source.calls).toBe(2); // the summary is read again
+  });
+
+  it('says why a spend did not go through', async () => {
+    const source = new FakeSource([full]);
+    source.spendAnswer = { ok: false, problem: 'not_enough' };
+    render(<RewardsScreen source={source} />);
+    const spend = await screen.findByRole('region', { name: 'Spend on Pro' });
+    await userEvent.click(
+      within(spend).getByRole('button', { name: 'Spend 10 points on 1 day of Pro' }),
+    );
+    await userEvent.click(within(spend).getByRole('button', { name: 'Yes, spend them' }));
+    expect(await within(spend).findByRole('status')).toHaveTextContent(
+      'You do not have enough points ready for that yet.',
+    );
+  });
+
+  it('hides spending when nothing is offered', async () => {
+    render(
+      <RewardsScreen
+        source={
+          new FakeSource([
+            {
+              ok: true,
+              summary: {
+                available: 0,
+                pending: 0,
+                week: { earned: 0, cap: 100 },
+                offers: [],
+                history: [],
+                badges: [],
+              },
+            },
+          ])
+        }
+      />,
+    );
+    await screen.findByText('points ready');
+    expect(screen.queryByRole('region', { name: 'Spend on Pro' })).toBeNull();
   });
 });
