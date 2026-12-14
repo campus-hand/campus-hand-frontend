@@ -1,8 +1,8 @@
-import { BookMarked, MessageSquareWarning } from 'lucide-react';
+import { BookMarked, MessageSquareWarning, Scale } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SectionTitle } from '@/components/app/bits';
 import { cn } from '@/lib/utils';
-import type { MyUpload, UploadStatus } from '../models/upload';
+import type { MyUpload, UploadAppeal, UploadStatus } from '../models/upload';
 
 const STATUS: Record<UploadStatus, { label: string; className: string }> = {
   live: { label: 'Live', className: 'tag-daily' },
@@ -15,15 +15,37 @@ const STATUS: Record<UploadStatus, { label: string; className: string }> = {
   expired: { label: 'Not received', className: 'bg-surface text-red-text' },
 };
 
+/* TODO(content): appeal wording. */
+const APPEAL_LINE: Record<UploadAppeal['status'], string> = {
+  open: 'Appeal sent. Someone else on the team will look again.',
+  reversed: 'Appeal accepted.',
+  kept: 'Appeal answered: the decision stands.',
+};
+
+function AppealLine({ appeal }: { appeal: UploadAppeal }) {
+  return (
+    <p className="flex items-start gap-2 text-[14.5px]">
+      <Scale className="mt-0.5 size-4 flex-none" aria-hidden="true" />
+      <span>
+        <span className="font-semibold">{APPEAL_LINE[appeal.status]}</span>
+        {appeal.note ? <> {appeal.note}</> : null}
+      </span>
+    </p>
+  );
+}
+
 /** "Your uploads" with their review status. */
 export function MyUploads({
   uploads,
   children,
+  appealSlot,
 }: {
   /** null while loading. */
   uploads: readonly MyUpload[] | null;
   /** Shown under the list (the claim code form). */
   children?: ReactNode;
+  /** Shown under an upload that can be appealed (the appeal form). */
+  appealSlot?: (upload: MyUpload) => ReactNode;
 }) {
   return (
     <section aria-labelledby="mine-h" className="panel flex flex-col gap-4 p-5">
@@ -54,6 +76,8 @@ export function MyUploads({
                     </span>
                   </p>
                 ) : null}
+                {u.appeal ? <AppealLine appeal={u.appeal} /> : null}
+                {u.canAppeal && appealSlot ? appealSlot(u) : null}
               </li>
             );
           })}

@@ -8,6 +8,7 @@ import type { Placement } from '../models/placement';
 import { DeviceClaimStore } from '../models/device-claim';
 import { PreviewUploadSource } from '../models/preview-upload-source';
 import type {
+  AppealResult,
   ClaimResult,
   MyUpload,
   SendResult,
@@ -234,6 +235,7 @@ class FakeSource implements UploadSource {
   sendResult: SendResult = { ok: true, reference: 'UP-1', claimCode: null };
   uploads: MyUpload[] | null = [];
   claimResults: ClaimResult[] = [];
+  appealResults: AppealResult[] = [];
   readonly send = vi.fn(
     async (
       _values: UploadValues,
@@ -246,6 +248,9 @@ class FakeSource implements UploadSource {
     },
   );
   readonly myUploads = vi.fn(async () => this.uploads);
+  readonly appeal = vi.fn<UploadSource['appeal']>(
+    async () => this.appealResults.shift() ?? { ok: false, problem: 'network' },
+  );
   readonly claim = vi.fn<UploadSource['claim']>(
     async () => this.claimResults.shift() ?? { ok: false, problem: 'network' },
   );
@@ -391,6 +396,56 @@ describe('Your uploads panel', () => {
     await user.type(field, 'K7QM-3XPA');
     await user.click(claim);
     expect(await screen.findByText(/already in your account/)).toBeInTheDocument();
+  });
+
+  it('appeals a rejection once, then shows the answer', async () => {
+    const user = userEvent.setup();
+    const source = new FakeSource();
+    source.uploads = [
+      { id: 'a', title: 'Trees', detail: 'CSC 2100', status: 'rejected', canAppeal: true },
+      {
+        id: 'b',
+        title: 'Graphs',
+        detail: 'CSC 2100',
+        status: 'live',
+        appeal: { status: 'reversed', note: 'Your notes are your own work.' },
+      },
+    ];
+    source.appealResults = [{ ok: false, problem: 'closed' }, { ok: true }];
+    render(<MyUploadsPanel source={source} />);
+    expect(await screen.findByText('Appeal accepted.')).toBeInTheDocument();
+    expect(screen.getByText(/your notes are your own work/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /appeal this decision/i })).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Appeal this decision on Trees' }));
+    const field = screen.getByLabelText('Why should we look again?');
+    await user.type(field, 'Wrong');
+    await user.click(screen.getByRole('button', { name: 'Send appeal' }));
+    expect(screen.getByText(/sentence or two/)).toBeInTheDocument();
+    expect(field).toHaveFocus();
+    expect(source.appeal).not.toHaveBeenCalled();
+
+    await user.type(field, ': this is a different lecture.');
+    await user.click(screen.getByRole('button', { name: 'Send appeal' }));
+    expect(await screen.findByText(/can’t be appealed any more/)).toBeInTheDocument();
+
+    source.uploads = [{ ...source.uploads[0]!, canAppeal: false, appeal: { status: 'open' } }];
+    await user.click(screen.getByRole('button', { name: 'Send appeal' }));
+    expect(source.appeal).toHaveBeenLastCalledWith('a', 'Wrong: this is a different lecture.');
+    expect(await screen.findByText(/Appeal sent/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /appeal this decision/i })).toBeNull();
+  });
+
+  it('closes the appeal form on cancel', async () => {
+    const user = userEvent.setup();
+    const source = new FakeSource();
+    source.uploads = [
+      { id: 'a', title: 'Trees', detail: 'CSC 2100', status: 'removed', canAppeal: true },
+    ];
+    render(<MyUploadsPanel source={source} />);
+    await user.click(await screen.findByRole('button', { name: /appeal this decision/i }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Why should we look again?')).toBeNull();
   });
 
   it('words the count', () => {

@@ -222,7 +222,8 @@ describe('PreviewUploadSource', () => {
   it('lists sample uploads in each status', async () => {
     const mine = await new PreviewUploadSource(0).myUploads();
     expect(new PreviewUploadSource().mode).toBe('preview');
-    expect(mine.map((u) => u.status)).toEqual(['live', 'review', 'changes']);
+    expect(mine.map((u) => u.status)).toEqual(['live', 'review', 'changes', 'rejected']);
     expect(mine[2].moderatorNote).toMatch(/blurry/);
+    expect(mine[3].canAppeal).toBe(true);
   });
 });

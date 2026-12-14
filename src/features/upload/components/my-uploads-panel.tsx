@@ -13,6 +13,7 @@ import {
   type MyUpload,
   type UploadSource,
 } from '../models/upload';
+import { AppealForm } from './appeal-form';
 import { MyUploads } from './upload-rail';
 
 const CLAIM_PROBLEM: Record<Exclude<ClaimResult, { ok: true }>['problem'], string> = {
@@ -145,7 +146,12 @@ export function MyUploadsPanel({ source: sourceProp }: { source?: UploadSource }
   }
 
   return (
-    <MyUploads uploads={uploads}>
+    <MyUploads
+      uploads={uploads}
+      appealSlot={(u) => (
+        <AppealForm upload={u} source={source} onSent={() => setRound((r) => r + 1)} />
+      )}
+    >
       <p className="text-[15px]">
         <Link href={SiteRoutes.rewards} className="text-link font-bold underline">
           See your points and badges
