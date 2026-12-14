@@ -58,6 +58,8 @@ export class SiteRoutes {
   static readonly becomeTutor = '/tutors/apply';
   static readonly lecturers = '/lecturers';
   static readonly invite = '/invite';
+  /** Points and badges for shared uploads. */
+  static readonly rewards = '/rewards';
   static readonly about = '/about';
   static readonly pro = '/pro';
   /** Pro with a plan chosen ("week", "month", "semester"). */

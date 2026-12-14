@@ -1,4 +1,4 @@
-import { ArrowUpFromLine, Settings } from 'lucide-react';
+import { ArrowUpFromLine, Award, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
@@ -86,6 +86,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link href={SiteRoutes.upload} className="btn btn-line w-full">
               <ArrowUpFromLine className="size-5" aria-hidden="true" />
               Upload notes
+            </Link>
+            <Link
+              href={SiteRoutes.rewards}
+              className="hover:bg-paper -mt-2 flex min-h-11 items-center gap-3 rounded-[14px] px-4 text-[16px] font-semibold"
+            >
+              <Award className="size-5" aria-hidden="true" />
+              Your rewards
             </Link>
             <Suspense fallback={null}>
               <ViewerChip />
