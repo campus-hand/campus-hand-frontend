@@ -146,6 +146,11 @@ export function MyUploadsPanel({ source: sourceProp }: { source?: UploadSource }
 
   return (
     <MyUploads uploads={uploads}>
+      <p className="text-[15px]">
+        <Link href={SiteRoutes.rewards} className="text-link font-bold underline">
+          See your points and badges
+        </Link>
+      </p>
       <ClaimCodeForm source={source} onClaimed={(n) => n > 0 && setRound((r) => r + 1)} />
     </MyUploads>
   );
