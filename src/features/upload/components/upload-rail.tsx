@@ -17,7 +17,7 @@ const STATUS: Record<UploadStatus, { label: string; className: string }> = {
 
 /* TODO(content): appeal wording. */
 const APPEAL_LINE: Record<UploadAppeal['status'], string> = {
-  open: 'Appeal sent. Someone else on the team will look again.',
+  open: 'Appeal sent. The team will look at it again.',
   reversed: 'Appeal accepted.',
   kept: 'Appeal answered: the decision stands.',
 };

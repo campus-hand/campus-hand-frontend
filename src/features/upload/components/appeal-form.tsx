@@ -15,7 +15,7 @@ const PROBLEM: Record<Exclude<AppealResult, { ok: true }>['problem'], string> = 
 
 /**
  * "Appeal this decision" under a rejected or removed upload: once per decision,
- * within 30 days. Someone other than the first reviewer answers, and that's final.
+ * within 30 days. The team answers, and that's final.
  */
 export function AppealForm({
   upload,
@@ -73,8 +73,7 @@ export function AppealForm({
         Why should we look again?
       </label>
       <p id={`${id}-hint`} className="text-ink-2 text-[14.5px]">
-        You can appeal once, within 30 days. Someone else on the team reads it, and their answer is
-        final.
+        You can appeal once, within 30 days. The team looks at it again, and their answer is final.
       </p>
       <div className="field field-area" data-invalid={error ? '' : undefined}>
         <textarea
