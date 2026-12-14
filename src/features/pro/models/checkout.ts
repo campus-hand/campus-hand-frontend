@@ -21,6 +21,8 @@ export type CheckoutError =
   | 'partner_down'
   /** The API said no to what was sent (unknown plan, bad number). */
   | 'rejected'
+  /** A card already renews Pro; one series per student (pay once instead). */
+  | 'already_renewing'
   /** No answer at all (offline). */
   | 'network';
 

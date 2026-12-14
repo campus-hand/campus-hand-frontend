@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import type { AutoRenewSource } from '../models/auto-renew';
 import type { CheckoutSource } from '../models/checkout';
 import type { PaymentMethod, PaymentSource } from '../models/payment';
 import type { Plan } from '../models/plan';
@@ -24,6 +25,7 @@ export function PayMethod({
   pollMs,
   chooseAnother,
   navigate,
+  renewals,
 }: {
   method: PaymentMethod;
   plan: Plan;
@@ -34,6 +36,8 @@ export function PayMethod({
   pollMs?: number;
   chooseAnother?: ReactNode;
   navigate?: Navigate;
+  /** Card only: whether a card already renews Pro. */
+  renewals?: AutoRenewSource;
 }) {
   switch (method) {
     case 'mobile-money':
@@ -52,6 +56,7 @@ export function PayMethod({
           nowMs={nowMs}
           compact={compact}
           navigate={navigate}
+          renewals={renewals}
         />
       );
     case 'bank':

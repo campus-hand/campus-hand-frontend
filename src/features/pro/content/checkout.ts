@@ -30,12 +30,19 @@ export const checkoutContent = {
   card: {
     oneOff: (ends: string) =>
       `Paid once. Pro ends on ${ends} and nothing more is charged. We remind you 2 days before.`,
+    // TODO(content): new lines for one card renewal per student, awaiting owner approval.
+    tickRecurring: 'On Pesapal’s page, tick “Enable recurring” so your card can renew.',
+    alreadyRenews: (plan: string) =>
+      `Your card already renews ${plan}, so this payment is once and adds its days on after your Pro.`,
   },
   errors: {
     signed_out: 'Log in again to pay. Nothing was charged.',
     unavailable: 'Payments are not open yet. Nothing was charged.',
     partner_down: 'Pesapal did not answer. Nothing was charged. Try again in a minute.',
     rejected: 'That did not go through. Check the details and try again.',
+    // TODO(content): awaiting owner approval.
+    already_renewing:
+      'Your card already renews Pro. Turn off renewal for this payment to pay once. Nothing was charged.',
     network: 'You seem to be offline. Check your connection and try again.',
   } satisfies Record<CheckoutError, string>,
   logInToPay: 'Log in',
