@@ -179,6 +179,7 @@ describe('ApiCheckoutSource', () => {
     expect(await answer(500)).toEqual({ ok: false, error: 'partner_down' });
     expect(await answer(404)).toEqual({ ok: false, error: 'rejected' });
     expect(await answer(400)).toEqual({ ok: false, error: 'rejected' });
+    expect(await answer(409)).toEqual({ ok: false, error: 'already_renewing' });
     const offline = new ApiCheckoutSource(API, async () => {
       throw new TypeError('Failed to fetch');
     });

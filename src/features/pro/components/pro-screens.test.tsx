@@ -11,6 +11,12 @@ import {
   type PaymentLookup,
   PaymentRecord,
 } from '../models/checkout';
+import {
+  type AutoRenewLookup,
+  type AutoRenewSource,
+  type AutoRenewStop,
+  RenewingPlan,
+} from '../models/auto-renew';
 import { PlanCatalog } from '../models/plan';
 import { PreviewCheckoutSource } from '../models/preview-checkout-source';
 import { PreviewPaymentSource } from '../models/preview-payment-source';
@@ -44,6 +50,18 @@ class FakeCheckout implements CheckoutSource {
   async payment(id: string): Promise<PaymentLookup> {
     this.lookups.push(id);
     return this.answers.length > 1 ? this.answers.shift()! : this.answers[0];
+  }
+}
+
+/** Card renewals as told: none, or one renewing series. */
+class FakeRenewals implements AutoRenewSource {
+  readonly mode = 'api' as const;
+  constructor(private readonly renewingNow: RenewingPlan[] = []) {}
+  async renewing(): Promise<AutoRenewLookup> {
+    return { ok: true, renewing: this.renewingNow };
+  }
+  async stop(): Promise<AutoRenewStop> {
+    return { ok: true, stopped: this.renewingNow.length };
   }
 }
 
@@ -270,9 +288,11 @@ describe('Card', () => {
         nowMs={NOW}
         checkout={checkout}
         navigate={navigate}
+        renewals={new FakeRenewals()}
       />,
     );
     expect(screen.queryByLabelText(/Card number/)).not.toBeInTheDocument();
+    expect(screen.getByText(/tick “Enable recurring”/)).toBeInTheDocument();
     expect(screen.getByText(/Preview: payments are not live/)).toBeInTheDocument();
     expect(
       screen.getByText(/We charge UGX 1,500 to this card on 12 Dec, then every month/),
@@ -286,6 +306,42 @@ describe('Card', () => {
     await user.click(screen.getByRole('button', { name: 'Pay UGX 1,500' }));
     expect(checkout.requests[0]).toMatchObject({ method: 'card', autoRenew: false });
     expect(navigate).toHaveBeenCalledWith('https://pay.example/x');
+  });
+
+  it('pays once, with no switch, when a card already renews Pro', async () => {
+    const user = userEvent.setup();
+    const checkout = new FakeCheckout('api');
+    const weekly = new RenewingPlan('s1', 'pro-week', 'Pro, 1 week', new Date(NOW));
+    withAccount(
+      <PayScreen
+        method="card"
+        planId="week"
+        nowMs={NOW}
+        checkout={checkout}
+        navigate={vi.fn()}
+        renewals={new FakeRenewals([weekly])}
+      />,
+    );
+    expect(await screen.findByText(/Your card already renews Pro, 1 week/)).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pay UGX 500' }));
+    expect(checkout.requests[0]).toMatchObject({ method: 'card', autoRenew: false });
+  });
+
+  it('explains when the API says a card already renews', async () => {
+    const user = userEvent.setup();
+    const checkout = new FakeCheckout('api', { ok: false, error: 'already_renewing' });
+    withAccount(
+      <PayScreen
+        method="card"
+        planId="week"
+        nowMs={NOW}
+        checkout={checkout}
+        renewals={new FakeRenewals()}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Pay UGX 500' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your card already renews Pro');
   });
 
   it('charges the semester once, with no renewal switch', async () => {
