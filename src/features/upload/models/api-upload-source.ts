@@ -2,6 +2,7 @@ import type { BotCheck } from '@/features/auth/models/bot-check';
 import { noBotCheck } from '@/features/auth/models/bot-check';
 import { DeviceClaimStore } from './device-claim';
 import {
+  type AppealResult,
   type ClaimResult,
   type MyUpload,
   type SendProblem,
@@ -159,7 +160,20 @@ export function myUploadFromApi(data: unknown): MyUpload | null {
     detail: [code, when].filter(Boolean).join(', '),
     status,
     ...(note ? { moderatorNote: note } : {}),
+    ...(u.canAppeal === true ? { canAppeal: true } : {}),
+    ...appealFromApi(u.appeal),
   };
+}
+
+const APPEAL_STATUSES = ['open', 'reversed', 'kept'] as const;
+
+function appealFromApi(data: unknown): { appeal?: MyUpload['appeal'] } {
+  if (!data || typeof data !== 'object') return {};
+  const a = data as { status?: unknown; note?: unknown };
+  const status = APPEAL_STATUSES.find((s) => s === a.status);
+  if (!status) return {};
+  const note = typeof a.note === 'string' && a.note ? a.note : undefined;
+  return { appeal: note ? { status, note } : { status } };
 }
 
 function problemFor(status: number, code: unknown): SendProblem {
@@ -310,6 +324,32 @@ export class ApiUploadSource implements UploadSource {
       return data.items.map(myUploadFromApi).filter((u): u is MyUpload => u !== null);
     } catch {
       return null;
+    }
+  }
+
+  async appeal(uploadId: string, message: string): Promise<AppealResult> {
+    try {
+      const response = await this.fetcher(
+        `${this.apiUrl}/me/uploads/${encodeURIComponent(uploadId)}/appeal`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          cache: 'no-store',
+          headers: { accept: 'application/json', 'content-type': 'application/json' },
+          body: JSON.stringify({ message }),
+        },
+      );
+      if (response.ok) return { ok: true };
+      if (response.status === 401) return { ok: false, problem: 'signed_out' };
+      if (response.status === 404) return { ok: false, problem: 'not_found' };
+      if (response.status === 409) {
+        const data = (await response.json().catch(() => null)) as { code?: unknown } | null;
+        if (data?.code === 'ALREADY_APPEALED') return { ok: false, problem: 'already' };
+        return { ok: false, problem: 'closed' };
+      }
+      return { ok: false, problem: 'network' };
+    } catch {
+      return { ok: false, problem: 'network' };
     }
   }
 

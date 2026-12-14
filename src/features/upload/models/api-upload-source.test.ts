@@ -3,7 +3,7 @@ import type { BotCheck } from '@/features/auth/models/bot-check';
 import { ApiUploadSource, type FilePut, myUploadFromApi, uploadBody } from './api-upload-source';
 import { type ClaimStorage, DeviceClaimStore } from './device-claim';
 import { EMPTY_PLACEMENT } from './placement';
-import { claimCodeFrom, EMPTY_BOOK, type UploadValues } from './upload';
+import { AppealDraft, claimCodeFrom, EMPTY_BOOK, type UploadValues } from './upload';
 
 const API = 'https://api.example';
 const ID = '3f9a1c2b-0000-4000-8000-000000000001';
@@ -360,6 +360,58 @@ describe('ApiUploadSource.myUploads', () => {
     expect(myUploadFromApi({ ...base, status: 'something_new' })?.status).toBe('review');
     expect(myUploadFromApi({ ...base, status: 'live' })).not.toHaveProperty('moderatorNote');
     expect(myUploadFromApi(null)).toBeNull();
+  });
+});
+
+describe('appeals', () => {
+  it('reads whether an upload can be appealed and the answer', () => {
+    const base = { id: 'a', title: 'Trees', status: 'rejected' };
+    expect(myUploadFromApi({ ...base, canAppeal: true, appeal: null })).toMatchObject({
+      canAppeal: true,
+    });
+    expect(
+      myUploadFromApi({
+        ...base,
+        canAppeal: false,
+        appeal: { status: 'reversed', note: 'Your notes are your own.', decidedAt: 'x' },
+      }),
+    ).toMatchObject({ appeal: { status: 'reversed', note: 'Your notes are your own.' } });
+    const open = myUploadFromApi({ ...base, appeal: { status: 'open', note: null } });
+    expect(open?.appeal).toEqual({ status: 'open' });
+    expect(open).not.toHaveProperty('canAppeal');
+    expect(myUploadFromApi({ ...base, appeal: { status: 'odd' } })).not.toHaveProperty('appeal');
+  });
+
+  it('sends the appeal and explains refusals', async () => {
+    const { source, fetcher } = setup([
+      json(201, { id: 'p', status: 'open' }),
+      json(409, { code: 'ALREADY_APPEALED' }),
+      json(409, { code: 'APPEAL_WINDOW_CLOSED' }),
+      json(404, {}),
+      json(401, {}),
+      json(500, {}),
+    ]);
+    expect(await source.appeal('a b', 'Please look again.')).toEqual({ ok: true });
+    expect(fetcher.mock.calls[0][0]).toBe(`${API}/me/uploads/a%20b/appeal`);
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: 'POST', credentials: 'include' });
+    expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toEqual({
+      message: 'Please look again.',
+    });
+    for (const problem of ['already', 'closed', 'not_found', 'signed_out', 'network']) {
+      expect(await source.appeal('a', 'Please look again.')).toEqual({ ok: false, problem });
+    }
+    expect(await source.appeal('a', 'Please look again.')).toEqual({
+      ok: false,
+      problem: 'network',
+    });
+  });
+
+  it('needs a sentence, and not an essay', () => {
+    expect(new AppealDraft('  too short ').problem).toMatch(/sentence or two/);
+    expect(new AppealDraft('x'.repeat(1001)).problem).toMatch(/under 1000/);
+    const ok = new AppealDraft('  These are my own notes.  ');
+    expect(ok.problem).toBeNull();
+    expect(ok.message).toBe('These are my own notes.');
   });
 });
 

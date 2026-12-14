@@ -1,5 +1,6 @@
 import { DeviceClaimStore } from './device-claim';
 import {
+  type AppealResult,
   type ClaimResult,
   isReadingListEntry,
   type MyUpload,
@@ -79,7 +80,20 @@ export class PreviewUploadSource implements UploadSource {
         status: 'changes',
         moderatorNote: 'Page 3 is blurry, please retake the photo.',
       },
+      {
+        id: 'u4',
+        title: 'Recursion past paper answers',
+        detail: 'CSC 1102, sent 2 days ago',
+        status: 'rejected',
+        moderatorNote: 'This repeats an upload that is already live.',
+        canAppeal: true,
+      },
     ];
+  }
+
+  async appeal(uploadId: string, message: string): Promise<AppealResult> {
+    await this.wait(this.stepMs);
+    return uploadId && message ? { ok: true } : { ok: false, problem: 'not_found' };
   }
 
   async claim(by: { token?: string; code?: string }): Promise<ClaimResult> {

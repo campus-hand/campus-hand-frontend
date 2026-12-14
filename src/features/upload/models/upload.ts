@@ -195,6 +195,44 @@ export interface MyUpload {
   readonly status: UploadStatus;
   /** Shown when a moderator asked for changes. */
   readonly moderatorNote?: string;
+  /** A rejection or removal the uploader can still appeal (once, within 30 days). */
+  readonly canAppeal?: boolean;
+  /** The appeal sent for this upload's last decision, with the answer once there is one. */
+  readonly appeal?: UploadAppeal;
+}
+
+/** An appeal of a rejection or removal: open, or answered (and final). */
+export interface UploadAppeal {
+  readonly status: 'open' | 'reversed' | 'kept';
+  /** The answer, which the uploader reads. */
+  readonly note?: string;
+}
+
+export type AppealResult =
+  | { ok: true }
+  | { ok: false; problem: 'already' | 'closed' | 'not_found' | 'signed_out' | 'network' };
+
+/** What the uploader writes when they appeal: 10 to 1000 characters. */
+export class AppealDraft {
+  static readonly MIN = 10;
+  static readonly MAX = 1000;
+
+  constructor(readonly text: string) {}
+
+  get message(): string {
+    return this.text.trim();
+  }
+
+  /** Why it can't be sent yet, or null when it can. */
+  get problem(): string | null {
+    if (this.message.length < AppealDraft.MIN) {
+      return 'Say in a sentence or two why the decision should change.';
+    }
+    if (this.message.length > AppealDraft.MAX) {
+      return `Keep it under ${AppealDraft.MAX} characters.`;
+    }
+    return null;
+  }
 }
 
 /** What a visitor's device keeps so their uploads can move into an account later. */
@@ -252,6 +290,8 @@ export interface UploadSource {
   myUploads(): Promise<MyUpload[] | null>;
   /** Moves visitor uploads into the signed-in account, by this device's token or a typed code. */
   claim(by: { token?: string; code?: string }): Promise<ClaimResult>;
+  /** Appeals the last decision on one of your uploads, once. */
+  appeal(uploadId: string, message: string): Promise<AppealResult>;
 }
 
 /** "K7QM-3XPA" from whatever was typed; null when it can't be a code. */
