@@ -109,6 +109,24 @@ export class MageziAllowance {
     const time = KAMPALA_TIME.format(this.free.nextRefillAt).replace(/\s+/g, ' ');
     return `Next free credit at ${time}`;
   }
+
+  /**
+   * The Home meter: the credits being spent now ("2 of 3 left", then
+   * "68 of 70 Pro left") and how full that bar is, 0 to 1.
+   */
+  get meter(): { readonly short: string; readonly share: number } {
+    const { free, pro } = this;
+    const share = (left: number, total: number) =>
+      total > 0 ? Math.min(1, Math.max(0, left / total)) : 0;
+    if (pro && !Number.isFinite(pro.total)) return { short: 'Pro', share: 1 };
+    if (pro && free.left === 0) {
+      return { short: `${pro.left} of ${pro.total} Pro left`, share: share(pro.left, pro.total) };
+    }
+    return {
+      short: `${free.left} of ${free.perRefill} left`,
+      share: share(free.left, free.perRefill),
+    };
+  }
 }
 
 /** Why Magezi could not answer. */

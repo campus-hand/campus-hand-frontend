@@ -47,6 +47,12 @@ export const mageziCopy = {
     unavailable: 'Magezi could not answer just now. Your credit was given back, so try again.',
     network: 'We could not reach Campus Hand. Check your connection and try again.',
   } satisfies Record<MageziProblem, string>,
+  credits: {
+    title: 'Magezi credits',
+    loading: 'Checking your credits…',
+    unknown: 'We couldn’t load your credits just now.',
+    ask: 'Ask Magezi',
+  },
   settings: {
     title: 'Privacy',
     saved: 'Saved',
