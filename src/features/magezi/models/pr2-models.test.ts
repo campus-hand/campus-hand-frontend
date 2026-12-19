@@ -14,21 +14,48 @@ import { BST_QUIZ_TOPIC, PreviewMageziSource } from './preview-magezi-source';
 
 describe('MageziAllowance', () => {
   it('counts down free credits and stops at zero', () => {
-    const a = new MageziAllowance(2, 3);
+    const a = MageziAllowance.fromPage({ left: 2, perRefill: 3 });
     expect(a.label).toBe('2 of 3 free credits left');
     const b = a.spend().spend();
-    expect(b.left).toBe(0);
+    expect(b.free.left).toBe(0);
     expect(b.canAsk).toBe(false);
     expect(b.label).toBe('No free credits left');
-    expect(b.spend().left).toBe(0);
-    expect(new MageziAllowance(1, 1).label).toBe('1 of 1 free credit left');
+    expect(b.spend()).toBe(b);
+    expect(MageziAllowance.fromPage({ left: 1, perRefill: 1 }).label).toBe(
+      '1 of 1 free credit left',
+    );
   });
 
-  it('does not count Pro credits here', () => {
-    const pro = new MageziAllowance(0, 3, true);
+  it('does not count Pro credits in the preview', () => {
+    const pro = MageziAllowance.fromPage({ left: 0, perRefill: 3, unlimited: true });
     expect(pro.canAsk).toBe(true);
+    expect(pro.onPro).toBe(true);
     expect(pro.spend()).toBe(pro);
     expect(pro.label).toBe('Using your Pro credits');
+  });
+
+  it('spends the free refill first, then the Pro pool', () => {
+    const pool = { left: 2, total: 70, blockEndsAt: null };
+    const a = new MageziAllowance({ left: 1, perRefill: 3, nextRefillAt: null }, pool);
+    expect(a.label).toBe('1 of 3 free credits left, then 2 Pro');
+    const b = a.spend();
+    expect(b.free.left).toBe(0);
+    expect(b.label).toBe('2 of 70 Pro credits left');
+    const c = b.spend().spend();
+    expect(c.pro?.left).toBe(0);
+    expect(c.canAsk).toBe(false);
+    expect(c.label).toBe('No credits left');
+    expect(c.spend()).toBe(c);
+  });
+
+  it('says when the next free credit comes back, in Kampala time', () => {
+    const a = new MageziAllowance({
+      left: 0,
+      perRefill: 3,
+      nextRefillAt: new Date('2026-12-18T12:00:00.000Z'),
+    });
+    expect(a.refillNote).toBe('Next free credit at 3:00 pm');
+    expect(MageziAllowance.fromPage({ left: 3, perRefill: 3 }).refillNote).toBeNull();
   });
 });
 
@@ -60,6 +87,16 @@ describe('PreviewMageziSource', () => {
     expect(campus.followUps).toEqual([]);
     const other = await magezi.answer({ question: 'What is a heap?', scope: 'page' });
     expect(other.text).toContain('only answer the sample questions');
+  });
+
+  it('uses the page’s numbers and saves nothing', async () => {
+    expect(magezi.mode).toBe('preview');
+    expect(await magezi.status()).toBeNull();
+    expect(await magezi.confirmAdult()).toEqual({ ok: true });
+    expect(await magezi.setTrainingConsent()).toEqual({ ok: true });
+    const result = await magezi.ask({ question: 'Do 2(b)', scope: 'page' });
+    expect(result.ok && result.answer.text).toContain('O(n)');
+    expect(result.allowance).toBeNull();
   });
 
   it('waits like a network call when asked to', async () => {
