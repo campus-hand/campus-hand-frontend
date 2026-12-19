@@ -32,6 +32,7 @@ export async function AskScreen({ question, unitId }: { question: string; unitId
       </header>
       <MageziChat
         scope={unit ? 'unit' : 'campus'}
+        courseUnitId={unit?.id}
         courseUnitCode={unit?.code}
         suggestions={unit ? ['Explain 2(a)', 'Do 2(b)', 'Explain more simply'] : CAMPUS_SUGGESTIONS}
         allowance={{ ...viewer.credits, unlimited: viewer.isPro }}

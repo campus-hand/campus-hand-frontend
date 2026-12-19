@@ -6,6 +6,8 @@ export interface MageziQuestion {
   readonly scope: MageziScope;
   /** The file open in the reader, when asked from a page. */
   readonly resourceId?: string;
+  /** The course unit's id from the catalogue, when asked about a course unit. */
+  readonly courseUnitId?: string;
   /** e.g. "CSC 2100", when asked about a course unit. */
   readonly courseUnitCode?: string;
 }
@@ -25,35 +27,133 @@ export interface MageziAnswer {
   readonly quizTopicId?: string;
 }
 
-export interface MageziSource {
-  answer(question: MageziQuestion): Promise<MageziAnswer>;
+export interface FreeCredits {
+  readonly left: number;
+  /** Credits in any 5-hour window (fewer while the daily spend guard is on). */
+  readonly perRefill: number;
+  /** When the next free credit comes back; null when none is used. */
+  readonly nextRefillAt: Date | null;
 }
 
+export interface ProPool {
+  readonly left: number;
+  /** Infinity in the preview, which does not count Pro credits. */
+  readonly total: number;
+  readonly blockEndsAt: Date | null;
+}
+
+const KAMPALA_TIME = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Kampala',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+});
+
 /**
- * Free Magezi credits left. Free students get 3, refilled every 5 hours
- * (owner decision, 24 Nov 2026). Pro draws on a monthly pool, not counted here.
+ * Magezi credits: 3 free every 5 hours (owner decision, 24 Nov 2026), then
+ * the Pro pool. Free credits are always spent first.
  */
 export class MageziAllowance {
   constructor(
-    readonly left: number,
-    readonly perRefill: number,
-    readonly unlimited = false,
+    readonly free: FreeCredits,
+    readonly pro: ProPool | null = null,
+    readonly guardOn = false,
   ) {}
 
+  /** The page's numbers before the API answers (and in the preview). */
+  static fromPage(a: { left: number; perRefill: number; unlimited?: boolean }): MageziAllowance {
+    return new MageziAllowance(
+      { left: a.left, perRefill: a.perRefill, nextRefillAt: null },
+      a.unlimited ? { left: Infinity, total: Infinity, blockEndsAt: null } : null,
+    );
+  }
+
+  get onPro(): boolean {
+    return this.pro !== null;
+  }
+
   get canAsk(): boolean {
-    return this.unlimited || this.left > 0;
+    return this.free.left > 0 || (this.pro?.left ?? 0) > 0;
   }
 
-  /** The allowance after asking one question (unchanged on Pro). */
+  /** The allowance after asking one question: free credits first, then Pro. */
   spend(): MageziAllowance {
-    if (this.unlimited) return this;
-    return new MageziAllowance(Math.max(0, this.left - 1), this.perRefill, false);
+    if (this.free.left > 0) {
+      return new MageziAllowance(
+        { ...this.free, left: this.free.left - 1 },
+        this.pro,
+        this.guardOn,
+      );
+    }
+    if (this.pro && this.pro.left > 0 && Number.isFinite(this.pro.left)) {
+      return new MageziAllowance(this.free, { ...this.pro, left: this.pro.left - 1 }, this.guardOn);
+    }
+    return this;
   }
 
-  /** "2 of 3 free credits left", "No free credits left". */
+  /** "2 of 3 free credits left", "68 of 70 Pro credits left", "No free credits left". */
   get label(): string {
-    if (this.unlimited) return 'Using your Pro credits';
-    if (this.left === 0) return 'No free credits left';
-    return `${this.left} of ${this.perRefill} free credit${this.perRefill === 1 ? '' : 's'} left`;
+    const { free, pro } = this;
+    if (pro && !Number.isFinite(pro.total)) return 'Using your Pro credits';
+    if (free.left > 0) {
+      const base = `${free.left} of ${free.perRefill} free credit${free.perRefill === 1 ? '' : 's'} left`;
+      return pro && pro.left > 0 ? `${base}, then ${pro.left} Pro` : base;
+    }
+    if (pro && pro.left > 0) return `${pro.left} of ${pro.total} Pro credits left`;
+    return pro ? 'No credits left' : 'No free credits left';
   }
+
+  /** "Next free credit at 3:00 pm" (Kampala time), when one is on its way. */
+  get refillNote(): string | null {
+    if (!this.free.nextRefillAt) return null;
+    const time = KAMPALA_TIME.format(this.free.nextRefillAt).replace(/\s+/g, ' ');
+    return `Next free credit at ${time}`;
+  }
+}
+
+/** Why Magezi could not answer. */
+export type MageziProblem =
+  | 'signed_out'
+  | 'confirm_account'
+  | 'confirm_adult'
+  | 'out_of_credits'
+  | 'off'
+  | 'not_found'
+  | 'too_many'
+  | 'unavailable'
+  | 'network';
+
+export type MageziAskResult =
+  | { readonly ok: true; readonly answer: MageziAnswer; readonly allowance: MageziAllowance | null }
+  | {
+      readonly ok: false;
+      readonly problem: MageziProblem;
+      readonly allowance: MageziAllowance | null;
+    };
+
+export interface MageziStatus {
+  /** False when no AI model is set up on the API. */
+  readonly available: boolean;
+  /** A confirmed email or phone number. */
+  readonly confirmedAccount: boolean;
+  readonly adultConfirmed: boolean;
+  /** "Help improve Campus Hand's AI": on unless turned off. */
+  readonly trainingConsent: boolean;
+  readonly allowance: MageziAllowance;
+}
+
+export type MageziStatusResult =
+  | { readonly ok: true; readonly status: MageziStatus }
+  | { readonly ok: false; readonly problem: 'signed_out' | 'network' };
+
+export type MageziSaveResult =
+  { readonly ok: true } | { readonly ok: false; readonly problem: 'signed_out' | 'network' };
+
+export interface MageziSource {
+  readonly mode: 'api' | 'preview';
+  /** The student's Magezi settings and credits; null in the preview (use the page's numbers). */
+  status(): Promise<MageziStatusResult | null>;
+  ask(question: MageziQuestion): Promise<MageziAskResult>;
+  confirmAdult(): Promise<MageziSaveResult>;
+  setTrainingConsent(value: boolean): Promise<MageziSaveResult>;
 }

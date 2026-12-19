@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ScreenLoading } from '@/components/app/screen-loading';
+import { AiPrivacySettings } from '@/features/magezi/components/ai-privacy-settings';
 import { ProSettings } from '@/features/pro/components/pro-settings';
 import { requestTimeMs } from '@/features/student-app/data';
 
@@ -15,6 +16,7 @@ async function Settings() {
         {/* TODO(content): more settings (profile, notifications) join Pro here. */}
       </header>
       <ProSettings nowMs={nowMs} />
+      <AiPrivacySettings />
     </div>
   );
 }

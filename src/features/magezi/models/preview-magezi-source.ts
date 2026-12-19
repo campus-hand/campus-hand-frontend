@@ -1,4 +1,10 @@
-import type { MageziAnswer, MageziQuestion, MageziSource } from './magezi';
+import type {
+  MageziAnswer,
+  MageziAskResult,
+  MageziQuestion,
+  MageziSaveResult,
+  MageziSource,
+} from './magezi';
 
 /** The topic quiz for "Trees and binary search trees" in the sample catalogue. */
 export const BST_QUIZ_TOPIC = 'csc-2100-t4';
@@ -13,10 +19,29 @@ const normalise = (q: string) =>
  * Canned answers from the design canvas until Magezi runs on the API.
  * Anything else gets an honest "not in the preview yet" reply, never an
  * invented fact about a university.
- * TODO(backend): replace with the Magezi API. TODO(content): sample answers.
+ * Live answers come from ApiMageziSource. TODO(content): sample answers.
  */
 export class PreviewMageziSource implements MageziSource {
+  readonly mode = 'preview' as const;
+
   constructor(private readonly delayMs = 500) {}
+
+  /** The preview has no account, so the page's own numbers are used. */
+  async status(): Promise<null> {
+    return null;
+  }
+
+  async confirmAdult(): Promise<MageziSaveResult> {
+    return { ok: true };
+  }
+
+  async setTrainingConsent(): Promise<MageziSaveResult> {
+    return { ok: true };
+  }
+
+  async ask(question: MageziQuestion): Promise<MageziAskResult> {
+    return { ok: true, answer: await this.answer(question), allowance: null };
+  }
 
   async answer(question: MageziQuestion): Promise<MageziAnswer> {
     if (this.delayMs > 0) await new Promise((r) => setTimeout(r, this.delayMs));
