@@ -6,7 +6,7 @@
  */
 
 export type PointsState = 'pending' | 'available' | 'expired';
-export type BadgeKind = 'helper' | 'note_taker' | 'founding_contributor';
+export type BadgeKind = 'helper' | 'note_taker' | 'founding_contributor' | 'class_builder';
 export type SpendOption = 'day' | 'week' | 'month';
 
 /** Days of Pro the points can buy, at the price the API sets. */
@@ -79,6 +79,7 @@ export const BADGES: Record<BadgeKind, { name: string; line: string }> = {
     name: 'Founding contributor',
     line: 'One of the first people to share at your university.',
   },
+  class_builder: { name: 'Class builder', line: 'You brought a whole class of coursemates.' },
 };
 
 /** Words for the Rewards screen, worked out from what the API sent. */
