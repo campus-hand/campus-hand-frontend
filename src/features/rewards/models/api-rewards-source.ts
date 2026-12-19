@@ -13,7 +13,12 @@ import type {
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
 const STATES: readonly PointsState[] = ['pending', 'available', 'expired'];
-const BADGE_KINDS: readonly BadgeKind[] = ['helper', 'note_taker', 'founding_contributor'];
+const BADGE_KINDS: readonly BadgeKind[] = [
+  'helper',
+  'note_taker',
+  'founding_contributor',
+  'class_builder',
+];
 const OPTIONS: readonly SpendOption[] = ['day', 'week', 'month'];
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);

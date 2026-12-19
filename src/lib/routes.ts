@@ -58,6 +58,14 @@ export class SiteRoutes {
   static readonly becomeTutor = '/tutors/apply';
   static readonly lecturers = '/lecturers';
   static readonly invite = '/invite';
+  /** Invite friends, opened from an invite link after signing up: offers to use that code. */
+  static inviteWith(code: string): string {
+    return `/invite?code=${encodeURIComponent(code)}`;
+  }
+  /** The invite link a student shares: the friend's welcome page. */
+  static inviteLink(code: string): string {
+    return `/i/${encodeURIComponent(code)}`;
+  }
   /** Points and badges for shared uploads. */
   static readonly rewards = '/rewards';
   static readonly about = '/about';
