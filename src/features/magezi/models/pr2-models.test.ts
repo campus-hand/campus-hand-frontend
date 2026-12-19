@@ -124,12 +124,16 @@ describe('reader resources', () => {
   it('finds the sample past paper, opening on page 2', async () => {
     const source = new PreviewResourceSource();
     const paper = await source.find('pp1');
-    expect(paper?.pages).toHaveLength(6);
+    expect(paper?.pageCount).toBe(6);
+    expect(paper).not.toHaveProperty('pages');
     expect(paper?.startPage).toBe(1);
     expect(longSubtitle(paper!)).toBe('CSC 2100 Data Structures and Algorithms, December 2024');
-    expect(shortSubtitle(paper!, 1)).toBe('CSC 2100, Dec 2024, p. 2 of 6');
-    expect(clampPage(paper!, 99)).toBe(5);
-    expect(clampPage(paper!, -2)).toBe(0);
+    expect(shortSubtitle(paper!, 1, 6)).toBe('CSC 2100, Dec 2024, p. 2 of 6');
+    expect(shortSubtitle({ ...paper!, when: '' }, 0, 0)).toBe('CSC 2100');
+    expect(longSubtitle({ ...paper!, when: '' })).toBe('CSC 2100 Data Structures and Algorithms');
+    expect(clampPage(6, 99)).toBe(5);
+    expect(clampPage(6, -2)).toBe(0);
+    expect(clampPage(0, 3)).toBe(0);
     expect(await source.find('nope')).toBeNull();
     expect((await source.find('proc-sched'))?.startPage).toBe(8);
   });

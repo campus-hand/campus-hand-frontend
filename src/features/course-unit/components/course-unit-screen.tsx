@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Avatar } from '@/components/app/bits';
 import { MaterialTag, SheetThumb } from '@/components/app/material';
 import { codeLine, termLabel, type CourseUnitDetail } from '@/features/catalogue/models/catalogue';
+import { catalogueMode, type DataMode } from '@/features/catalogue/models/data-mode';
 import { MageziIcon } from '@/features/landing/icons/magezi-icon';
 import { getCourseUnit, getMaterials, getViewer } from '@/features/student-app/data';
 import { SiteRoutes } from '@/lib/routes';
@@ -17,6 +18,7 @@ import {
 } from '../models/materials';
 import { CourseUnitTabs } from './course-unit-tabs';
 import { FollowButton } from './follow-button';
+import { PastPaperRating } from './past-paper-rating';
 
 function FileCard({ file }: { file: MaterialFile }) {
   return (
@@ -117,27 +119,31 @@ function TopicRow({
   );
 }
 
-function PastPapersList({ materials }: { materials: CourseUnitMaterials }) {
+function PastPapersList({ materials, mode }: { materials: CourseUnitMaterials; mode: DataMode }) {
   if (materials.pastPapers.length === 0) {
     return <p className="text-ink-2 text-[15.5px]">No past papers yet for this course unit.</p>;
   }
   return (
     <ul className="divide-rule divide-y">
       {materials.pastPapers.map((paper) => (
-        <li key={paper.id}>
+        <li key={paper.id} className="flex min-h-16 items-center gap-3 py-2.5">
           <Link
             href={SiteRoutes.reader(paper.id)}
-            className="flex min-h-16 items-center gap-4 py-2.5"
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-4"
           >
-            <span className="tag tag-paper w-[86px] justify-center">{paper.sitting}</span>
+            <span className="tag tag-paper w-[86px] flex-none justify-center">{paper.sitting}</span>
             <span className="flex-1 text-[16px] font-semibold">
               {paper.title}
               {paper.withAnswers ? ', with answers' : ''}
             </span>
-            <span className="text-ink-2 text-[15px]" aria-label={`Rated ${paper.rating} out of 5`}>
-              {paper.rating.toFixed(1)}
-            </span>
           </Link>
+          <PastPaperRating
+            paperId={paper.id}
+            paperLabel={`${paper.sitting} ${paper.title}`}
+            average={paper.rating}
+            count={paper.ratingCount}
+            mode={mode}
+          />
         </li>
       ))}
     </ul>
@@ -182,7 +188,8 @@ function teaching(unit: CourseUnitDetail, programmeCode: string) {
 export async function CourseUnitScreen({ id }: { id: string }) {
   const unit = await getCourseUnit(id);
   if (!unit) notFound();
-  const [viewer, materials] = await Promise.all([getViewer(), getMaterials(unit.code)]);
+  const [viewer, materials] = await Promise.all([getViewer(), getMaterials(unit)]);
+  const mode = catalogueMode();
   const taught = teaching(unit, viewer.studyPlace.programmeCode);
   const allFiles = materials.topics.flatMap((t) => t.files);
 
@@ -320,7 +327,7 @@ export async function CourseUnitScreen({ id }: { id: string }) {
               {
                 value: 'papers',
                 label: `Past papers ${materials.totals.papers}`,
-                content: <PastPapersList materials={materials} />,
+                content: <PastPapersList materials={materials} mode={mode} />,
               },
               {
                 value: 'tutors',
@@ -345,7 +352,7 @@ export async function CourseUnitScreen({ id }: { id: string }) {
               </span>
             </div>
             <div className="mt-2">
-              <PastPapersList materials={materials} />
+              <PastPapersList materials={materials} mode={mode} />
             </div>
           </section>
           <section aria-labelledby="rail-tutors" className="panel p-6">
