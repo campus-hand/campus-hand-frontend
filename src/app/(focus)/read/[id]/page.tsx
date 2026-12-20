@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { ScreenLoading } from '@/components/app/screen-loading';
+import { catalogueMode } from '@/features/catalogue/models/data-mode';
 import { ReaderScreen } from '@/features/reader/components/reader-screen';
 import { courseUnitLink, getResource, getTermUnits, getViewer } from '@/features/student-app/data';
 
@@ -21,6 +22,7 @@ async function Reader({ id }: { id: string }) {
   return (
     <ReaderScreen
       resource={resource}
+      mode={catalogueMode()}
       backHref={back.href}
       backLabel={back.label}
       units={units.map((u) => ({ code: u.code, title: u.title }))}

@@ -20,11 +20,24 @@ export type PageBlock =
       readonly ref?: string;
     };
 
-export interface ReaderPage {
-  readonly blocks: readonly PageBlock[];
-}
+/**
+ * A page in the reader: the design's sample text (preview), or an image of
+ * the real page that the API made from the upload. Students never get the
+ * file itself, only these images.
+ */
+export type ReaderPage =
+  | { readonly kind: 'text'; readonly blocks: readonly PageBlock[] }
+  | {
+      readonly kind: 'image';
+      /** 1, 2, 3 … */
+      readonly number: number;
+      /** Short-lived link to the WebP image. */
+      readonly url: string;
+      readonly width: number;
+      readonly height: number;
+    };
 
-/** A note, past paper or tutorial opened in the reader. */
+/** A note, past paper or tutorial opened in the reader (its details, not its pages). */
 export interface ReaderResource {
   readonly id: string;
   /** "Past paper, Paper 1" */
@@ -32,36 +45,39 @@ export interface ReaderResource {
   readonly kind: MaterialKind;
   readonly courseUnitCode: string;
   readonly courseUnitTitle: string;
-  /** "December 2024", "Lecture 5" … */
+  /** "December 2024", "Lecture 5" …; empty when there is nothing to say. */
   readonly when: string;
-  /** "1.1 MB" */
-  readonly sizeLabel: string;
+  /** "1.1 MB" for the preview's download button; null when there is no download. */
+  readonly sizeLabel: string | null;
   /** Short date for the shelf stamp, e.g. "DEC 2024". */
   readonly stamp: string;
   /** Page to open on (0-based), e.g. where the student stopped. */
   readonly startPage: number;
-  readonly pages: readonly ReaderPage[];
+  /** Page count when known before the pages load. */
+  readonly pageCount: number | null;
   /** Questions Magezi offers first on this resource. */
   readonly suggestions: readonly string[];
 }
 
 export interface ResourceSource {
-  /** null when there is no such resource. */
+  /** null when there is no such resource (or it is not live). */
   find(id: string): Promise<ReaderResource | null>;
 }
 
 /** "CSC 2100 Data Structures and Algorithms, December 2024" */
 export function longSubtitle(r: ReaderResource): string {
-  return `${r.courseUnitCode} ${r.courseUnitTitle}, ${r.when}`;
+  const unit = `${r.courseUnitCode} ${r.courseUnitTitle}`;
+  return r.when ? `${unit}, ${r.when}` : unit;
 }
 
 /** "CSC 2100, Dec 2024, p. 2 of 6" */
-export function shortSubtitle(r: ReaderResource, pageIndex: number): string {
+export function shortSubtitle(r: ReaderResource, pageIndex: number, total: number): string {
   const when = r.when.replace(/^(\w{3})\w+ /, '$1 ');
-  return `${r.courseUnitCode}, ${when}, p. ${pageIndex + 1} of ${r.pages.length}`;
+  const parts = [r.courseUnitCode, when, total > 0 ? `p. ${pageIndex + 1} of ${total}` : ''];
+  return parts.filter(Boolean).join(', ');
 }
 
-/** Keeps a page number inside the resource (0-based). */
-export function clampPage(r: Pick<ReaderResource, 'pages'>, index: number): number {
-  return Math.min(Math.max(0, index), Math.max(0, r.pages.length - 1));
+/** Keeps a page number inside a file of `total` pages (0-based). */
+export function clampPage(total: number, index: number): number {
+  return Math.min(Math.max(0, index), Math.max(0, total - 1));
 }

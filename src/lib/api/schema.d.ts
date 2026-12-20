@@ -36,6 +36,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MeController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffMeController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PeopleController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/people/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PeopleController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/people/{id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["PeopleController_setRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/people/{id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PeopleController_remove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/people/{id}/reset-two-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PeopleController_resetTwoStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BillingController_plans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BillingController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/auto-renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BillingController_renewing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/auto-renew/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BillingController_stopRenewing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BillingController_payment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalogue/institutions": {
         parameters: {
             query?: never;
@@ -116,10 +308,776 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/uploads/{id}/finished": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadsController_finished"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UploadsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/uploads/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadsController_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/uploads/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/uploads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationController_open"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/uploads/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ModerationController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/decisions/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationController_myWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/decisions/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ModerationController_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationController_reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/reports/{resourceId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ModerationController_decideReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReportsController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalogue/course-units/{id}/past-papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PastPapersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LibraryItemsController_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ResourcesController_pagesOf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ResourcesController_rating"];
+        put: operations["ResourcesController_rate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/uploads/{id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MyAppealsController_appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamAppealsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/appeals/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TeamAppealsController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blog-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyBlogPostsController_list"];
+        put?: never;
+        post: operations["MyBlogPostsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blog-posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MyBlogPostsController_one"];
+        put: operations["MyBlogPostsController_update"];
+        post?: never;
+        delete: operations["MyBlogPostsController_discard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blog-posts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MyBlogPostsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blog/institutions/{slug}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BlogController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blog/posts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BlogController_post"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BlogModerationController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BlogModerationController_open"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BlogModerationController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PointsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/points/spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PointsController_spend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReferralsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/invite/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReferralsController_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invites/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReferralsController_inviter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MageziController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/adult": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MageziController_confirmAdult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/training-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MageziController_trainingConsent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MageziController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MeDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            emailVerified: boolean;
+            image?: string | null;
+            /** @description Set only once proven with an SMS code, as +2567XXXXXXXX */
+            phoneNumber?: string | null;
+            /**
+             * Format: date-time
+             * @description When Pro ends; null when this person has no Pro now
+             */
+            proUntil?: string | null;
+        };
+        StaffMeDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            /** @enum {string} */
+            role: "super_admin" | "staff" | "volunteer";
+            /** @description False until the first authenticator code is confirmed; the console then shows the setup */
+            twoStepOn: boolean;
+        };
+        PeopleCountsDto: {
+            /** @description Every account */
+            everyone: number;
+            /** @description Accounts with a team role */
+            team: number;
+        };
+        RoleCountsDto: {
+            super_admin: number;
+            staff: number;
+            volunteer: number;
+        };
+        PersonDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Nambi Rose */
+            name: string;
+            /** @example nambi@example.com */
+            email: string;
+            /**
+             * @description Their team role, or null if they are not on the team
+             * @enum {string|null}
+             */
+            role: "super_admin" | "staff" | "volunteer" | null;
+            /** @description 2-step sign-in is on for the team console */
+            twoStepOn: boolean;
+            /** Format: date-time */
+            onTeamSince: Record<string, never> | null;
+        };
+        TeamAuditEntryDto: {
+            /** Format: date-time */
+            at: string;
+            /** @example Kato Ivan */
+            actorName: string;
+            /** @enum {string} */
+            action: "team.role_granted" | "team.role_set" | "team.removed" | "team.two_step_reset";
+            /** @example Nambi Rose */
+            personName: Record<string, never> | null;
+            /**
+             * @description The role after the change (null when removed or not a role change)
+             * @enum {string|null}
+             */
+            role: "super_admin" | "staff" | "volunteer" | null;
+        };
+        PeoplePageDto: {
+            counts: components["schemas"]["PeopleCountsDto"];
+            roleCounts: components["schemas"]["RoleCountsDto"];
+            /** @description show=team: the whole team. show=everyone: up to 25 accounts matching q (none without q) */
+            people: components["schemas"]["PersonDto"][];
+            /** @description The newest team changes */
+            recent: components["schemas"]["TeamAuditEntryDto"][];
+        };
+        AddToTeamDto: {
+            /** @example opio@example.com */
+            email: string;
+            /** @enum {string} */
+            role: "staff" | "volunteer";
+            /**
+             * @description A fresh authenticator code
+             * @example 123456
+             */
+            code: string;
+        };
+        SetRoleDto: {
+            /** @enum {string} */
+            role: "staff" | "volunteer";
+            /**
+             * @description A fresh authenticator code
+             * @example 123456
+             */
+            code: string;
+        };
+        FreshCodeDto: {
+            /**
+             * @description A fresh authenticator code
+             * @example 123456
+             */
+            code: string;
+        };
+        PlanDto: {
+            /** @example pro-month */
+            code: string;
+            /** @example Pro, 1 month */
+            name: string;
+            /** @example pro */
+            tier: string;
+            /** @example 1500 */
+            priceUgx: number;
+            /** @example 30 */
+            days: number;
+            /** @description A card can renew this plan automatically (week and month); otherwise it is paid once */
+            cardRenews: boolean;
+        };
+        PlanListDto: {
+            items: components["schemas"]["PlanDto"][];
+        };
+        StartCheckoutDto: {
+            /** @example pro-month */
+            plan: string;
+            /** @enum {string} */
+            method: "mobile_money" | "card" | "bank";
+            /**
+             * @description Mobile Money number to pass on to the provider (defaults to the confirmed phone)
+             * @example +256772123456
+             */
+            phoneNumber?: string;
+            /** @description Card only, on plans with cardRenews: charge the card again each period (the student agrees on the provider page). 400 AUTO_RENEW_NOT_AVAILABLE otherwise. */
+            autoRenew?: boolean;
+        };
+        PaymentDto: {
+            /**
+             * Format: uuid
+             * @description Also the reference the provider shows (OrderMerchantReference)
+             */
+            id: string;
+            /** @enum {string} */
+            status: "pending" | "paid" | "failed" | "reversed" | "needs_review" | "expired" | "refunded";
+            /** @enum {string} */
+            method: "mobile_money" | "card" | "bank";
+            /** @example 1500 */
+            amountUgx: number;
+            /** @description Asked for automatic card renewal */
+            autoRenew: boolean;
+            plan: components["schemas"]["PlanDto"];
+            /**
+             * Format: date-time
+             * @description When the buyer's Pro ends (null: no Pro now)
+             */
+            proUntil?: string | null;
+        };
+        CheckoutNextDto: {
+            /**
+             * @description redirect: send the student to `url`. prompt_sent: a PIN prompt is on its way to their phone.
+             * @enum {string}
+             */
+            kind: "redirect" | "prompt_sent";
+            /** @description Set when kind is redirect */
+            url?: string;
+            /** @description Set when kind is prompt_sent: the name the phone prompt shows */
+            displayName?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        CheckoutStartedDto: {
+            payment: components["schemas"]["PaymentDto"];
+            next: components["schemas"]["CheckoutNextDto"];
+        };
+        RenewingSeriesDto: {
+            /**
+             * Format: uuid
+             * @description The first payment of the series (Pesapal account number)
+             */
+            id: string;
+            plan: components["schemas"]["PlanDto"];
+            /** Format: date-time */
+            startedAt: string;
+        };
+        AutoRenewDto: {
+            /** @description A card is set to renew Pro automatically */
+            renewing: boolean;
+            items: components["schemas"]["RenewingSeriesDto"][];
+        };
+        AutoRenewStoppedDto: {
+            /** @description How many card series were turned off (0: nothing was renewing). The student is emailed; the team cancels it at Pesapal within 24 hours. */
+            stopped: number;
+        };
         InstitutionDto: {
             /** @example uict */
             slug: string;
@@ -231,6 +1189,1222 @@ export interface components {
             /** @description Programmes, years and semesters it is taught in */
             programmes: components["schemas"]["TaughtInDto"][];
         };
+        UploadFileDto: {
+            /** @example Lecture 5 - Trees.pdf */
+            name: string;
+            /**
+             * @description At most 25 MB
+             * @example 2400000
+             */
+            sizeBytes: number;
+        };
+        BookDetailsDto: {
+            /** @example Michael T. Goodrich, Roberto Tamassia */
+            authors: string;
+            /** @example 6th, 2014 */
+            editionYear: string;
+            /** @example 978-1118771334 */
+            isbn?: string;
+            places: ("library" | "bookshop" | "online")[];
+            /** @example Main Library, QA76.73 .G66 */
+            shelf?: string;
+            whyItHelps?: string;
+        };
+        GuestDto: {
+            /** @example Okello */
+            name?: string;
+            /**
+             * @description An email or phone number
+             * @example +256772123456
+             */
+            contact?: string;
+        };
+        StartUploadDto: {
+            /** Format: uuid */
+            programmeId: string;
+            /**
+             * Format: uuid
+             * @description Must be taught in that programme
+             */
+            courseUnitId: string;
+            /** Format: uuid */
+            topicId?: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            /** @example Lecture 5: Trees */
+            title: string;
+            description?: string;
+            /**
+             * @description Past papers: required, this year or the nine before
+             * @example 2025
+             */
+            examYear?: number;
+            /** @description Past papers: the month the exam was sat (1 = January), when known; not in the future */
+            examMonth?: number;
+            /**
+             * @description Past papers: required
+             * @enum {string}
+             */
+            examSitting?: "final" | "supplementary" | "mid_semester";
+            /** @description Past papers: worked answers included */
+            hasAnswers?: boolean;
+            /** @description Required (true) whenever a file is sent */
+            rightsConfirmed?: boolean;
+            /** @description Leave out only to list a book on the reading list */
+            file?: components["schemas"]["UploadFileDto"];
+            /** @description Books: required when no file is sent */
+            book?: components["schemas"]["BookDetailsDto"];
+            /** @description Visitors only (ignored when signed in) */
+            guest?: components["schemas"]["GuestDto"];
+        };
+        CourseUnitRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example CSC 2100 */
+            code: string;
+            /** @example Data Structures and Algorithms */
+            title: string;
+        };
+        UploadAppealDto: {
+            /** @enum {string} */
+            status: "open" | "reversed" | "kept";
+            /** @description The answer, once decided */
+            note?: string | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+        };
+        UploadDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            title: string;
+            /**
+             * @description awaiting_file: send the file, then call finished. in_review: waiting for a moderator. live: published. changes_requested / rejected: a moderator's decision (statusReason, statusNote). removed: taken down. refused: the file failed the checks (statusReason). expired: the file never arrived.
+             * @enum {string}
+             */
+            status: "awaiting_file" | "in_review" | "changes_requested" | "live" | "rejected" | "removed" | "refused" | "expired";
+            /**
+             * @description A check code, or the moderator's reason key
+             * @example FILE_TYPE_MISMATCH
+             */
+            statusReason?: string | null;
+            /**
+             * @description The moderator's note to the uploader
+             * @example Page 4 is too blurry to read; please scan it again.
+             */
+            statusNote?: string | null;
+            courseUnit: components["schemas"]["CourseUnitRefDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Your uploads only: true when a rejection or removal from the last 30 days can be appealed */
+            canAppeal?: boolean;
+            /** @description Your uploads only: the latest appeal and its answer */
+            appeal?: components["schemas"]["UploadAppealDto"] | null;
+        };
+        SignedUploadDto: {
+            /** @description PUT the file here, before expiresAt */
+            uploadUrl: string;
+            /** @enum {string} */
+            method: "PUT";
+            /**
+             * @description Send exactly these headers with the PUT
+             * @example {
+             *       "Content-Type": "application/pdf"
+             *     }
+             */
+            headers: Record<string, never>;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        NewClaimDto: {
+            /** @description Secret; store it on this device only */
+            token: string;
+            /**
+             * @description Short code to show the visitor
+             * @example K7QM-3XPA
+             */
+            code: string;
+        };
+        UploadStartedDto: {
+            upload: components["schemas"]["UploadDto"];
+            /** @description Null for a book listed without a file */
+            file?: components["schemas"]["SignedUploadDto"] | null;
+            /** @description Send it as the x-upload-token header to POST /uploads/{id}/finished. Keep it until then. */
+            uploadToken?: string | null;
+            /** @description Visitors only: keep the token on the device (send it as x-claim-token with later uploads and to POST /me/uploads/claim after sign-up) and show the code so they can claim from another device. Null for signed-in students and when the device already has a claim. */
+            claim?: components["schemas"]["NewClaimDto"] | null;
+        };
+        UploadListDto: {
+            items: components["schemas"]["UploadDto"][];
+        };
+        ClaimUploadsDto: {
+            /** @description The claim token saved on this device after a visitor upload */
+            claimToken?: string;
+            /**
+             * @description The claim code shown after a visitor upload
+             * @example K7QM-3XPA
+             */
+            claimCode?: string;
+        };
+        UploadsClaimedDto: {
+            /** @description How many uploads moved into this account */
+            claimed: number;
+        };
+        QueueCountsDto: {
+            review: number;
+            spotCheck: number;
+            /** @description Items with open reports (staff work these) */
+            reports: number;
+            /** @description Blog post versions waiting for review (GET /team/blog/queue) */
+            blogPosts: number;
+        };
+        CourseUnitBriefDto: {
+            /** @example CSC 2100 */
+            code: string;
+            /** @example Data Structures and Algorithms */
+            title: string;
+        };
+        UploaderBriefDto: {
+            /** @enum {string} */
+            kind: "student" | "visitor";
+            /** @example Nakato Sarah */
+            name: string;
+        };
+        ClaimDto: {
+            byYou: boolean;
+            /** @example Nambi Rose */
+            moderatorName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        QueueItemDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description review: decide approve, changes or reject. spot_check: an auto-published item; keep or remove.
+             * @enum {string}
+             */
+            task: "review" | "spot_check";
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            title: string;
+            courseUnit: components["schemas"]["CourseUnitBriefDto"];
+            uploader: components["schemas"]["UploaderBriefDto"];
+            /**
+             * @description visitor, auto_published, exam_this_year, has_answers
+             * @example [
+             *       "visitor",
+             *       "exam_this_year"
+             *     ]
+             */
+            flags: string[];
+            /** Format: date-time */
+            waitingSince: string;
+            claim?: components["schemas"]["ClaimDto"] | null;
+        };
+        QueueDto: {
+            counts: components["schemas"]["QueueCountsDto"];
+            /** @description Oldest first */
+            items: components["schemas"]["QueueItemDto"][];
+            /**
+             * Format: uuid
+             * @description What "Start reviewing" opens
+             */
+            nextForYou?: string | null;
+        };
+        ProgrammeBriefDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
+        CourseUnitPlacementDto: {
+            /** @example CSC 2100 */
+            code: string;
+            /** @example Data Structures and Algorithms */
+            title: string;
+            /** Format: uuid */
+            id: string;
+        };
+        TopicBriefDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        PlacementDto: {
+            institution?: string | null;
+            programme?: components["schemas"]["ProgrammeBriefDto"] | null;
+            courseUnit: components["schemas"]["CourseUnitPlacementDto"];
+            topic?: components["schemas"]["TopicBriefDto"] | null;
+        };
+        ItemFileDto: {
+            name?: string | null;
+            mimeType: string;
+            sizeBytes: number;
+            /** @description Opens the original for 10 minutes */
+            url?: string | null;
+        };
+        UploaderRecordDto: {
+            live: number;
+            inReview: number;
+            changesRequested: number;
+            rejected: number;
+            removed: number;
+        };
+        HistoryDto: {
+            /** @enum {string} */
+            action: "approve" | "changes" | "reject" | "keep" | "remove" | "dismiss";
+            reason?: string | null;
+            note?: string | null;
+            quality?: string | null;
+            moderatorName?: string | null;
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        OpenReportDto: {
+            /** @enum {string} */
+            reason: "copyright" | "exam_leak" | "wrong_course_unit" | "poor_quality" | "abuse" | "other";
+            note?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ItemDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description review: decide approve, changes or reject. spot_check: an auto-published item; keep or remove.
+             * @enum {string}
+             */
+            task: "review" | "spot_check";
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            title: string;
+            courseUnit: components["schemas"]["CourseUnitBriefDto"];
+            uploader: components["schemas"]["UploaderBriefDto"];
+            /**
+             * @description visitor, auto_published, exam_this_year, has_answers
+             * @example [
+             *       "visitor",
+             *       "exam_this_year"
+             *     ]
+             */
+            flags: string[];
+            /** Format: date-time */
+            waitingSince: string;
+            claim?: components["schemas"]["ClaimDto"] | null;
+            /** @enum {string} */
+            status: "awaiting_file" | "in_review" | "changes_requested" | "live" | "rejected" | "removed" | "refused" | "expired";
+            description?: string | null;
+            examYear?: number | null;
+            examSitting?: string | null;
+            hasAnswers?: boolean | null;
+            book?: components["schemas"]["BookDetailsDto"] | null;
+            placement: components["schemas"]["PlacementDto"];
+            file?: components["schemas"]["ItemFileDto"] | null;
+            /** @description The uploader's other uploads (null for visitors) */
+            uploaderRecord?: components["schemas"]["UploaderRecordDto"] | null;
+            rightsConfirmed: boolean;
+            /** @description A visitor left contact details (shown to nobody here) */
+            guestContactGiven: boolean;
+            /** @description Newest first */
+            history: components["schemas"]["HistoryDto"][];
+            openReports: components["schemas"]["OpenReportDto"][];
+            /** @description You hold the item for 15 minutes. False: someone else has it (see claim); read-only. */
+            claimed: boolean;
+        };
+        DecideDto: {
+            /**
+             * @description review: approve, changes, reject. spot_check: keep, remove. Staff can remove any live item.
+             * @enum {string}
+             */
+            action: "approve" | "changes" | "reject" | "keep" | "remove";
+            /**
+             * @description Required to approve
+             * @enum {string}
+             */
+            quality?: "basic" | "great" | "better_copy";
+            /**
+             * @description A rule key; required for changes, reject and remove
+             * @example blurry-pages
+             */
+            reason?: string;
+            /** @description Shown to the uploader */
+            note?: string;
+        };
+        DecidedDto: {
+            /** @enum {string} */
+            status: "awaiting_file" | "in_review" | "changes_requested" | "live" | "rejected" | "removed" | "refused" | "expired";
+            /**
+             * Format: uuid
+             * @description The next item for you
+             */
+            nextId?: string | null;
+        };
+        WorkTodayDto: {
+            /** @description Decisions today (Kampala), undone ones not counted */
+            reviews: number;
+            /**
+             * @example {
+             *       "approve": 12,
+             *       "changes": 3,
+             *       "keep": 2
+             *     }
+             */
+            byAction: {
+                [key: string]: number;
+            };
+        };
+        WorkTargetDto: {
+            /**
+             * @description Staff aim for a shift goal; volunteers have a daily limit
+             * @enum {string}
+             */
+            kind: "shift_goal" | "daily_limit";
+            /** @example 120 */
+            reviews: number;
+        };
+        MyDecisionDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The upload, or for kind blog_post the post version
+             */
+            subjectId: string;
+            title: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other" | "blog_post";
+            /** @enum {string} */
+            action: "approve" | "changes" | "reject" | "keep" | "remove" | "dismiss";
+            reason?: string | null;
+            quality?: string | null;
+            /** Format: date-time */
+            decidedAt: string;
+            /**
+             * Format: date-time
+             * @description Undo works until then; null when it cannot be undone (removals, report decisions, too late, or the item changed)
+             */
+            undoUntil?: string | null;
+            undone: boolean;
+        };
+        MyWorkDto: {
+            today: components["schemas"]["WorkTodayDto"];
+            /** @description Null for the super admin */
+            target?: components["schemas"]["WorkTargetDto"] | null;
+            /** @description Newest first */
+            recent: components["schemas"]["MyDecisionDto"][];
+        };
+        UndoneDto: {
+            /** Format: uuid */
+            subjectId: string;
+            /** @enum {string} */
+            status: "awaiting_file" | "in_review" | "changes_requested" | "live" | "rejected" | "removed" | "refused" | "expired";
+            /** @description Reports opened again (undoing a report decision); 0 otherwise */
+            reportsReopened: number;
+        };
+        ReportGroupDto: {
+            /** Format: uuid */
+            resourceId: string;
+            title: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            courseUnit: components["schemas"]["CourseUnitBriefDto"];
+            reports: number;
+            reasons: ("copyright" | "exam_leak" | "wrong_course_unit" | "poor_quality" | "abuse" | "other")[];
+            /** Format: date-time */
+            firstReportedAt: string;
+        };
+        ReportQueueDto: {
+            /** @description Oldest report first */
+            items: components["schemas"]["ReportGroupDto"][];
+        };
+        DecideReportsDto: {
+            /**
+             * @description remove: take the item down and uphold the reports
+             * @enum {string}
+             */
+            action: "remove" | "dismiss";
+            /** @description Required to remove */
+            reason?: string;
+            note?: string;
+        };
+        ReportsDecidedDto: {
+            /** @enum {string} */
+            status: "awaiting_file" | "in_review" | "changes_requested" | "live" | "rejected" | "removed" | "refused" | "expired";
+            upheld: number;
+            dismissed: number;
+        };
+        ReportDto: {
+            /** @enum {string} */
+            reason: "copyright" | "exam_leak" | "wrong_course_unit" | "poor_quality" | "abuse" | "other";
+            note?: string;
+        };
+        ReportedDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "open";
+        };
+        PastPaperTopicDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Trees and binary search trees */
+            title: string;
+            /** @example 4 */
+            position: number;
+        };
+        RatingStatsDto: {
+            /**
+             * @description Average stars (1 to 5) to one decimal place; null until rated
+             * @example 4.6
+             */
+            average?: number | null;
+            /** @example 12 */
+            count: number;
+        };
+        PastPaperDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Paper 1 */
+            title: string;
+            /** @example 2024 */
+            examYear?: number | null;
+            /**
+             * @description 1 = January; null when the uploader did not give it
+             * @example 12
+             */
+            examMonth?: number | null;
+            /** @enum {string|null} */
+            examSitting?: "final" | "supplementary" | "mid_semester" | null;
+            /** @description Worked answers included */
+            hasAnswers: boolean;
+            pageCount?: number | null;
+            topic?: components["schemas"]["PastPaperTopicDto"] | null;
+            /** Format: date-time */
+            publishedAt?: string | null;
+            rating: components["schemas"]["RatingStatsDto"];
+        };
+        PastPaperListDto: {
+            /** @description Newest exam first (year, then month), at most 100 */
+            items: components["schemas"]["PastPaperDto"][];
+        };
+        LibraryItemCourseUnitDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example CSC 2100 */
+            code: string;
+            /** @example Data Structures and Algorithms */
+            title: string;
+        };
+        LibraryItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            /** @example Paper 1 */
+            title: string;
+            description?: string | null;
+            courseUnit: components["schemas"]["LibraryItemCourseUnitDto"];
+            /** @example 2024 */
+            examYear?: number | null;
+            /**
+             * @description 1 = January; null when the uploader did not give it
+             * @example 12
+             */
+            examMonth?: number | null;
+            /** @enum {string|null} */
+            examSitting?: "final" | "supplementary" | "mid_semester" | null;
+            /** @description Worked answers included */
+            hasAnswers: boolean;
+            pageCount?: number | null;
+            topic?: components["schemas"]["PastPaperTopicDto"] | null;
+            /** Format: date-time */
+            publishedAt?: string | null;
+            rating: components["schemas"]["RatingStatsDto"];
+        };
+        ReaderPageDto: {
+            /**
+             * @description 1, 2, 3 ...
+             * @example 1
+             */
+            number: number;
+            /**
+             * @description Pixels
+             * @example 1000
+             */
+            width: number;
+            /**
+             * @description Pixels
+             * @example 1415
+             */
+            height: number;
+            /** @description Signed link to the WebP image of this page; works for 30 minutes */
+            url: string;
+        };
+        ReaderPagesDto: {
+            /**
+             * @description ready: pages below. processing: pages are being made, ask again in a little while. unavailable: see reason
+             * @enum {string}
+             */
+            status: "ready" | "processing" | "unavailable";
+            /**
+             * @description Why there are no pages: not_supported_yet (Word or PowerPoint for now), unreadable (a broken file), no_file (a listed book)
+             * @enum {string|null}
+             */
+            reason?: "not_supported_yet" | "unreadable" | "no_file" | null;
+            /** @example 6 */
+            pageCount?: number | null;
+            /**
+             * Format: date-time
+             * @description When the page links stop working
+             */
+            expiresAt?: string | null;
+            /** @description In page order; empty unless status is ready */
+            pages: components["schemas"]["ReaderPageDto"][];
+        };
+        MyRatingDto: {
+            stars: number;
+            comment?: string | null;
+        };
+        RatingSummaryDto: {
+            /**
+             * @description Average stars (1 to 5) to one decimal place; null until rated
+             * @example 4.6
+             */
+            average?: number | null;
+            /** @example 12 */
+            count: number;
+            /** @description The signed-in person's own rating */
+            mine?: components["schemas"]["MyRatingDto"] | null;
+        };
+        RateDto: {
+            /** @example 5 */
+            stars: number;
+            comment?: string;
+        };
+        AppealDto: {
+            /** @description Why the decision is wrong */
+            message: string;
+        };
+        AppealSentDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "open";
+        };
+        AppellantDto: {
+            /** @example Nakato Sarah */
+            name: string;
+        };
+        AppellantRecordDto: {
+            live: number;
+            removed: number;
+            rejected: number;
+        };
+        AppealedDecisionDto: {
+            /** @enum {string} */
+            action: "reject" | "remove";
+            reason?: string | null;
+            note?: string | null;
+            moderatorName?: string | null;
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        OpenAppealDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            resourceId: string;
+            title: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            appellant: components["schemas"]["AppellantDto"];
+            /** @description Their other uploads */
+            record: components["schemas"]["AppellantRecordDto"];
+            decision: components["schemas"]["AppealedDecisionDto"];
+            /** @description What the uploader wrote */
+            message: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description You made the first decision (you can still answer it) */
+            firstReviewerIsYou: boolean;
+        };
+        AnsweredAppealDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @enum {string} */
+            status: "reversed" | "kept";
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        AppealStatsDto: {
+            /** @description Appeals reversed, last 30 days */
+            reversed: number;
+            /** @description Moderation decisions made, last 30 days */
+            decisions: number;
+            /** Format: date-time */
+            oldestOpenSince?: string | null;
+        };
+        AppealsDto: {
+            /** @description Oldest first */
+            open: components["schemas"]["OpenAppealDto"][];
+            /** @description Last 20 answered */
+            recent: components["schemas"]["AnsweredAppealDto"][];
+            stats: components["schemas"]["AppealStatsDto"];
+        };
+        DecideAppealDto: {
+            /** @enum {string} */
+            outcome: "reverse" | "keep";
+            /** @description The uploader reads it */
+            note: string;
+            /**
+             * @description Reversing a rejection: the grade it is published with (sets its points). Default basic
+             * @enum {string}
+             */
+            quality?: "basic" | "great" | "better_copy";
+        };
+        AppealDecidedDto: {
+            /** @enum {string} */
+            status: "reversed" | "kept";
+            /** @description The upload's status after the answer */
+            resourceStatus: string;
+        };
+        BlogBlockDto: {
+            /** @enum {string} */
+            kind: "p" | "h" | "steps" | "tip";
+            /** @description p (3000), h (120), tip (600) */
+            text?: string;
+            /** @description steps: 1 to 20 items, 400 characters each */
+            items?: string[];
+        };
+        NewPostDto: {
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            /** @description One or two sentences for the card and the lead */
+            summary: string;
+            /** @description Blocks in order. { kind: "p" | "h" | "tip", text } or { kind: "steps", items: string[] }. Up to 80 blocks. */
+            body: components["schemas"]["BlogBlockDto"][];
+            /** @description true: send it to a moderator now; otherwise a draft */
+            submit?: boolean;
+            /**
+             * @description A live university
+             * @example makerere
+             */
+            institutionSlug: string;
+        };
+        InstitutionBriefDto: {
+            slug: string;
+            name: string;
+        };
+        LiveDto: {
+            /** Format: date-time */
+            publishedAt: string;
+            /**
+             * Format: date-time
+             * @description When the version readers see was approved
+             */
+            updatedAt: string;
+        };
+        OpenVersionDto: {
+            number: number;
+            /** @enum {string} */
+            status: "draft" | "in_review" | "changes_requested";
+            statusReason?: string | null;
+            statusNote?: string | null;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RejectedDto: {
+            reason?: string | null;
+            note?: string | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+        };
+        PostContentDto: {
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            /** @description One or two sentences for the card and the lead */
+            summary: string;
+            /** @description Blocks in order. { kind: "p" | "h" | "tip", text } or { kind: "steps", items: string[] }. Up to 80 blocks. */
+            body: components["schemas"]["BlogBlockDto"][];
+        };
+        MyPostDetailDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            institution: components["schemas"]["InstitutionBriefDto"];
+            /** @description The newest version's title */
+            title: string;
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            /** @description Set once a moderator has published it */
+            live?: components["schemas"]["LiveDto"] | null;
+            /** @description The version being written or reviewed */
+            open?: components["schemas"]["OpenVersionDto"] | null;
+            /** @description The last version was not published */
+            rejected?: components["schemas"]["RejectedDto"] | null;
+            /** Format: date-time */
+            removedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The open version, else the live one: what the editor shows */
+            content: components["schemas"]["PostContentDto"];
+        };
+        MyPostDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            institution: components["schemas"]["InstitutionBriefDto"];
+            /** @description The newest version's title */
+            title: string;
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            /** @description Set once a moderator has published it */
+            live?: components["schemas"]["LiveDto"] | null;
+            /** @description The version being written or reviewed */
+            open?: components["schemas"]["OpenVersionDto"] | null;
+            /** @description The last version was not published */
+            rejected?: components["schemas"]["RejectedDto"] | null;
+            /** Format: date-time */
+            removedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MyPostListDto: {
+            /** @description Newest first */
+            items: components["schemas"]["MyPostDto"][];
+        };
+        WritePostDto: {
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            /** @description One or two sentences for the card and the lead */
+            summary: string;
+            /** @description Blocks in order. { kind: "p" | "h" | "tip", text } or { kind: "steps", items: string[] }. Up to 80 blocks. */
+            body: components["schemas"]["BlogBlockDto"][];
+            /** @description true: send it to a moderator now; otherwise a draft */
+            submit?: boolean;
+        };
+        InstitutionLineDto: {
+            slug: string;
+            name: string;
+            /** @example MAK */
+            shortName: string;
+        };
+        AuthorDto: {
+            /** @example Namusoke Joan */
+            name: string;
+        };
+        PostSummaryDto: {
+            slug: string;
+            institution: components["schemas"]["InstitutionLineDto"];
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            summary: string;
+            /** @example 5 */
+            readMinutes: number;
+            author: components["schemas"]["AuthorDto"];
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example the official fees guide */
+            checkedAgainst?: string | null;
+        };
+        PostListDto: {
+            /** @description Newest first, 20 a page */
+            items: components["schemas"]["PostSummaryDto"][];
+            /**
+             * Format: date-time
+             * @description Pass as ?before= for the next page; null on the last page
+             */
+            nextBefore?: string | null;
+        };
+        PostDto: {
+            slug: string;
+            institution: components["schemas"]["InstitutionLineDto"];
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            summary: string;
+            /** @example 5 */
+            readMinutes: number;
+            author: components["schemas"]["AuthorDto"];
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example the official fees guide */
+            checkedAgainst?: string | null;
+            body: components["schemas"]["BlogBlockDto"][];
+            wordCount: number;
+        };
+        BlogInstitutionDto: {
+            /** @example mak */
+            slug: string;
+            /** @example MAK */
+            shortName: string;
+        };
+        BlogAuthorDto: {
+            /** @example Ochieng Paul */
+            name: string;
+        };
+        BlogQueueItemDto: {
+            /**
+             * Format: uuid
+             * @description The version waiting: open, decide and undo use this id
+             */
+            id: string;
+            /** Format: uuid */
+            postId: string;
+            /** @description 1 for a new post; 2 or more for an edit */
+            number: number;
+            /** @description An edit of a live post: readers keep the live version until this one is approved */
+            isEdit: boolean;
+            institution: components["schemas"]["BlogInstitutionDto"];
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            author: components["schemas"]["BlogAuthorDto"];
+            /** @description What the automatic checks found in the text */
+            flags: ("phone" | "email" | "link")[];
+            readMinutes: number;
+            /**
+             * Format: date-time
+             * @description When it was sent
+             */
+            waitingSince: string;
+            claim?: components["schemas"]["ClaimDto"] | null;
+        };
+        BlogQueueDto: {
+            /** @description Versions waiting for review */
+            count: number;
+            /** @description Oldest first */
+            items: components["schemas"]["BlogQueueItemDto"][];
+            /**
+             * Format: uuid
+             * @description What "Start reviewing" opens
+             */
+            nextForYou?: string | null;
+        };
+        BlogFoundDto: {
+            /** @enum {string} */
+            kind: "phone" | "email" | "link";
+            /** @example 0700 000 000 */
+            text: string;
+        };
+        BlogLiveVersionDto: {
+            number: number;
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            summary: string;
+            body: components["schemas"]["BlogBlockDto"][];
+        };
+        BlogAuthorRecordDto: {
+            /** @description Their other posts that are live */
+            livePosts: number;
+            /** @description Their versions that were rejected */
+            rejected: number;
+            /** Format: date-time */
+            joinedAt: string;
+        };
+        BlogHistoryDto: {
+            /** @description Which version of the post */
+            number: number;
+            /** @enum {string} */
+            action: "approve" | "changes" | "reject" | "keep" | "remove" | "dismiss";
+            reason?: string | null;
+            note?: string | null;
+            moderatorName?: string | null;
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        BlogItemDto: {
+            /**
+             * Format: uuid
+             * @description The version waiting: open, decide and undo use this id
+             */
+            id: string;
+            /** Format: uuid */
+            postId: string;
+            /** @description 1 for a new post; 2 or more for an edit */
+            number: number;
+            /** @description An edit of a live post: readers keep the live version until this one is approved */
+            isEdit: boolean;
+            institution: components["schemas"]["BlogInstitutionDto"];
+            /** @enum {string} */
+            category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            title: string;
+            author: components["schemas"]["BlogAuthorDto"];
+            /** @description What the automatic checks found in the text */
+            flags: ("phone" | "email" | "link")[];
+            readMinutes: number;
+            /**
+             * Format: date-time
+             * @description When it was sent
+             */
+            waitingSince: string;
+            claim?: components["schemas"]["ClaimDto"] | null;
+            /** @enum {string} */
+            status: "draft" | "in_review" | "changes_requested" | "approved" | "rejected" | "superseded";
+            summary: string;
+            body: components["schemas"]["BlogBlockDto"][];
+            wordCount: number;
+            /** @description Every phone number, email and link the checks found */
+            found: components["schemas"]["BlogFoundDto"][];
+            /** @description For an edit: the version readers see now */
+            live?: components["schemas"]["BlogLiveVersionDto"] | null;
+            authorRecord: components["schemas"]["BlogAuthorRecordDto"];
+            /** @description Decisions on every version of the post, newest first */
+            history: components["schemas"]["BlogHistoryDto"][];
+            /** @description You hold it now (false: read-only, someone else has it or it is decided) */
+            claimed: boolean;
+        };
+        BlogDecideDto: {
+            /** @enum {string} */
+            action: "approve" | "changes" | "reject";
+            /** @description For changes and reject: a rule key the author sees explained (personal-data, spam) */
+            reason?: string;
+            /** @description For changes and reject: shown to the author. For approve: kept in the record only */
+            note?: string;
+            /** @description For approve: what you checked it against, shown to readers ("the official fees guide") */
+            checkedAgainst?: string;
+        };
+        BlogDecidedDto: {
+            /** @enum {string} */
+            status: "draft" | "in_review" | "changes_requested" | "approved" | "rejected" | "superseded";
+            /** Format: uuid */
+            nextId?: string | null;
+        };
+        PointsWeekDto: {
+            /** @description Points earned this week (Monday to Sunday, Kampala time) */
+            earned: number;
+            /** @description Most points that can be earned in one week */
+            cap: number;
+        };
+        SpendOfferDto: {
+            /** @enum {string} */
+            option: "day" | "week" | "month";
+            /**
+             * @description Days of Pro
+             * @example 7
+             */
+            days: number;
+            /** @description Points it costs */
+            points: number;
+        };
+        PointsResourceDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Lecture 5: Trees */
+            title: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+        };
+        PointsHistoryItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Negative when points were taken back or spent */
+            amount: number;
+            /** @enum {string} */
+            reason: "upload_approved" | "takedown" | "spend";
+            resource: components["schemas"]["PointsResourceDto"] | null;
+            earnedAt: string;
+            /** @description When pending points become usable */
+            availableAt: string;
+            expiresAt: string;
+            /** @enum {string} */
+            state: "pending" | "available" | "expired";
+            /** @description The full award, when the weekly cap cut it down */
+            cappedFrom: number | null;
+            /** @description Spends: the days of Pro bought */
+            proDays: number | null;
+        };
+        BadgeDto: {
+            /** @enum {string} */
+            badge: "helper" | "note_taker" | "founding_contributor" | "class_builder";
+            awardedAt: string;
+        };
+        PointsSummaryDto: {
+            /** @description Points ready to use */
+            available: number;
+            /** @description Points still in their waiting period */
+            pending: number;
+            week: components["schemas"]["PointsWeekDto"];
+            /** @description What points buy (days of Pro), cheapest first */
+            offers: components["schemas"]["SpendOfferDto"][];
+            /** @description Newest first, at most 50 */
+            history: components["schemas"]["PointsHistoryItemDto"][];
+            badges: components["schemas"]["BadgeDto"][];
+        };
+        SpendPointsDto: {
+            /** @enum {string} */
+            option: "day" | "week" | "month";
+        };
+        PointsSpentDto: {
+            points: number;
+            days: number;
+            /** @description When Pro now ends */
+            proUntil: string;
+            /** @description Points ready to use after the spend */
+            available: number;
+        };
+        InviteRulesDto: {
+            /** @description Friends who count for each week of Pro */
+            friendsPerWeek: number;
+            /** @description Days of Pro in that week */
+            weekDays: number;
+            /** @description Days of Pro an invited friend gets */
+            friendDays: number;
+            /** @description Friends who count for the extra month and the Class builder badge */
+            classBuilderFriends: number;
+            /** @description Days of Pro in that month */
+            classBuilderDays: number;
+        };
+        InviteFriendDto: {
+            /** @example Sarah */
+            firstName: string;
+            /**
+             * @description joined: not confirmed yet. counted: counts for you. held: being checked. rejected: did not count
+             * @enum {string}
+             */
+            status: "joined" | "counted" | "held" | "rejected";
+            joinedAt: string;
+        };
+        InvitedByDto: {
+            /** @example Sarah */
+            firstName: string;
+        };
+        InviteSummaryDto: {
+            /** @example K7MZ4QPA */
+            code: string;
+            /** @description Friends who confirmed and count */
+            counted: number;
+            /** @description Confirmed friends waiting for a check */
+            held: number;
+            /** @description Friends who joined but have not confirmed yet */
+            waiting: number;
+            weeksEarned: number;
+            classBuilder: boolean;
+            /** @description Friends still needed for the next week of Pro */
+            toNextWeek: number;
+            /** @description Null while a setting is missing (no rewards are given then) */
+            rules: components["schemas"]["InviteRulesDto"] | null;
+            /** @description Newest first, at most 100 */
+            friends: components["schemas"]["InviteFriendDto"][];
+            invitedBy: components["schemas"]["InvitedByDto"] | null;
+            /** @description Whether this account can still enter a friend's code */
+            canJoin: boolean;
+        };
+        JoinInviteDto: {
+            /** @example K7MZ4QPA */
+            code: string;
+        };
+        InviteJoinedDto: {
+            /**
+             * @description joined until this account confirms an email or phone; then counted or held
+             * @enum {string}
+             */
+            status: "joined" | "counted" | "held" | "rejected";
+        };
+        InviterDto: {
+            /** @example Sarah */
+            firstName: string;
+        };
+        FreeCreditsDto: {
+            /** @example 2 */
+            left: number;
+            /**
+             * @description Free credits in any rolling window (fewer while the spend guard is on)
+             * @example 3
+             */
+            perRefill: number;
+            /**
+             * @description When the next free credit comes back; null when none is used
+             * @example 2026-12-18T15:00:00.000Z
+             */
+            nextRefillAt: string | null;
+        };
+        ProPoolDto: {
+            /** @example 68 */
+            left: number;
+            /**
+             * @description 10 a Pro day: 70 for a week, 300 for a 30-day block
+             * @example 70
+             */
+            total: number;
+            /**
+             * @description When this pool ends (the Pro period or its 30-day block)
+             * @example 2026-12-25T09:00:00.000Z
+             */
+            blockEndsAt: string;
+        };
+        AllowanceDto: {
+            free: components["schemas"]["FreeCreditsDto"];
+            pro: components["schemas"]["ProPoolDto"] | null;
+            /** @description True while the daily spend guard has cut free credits */
+            guardOn: boolean;
+            canAsk: boolean;
+        };
+        MageziStatusDto: {
+            /** @description False when no AI model is set up (Magezi off) */
+            available: boolean;
+            /** @description A confirmed email or phone number */
+            confirmedAccount: boolean;
+            /** @description Confirmed 18 or older (needed while Magezi runs on Gemini) */
+            adultConfirmed: boolean;
+            /** @description "Help improve Campus Hand?s AI": on unless turned off */
+            trainingConsent: boolean;
+            allowance: components["schemas"]["AllowanceDto"];
+        };
+        TrainingConsentDto: {
+            value: boolean;
+        };
+        AskMageziDto: {
+            question: string;
+            /**
+             * @description unit needs courseUnitId; page needs resourceId; campus needs neither
+             * @enum {string}
+             */
+            scope: "unit" | "page" | "campus";
+            /** Format: uuid */
+            courseUnitId?: string;
+            /** Format: uuid */
+            resourceId?: string;
+        };
+        MageziReplyDto: {
+            /**
+             * Format: uuid
+             * @description The logged interaction
+             */
+            id: string;
+            /** @description Answer text with **bold** markers */
+            text: string;
+            /** @description Up to 3 next questions to offer */
+            followUps: string[];
+            /**
+             * @description not_available: nothing to answer from yet (campus guides), free
+             * @enum {string}
+             */
+            answeredFrom: "model" | "not_available";
+            /** @enum {string|null} */
+            paidWith: "free" | "pro_pool" | null;
+            allowance: components["schemas"]["AllowanceDto"];
+        };
+        OutOfCreditsDto: {
+            /** @example OUT_OF_CREDITS */
+            code: string;
+            message: string;
+            allowance: components["schemas"]["AllowanceDto"];
+        };
     };
     responses: never;
     parameters: never;
@@ -267,6 +2441,525 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto"];
+                };
+            };
+            /** @description No valid session cookie (set by the /api/auth routes) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffMeController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMeDto"];
+                };
+            };
+            /** @description No valid console session cookie (NOT_SIGNED_IN) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No team role any more (NOT_ON_TEAM) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PeopleController_list: {
+        parameters: {
+            query?: {
+                q?: unknown;
+                show?: "team" | "everyone";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeoplePageDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, TWO_STEP_REQUIRED or NOT_ALLOWED (super admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PeopleController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddToTeamDto"];
+            };
+        };
+        responses: {
+            /** @description Added; they set up 2-step sign-in at their first console sign-in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+            /** @description INVALID_CODE, or an invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, TWO_STEP_REQUIRED or NOT_ALLOWED (super admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NO_SUCH_PERSON: no account has that email */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ALREADY_ON_TEAM, EMAIL_NOT_CONFIRMED or NOT_YOURSELF */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TOO_MANY_ATTEMPTS: wait 15 minutes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PeopleController_setRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRoleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+            /** @description INVALID_CODE, or an invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, TWO_STEP_REQUIRED or NOT_ALLOWED (super admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NO_SUCH_PERSON */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, NOT_YOURSELF or SUPER_ADMIN_BY_COMMAND_LINE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TOO_MANY_ATTEMPTS: wait 15 minutes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PeopleController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreshCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Off the team and signed out of the console; their student account stays */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+            /** @description INVALID_CODE, or an invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, TWO_STEP_REQUIRED or NOT_ALLOWED (super admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NO_SUCH_PERSON */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, NOT_YOURSELF or SUPER_ADMIN_BY_COMMAND_LINE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TOO_MANY_ATTEMPTS: wait 15 minutes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PeopleController_resetTwoStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreshCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Lost phone: they set 2-step sign-in up again at their next console sign-in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+            /** @description INVALID_CODE, or an invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, TWO_STEP_REQUIRED or NOT_ALLOWED (super admin only) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NO_SUCH_PERSON */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_ON_TEAM, NOT_YOURSELF or SUPER_ADMIN_BY_COMMAND_LINE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TOO_MANY_ATTEMPTS: wait 15 minutes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillingController_plans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plans on sale, cheapest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanListDto"];
+                };
+            };
+        };
+    };
+    BillingController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartCheckoutDto"];
+            };
+        };
+        responses: {
+            /** @description Payment started; follow `next`. Pro starts only once the payment is confirmed. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutStartedDto"];
+                };
+            };
+            /** @description AUTO_RENEW_NOT_AVAILABLE: renewal is only for week and month plans by card */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ALREADY_RENEWING: the card already renews Pro; pay once (autoRenew false) or stop renewal first */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PAYMENT_PROVIDER_UNAVAILABLE: try again */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PAYMENTS_UNAVAILABLE: no provider set up */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillingController_renewing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Card series that renew Pro automatically for the signed-in student */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoRenewDto"];
+                };
+            };
+        };
+    };
+    BillingController_stopRenewing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Turns automatic card renewal off. Pro already paid for stays. Safe to repeat. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoRenewStoppedDto"];
+                };
+            };
+        };
+    };
+    BillingController_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Where a payment stands. While pending, the provider is asked first, so polling this moves the "confirming" screen on. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description PAYMENT_NOT_FOUND (or not yours) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -430,6 +3123,1427 @@ export interface operations {
             };
             /** @description No course unit with this id at a live institution */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UploadsController_start: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Visitors: the claim token from an earlier upload on this device, so this upload joins that claim */
+                "x-claim-token"?: string;
+                /** @description Turnstile token; required for visitors once the bot check is on */
+                "x-captcha-response"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartUploadDto"];
+            };
+        };
+        responses: {
+            /** @description Saved. With a file: PUT it to file.uploadUrl, then POST /uploads/{id}/finished. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadStartedDto"];
+                };
+            };
+            /** @description Invalid request (per field), PLACEMENT_NOT_FOUND, FILE_TYPE_NOT_ALLOWED or FILE_TOO_LARGE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description BOT_CHECK_FAILED (visitors) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UPLOADS_OFF: no storage set up */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UploadsController_finished: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The uploadToken from POST /uploads */
+                "x-upload-token": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file arrived and passed the checks; it waits for a moderator. Safe to repeat. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadDto"];
+                };
+            };
+            /** @description UPLOAD_NOT_FOUND (or wrong token) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FILE_NOT_UPLOADED: send the file first */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UPLOAD_EXPIRED: start again */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FILE_SIZE_MISMATCH or FILE_TYPE_MISMATCH: the file was deleted and the upload refused */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UploadsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The signed-in student's uploads, newest first (at most 50). A removal shows once its 10-minute undo is over. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadListDto"];
+                };
+            };
+        };
+    };
+    UploadsController_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimUploadsDto"];
+            };
+        };
+        responses: {
+            /** @description Moves visitor uploads into this account: those under the claim token or code, and those whose contact matches the account's confirmed email or phone. Call it after sign-up (with the device's token) and when someone types a code. Safe to repeat. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadsClaimedDto"];
+                };
+            };
+            /** @description CLAIM_NOT_FOUND: wrong code, or already claimed by someone else */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ModerationController_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueDto"];
+                };
+            };
+        };
+    };
+    ModerationController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Opens an item and holds it for you for 15 minutes (unless someone else has it). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDto"];
+                };
+            };
+            /** @description ITEM_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ModerationController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecidedDto"];
+                };
+            };
+            /** @description NOT_ALLOWED: volunteers cannot take live items down */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CLAIMED_BY_SOMEONE_ELSE (with claimedBy) or ALREADY_DECIDED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ModerationController_myWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your decisions today (Kampala) against your shift goal or daily limit, and your last 10 decisions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyWorkDto"];
+                };
+            };
+        };
+    };
+    ModerationController_undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Puts the item back as it was before your decision and holds it for you for 15 minutes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UndoneDto"];
+                };
+            };
+            /** @description DECISION_NOT_FOUND (or not yours) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UNDO_EXPIRED (after 10 minutes), CHANGED_SINCE or ALREADY_UNDONE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ModerationController_reports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportQueueDto"];
+                };
+            };
+        };
+    };
+    ModerationController_decideReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideReportsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportsDecidedDto"];
+                };
+            };
+            /** @description NO_OPEN_REPORTS */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportDto"];
+            };
+        };
+        responses: {
+            /** @description Reported; reporting the same item again changes nothing */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedDto"];
+                };
+            };
+            /** @description ITEM_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PastPapersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastPaperListDto"];
+                };
+            };
+            /** @description Bad id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description COURSE_UNIT_NOT_FOUND: no course unit with this id at a live institution */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LibraryItemsController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryItemDto"];
+                };
+            };
+            /** @description Bad id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND: no live item with this id at a live institution */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ResourcesController_pagesOf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Short-lived links to the page images, or why there are none yet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReaderPagesDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT: confirm an email or phone number first */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FILES_OFF: no storage set up */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ResourcesController_rating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingSummaryDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ResourcesController_rate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateDto"];
+            };
+        };
+        responses: {
+            /** @description Saved; rating again replaces your earlier rating */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingSummaryDto"];
+                };
+            };
+            /** @description stars not 1 to 5, comment too long */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT: confirm an email or phone number first. OWN_UPLOAD: you shared it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyAppealsController_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppealDto"];
+            };
+        };
+        responses: {
+            /** @description Appealed; staff or the super admin answer, and the answer is final */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealSentDto"];
+                };
+            };
+            /** @description ITEM_NOT_FOUND (not your upload) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOTHING_TO_APPEAL, ALREADY_APPEALED or APPEAL_WINDOW_CLOSED (30 days) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TeamAppealsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealsDto"];
+                };
+            };
+        };
+    };
+    TeamAppealsController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideAppealDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealDecidedDto"];
+                };
+            };
+            /** @description APPEAL_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ALREADY_ANSWERED or CHANGED_SINCE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyBlogPostsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostListDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyBlogPostsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPostDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailDto"];
+                };
+            };
+            /** @description Invalid fields (per field) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT: confirm an email or phone number first */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INSTITUTION_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description TOO_MANY_OPEN: 10 posts waiting */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyBlogPostsController_one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description POST_NOT_FOUND (or not yours) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyBlogPostsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WritePostDto"];
+            };
+        };
+        responses: {
+            /** @description Saved. Editing a live post starts a new version; readers keep the live one until a moderator approves the edit. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailDto"];
+                };
+            };
+            /** @description Invalid fields (per field) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description POST_NOT_FOUND (or not yours) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IN_REVIEW (wait for the moderator), POST_REJECTED, POST_REMOVED, TOO_MANY_OPEN */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyBlogPostsController_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deletes the version being written; a post that was never live goes with it. A live post stays live. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description POST_NOT_FOUND (or not yours) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IN_REVIEW: a moderator is checking it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyBlogPostsController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sent to a moderator; sending again changes nothing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description POST_NOT_FOUND (or not yours) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOTHING_TO_SUBMIT, POST_REMOVED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlogController_list: {
+        parameters: {
+            query?: {
+                /** @description nextBefore from the previous page */
+                before?: unknown;
+                category?: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostListDto"];
+                };
+            };
+            /** @description Bad category or before */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INSTITUTION_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlogController_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostDto"];
+                };
+            };
+            /** @description POST_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlogModerationController_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogQueueDto"];
+                };
+            };
+        };
+    };
+    BlogModerationController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Opens a post version and holds it for you for 15 minutes (unless someone else has it). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogItemDto"];
+                };
+            };
+            /** @description ITEM_NOT_FOUND (or still a draft) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlogModerationController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogDecideDto"];
+            };
+        };
+        responses: {
+            /** @description Decided; undo it for 10 minutes with POST /team/decisions/{id}/undo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogDecidedDto"];
+                };
+            };
+            /** @description ITEM_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CLAIMED_BY_SOMEONE_ELSE (with claimedBy) or ALREADY_DECIDED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PointsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The signed-in student's points: ready to use, still pending, this week against the cap, what they can buy, recent history and badges */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsSummaryDto"];
+                };
+            };
+        };
+    };
+    PointsController_spend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpendPointsDto"];
+            };
+        };
+        responses: {
+            /** @description Swaps points ready to use for days of Pro, added after any Pro already held */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointsSpentDto"];
+                };
+            };
+            /** @description NOT_ENOUGH_POINTS: too few points ready to use. OPTION_NOT_OFFERED: that option has no price right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReferralsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The signed-in student's invite code, the friends who used it and the Pro it has earned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteSummaryDto"];
+                };
+            };
+        };
+    };
+    ReferralsController_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinInviteDto"];
+            };
+        };
+        responses: {
+            /** @description A new account uses a friend's invite code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteJoinedDto"];
+                };
+            };
+            /** @description CODE_NOT_FOUND: no one has that code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description OWN_CODE: your own code. ALREADY_INVITED: this account already used an invite. ACCOUNT_TOO_OLD: only new accounts can use an invite */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReferralsController_inviter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Who an invite link is from (their first name only) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviterDto"];
+                };
+            };
+            /** @description No one has that code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MageziController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Credits left, when they refill, and the 18+ and training choices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MageziStatusDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MageziController_confirmAdult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Confirmed 18 or older (logged once) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MageziController_trainingConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingConsentDto"];
+            };
+        };
+        responses: {
+            /** @description Saved, and the change logged */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description value must be true or false */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MageziController_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskMageziDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MageziReplyDto"];
+                };
+            };
+            /** @description Bad question, scope or ids */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT: confirm an email or phone first. CONFIRM_ADULT: confirm 18+ first (POST /magezi/adult) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description COURSE_UNIT_NOT_FOUND or RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description OUT_OF_CREDITS: no credit left; `allowance` says when the next one comes back */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutOfCreditsDto"];
+                };
+            };
+            /** @description MODEL_UNAVAILABLE: the model did not answer; the credit was given back */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MAGEZI_OFF: no AI model set up */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

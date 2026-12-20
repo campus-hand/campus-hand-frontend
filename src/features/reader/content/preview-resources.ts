@@ -2,7 +2,13 @@
 // TODO(content): illustration only (the canvas's CSC 2100 sample).
 import type { ReaderPage, ReaderResource } from '../models/resource';
 
+/** A sample file with its text pages (real files come as page images from the API). */
+export interface PreviewResource extends ReaderResource {
+  readonly pages: readonly ReaderPage[];
+}
+
 const sample = (title: string): ReaderPage => ({
+  kind: 'text',
   blocks: [
     { kind: 'heading', text: title },
     {
@@ -14,7 +20,7 @@ const sample = (title: string): ReaderPage => ({
 
 const PAST_PAPER_SUGGESTIONS = ['Explain 2(a)', 'Do 2(b)', 'Explain more simply'];
 
-const paperOne: ReaderResource = {
+const paperOne: PreviewResource = {
   id: 'pp1',
   title: 'Past paper, Paper 1',
   kind: 'paper',
@@ -24,9 +30,11 @@ const paperOne: ReaderResource = {
   sizeLabel: '1.1 MB',
   stamp: 'DEC 2024',
   startPage: 1,
+  pageCount: 6,
   suggestions: PAST_PAPER_SUGGESTIONS,
   pages: [
     {
+      kind: 'text',
       blocks: [
         { kind: 'heading', text: 'CSC 2100 Data Structures and Algorithms' },
         { kind: 'paragraph', text: 'End of semester examination, December 2024. Time: 3 hours.' },
@@ -37,6 +45,7 @@ const paperOne: ReaderResource = {
       ],
     },
     {
+      kind: 'text',
       blocks: [
         { kind: 'section', text: 'Section A' },
         {
@@ -93,7 +102,7 @@ const simple = (
   when: string,
   stamp: string,
   pages: number,
-): ReaderResource => ({
+): PreviewResource => ({
   id,
   title,
   kind,
@@ -103,6 +112,7 @@ const simple = (
   stamp,
   sizeLabel: `${(0.2 * pages).toFixed(1)} MB`,
   startPage: 0,
+  pageCount: pages,
   suggestions: ['Explain this page', 'Explain more simply'],
   pages: Array.from({ length: pages }, (_, i) => sample(`${title}, page ${i + 1}`)),
 });
@@ -110,7 +120,7 @@ const simple = (
 const DSA = 'Data Structures and Algorithms';
 const OS = 'Operating Systems';
 
-export const previewResources: readonly ReaderResource[] = [
+export const previewResources: readonly PreviewResource[] = [
   paperOne,
   simple('pp2', 'Past paper, Paper 1', 'paper', 'CSC 2100', DSA, 'May 2024', 'MAY 2024', 5),
   simple('pp3', 'Past paper, Paper 1', 'paper', 'CSC 2100', DSA, 'December 2023', 'DEC 2023', 6),

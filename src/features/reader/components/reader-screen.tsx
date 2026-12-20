@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ConfirmEmailNudge } from '@/features/auth/components/confirm-email-nudge';
 import { MageziChat } from '@/features/magezi/components/magezi-chat';
 import { MageziIcon } from '@/features/landing/icons/magezi-icon';
@@ -21,16 +21,25 @@ import {
   AddToShelfSheet,
   type ShelfUnitOption,
 } from '@/features/shelf/components/add-to-shelf-sheet';
+import type { DataMode } from '@/features/catalogue/models/data-mode';
 import { useTheme } from '@/features/theme/use-theme';
 import { cn } from '@/lib/utils';
+import { createReaderPagesSource } from '../models/create-reader-pages-source';
+import { PagesNotices, type ReaderPagesSource } from '../models/reader-pages';
 import {
   clampPage,
   longSubtitle,
   type PageBlock,
+  type ReaderPage,
   type ReaderResource,
   shortSubtitle,
 } from '../models/resource';
+import { PagesNoticeView } from './pages-notice-view';
 import { RichTextView } from './rich-text-view';
+import { useReaderPages } from './use-reader-pages';
+
+/** Least time between two link refreshes caused by broken page images. */
+const LINK_REFRESH_GAP_MS = 60_000;
 
 function Block({ block }: { block: PageBlock }) {
   switch (block.kind) {
@@ -60,9 +69,81 @@ function Block({ block }: { block: PageBlock }) {
   }
 }
 
+/**
+ * One page: the sample text on a ruled sheet, or the image the API made of
+ * the real page. A broken image usually means its link expired, so
+ * `onImageError` fetches fresh links.
+ */
+function PageView({
+  page,
+  index,
+  total,
+  onImageError,
+}: {
+  page: ReaderPage;
+  index: number;
+  total: number;
+  onImageError: () => void;
+}) {
+  const label = `Page ${index + 1} of ${total}`;
+  if (page.kind === 'image') {
+    return (
+      <article aria-label={label} className="sheet mx-auto max-w-[920px] overflow-hidden">
+        {/* Short-lived signed links to small WebP pages: next/image would re-fetch them through the optimiser for nothing. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={page.url}
+          width={page.width}
+          height={page.height}
+          alt={label}
+          onError={onImageError}
+          className="block h-auto w-full bg-white"
+        />
+      </article>
+    );
+  }
+  return (
+    <article
+      aria-label={label}
+      className="sheet reader-sheet mx-auto max-w-[920px] px-5 py-[44px] pl-[84px] sm:pr-14 sm:pl-[130px]"
+    >
+      <div className="flex flex-col">
+        {page.blocks.map((block, i) => (
+          <Block key={i} block={block} />
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function PageThumb({ page, current }: { page: ReaderPage; current: boolean }) {
+  const ring = current && 'shadow-[inset_0_0_0_3px_var(--cobalt),2px_2px_0_var(--drop)]';
+  if (page.kind === 'image') {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={page.url}
+        alt=""
+        loading="lazy"
+        width={102}
+        height={Math.round((102 * page.height) / page.width)}
+        className={cn('block w-[102px] rounded-[6px] bg-white', ring)}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('sheet-thumb block h-[132px] w-[102px] rounded-[6px]', ring)}
+    />
+  );
+}
+
 /** Reader with Magezi: the page on a ruled sheet, page controls, Night, shelf and Magezi. */
 export function ReaderScreen({
   resource,
+  mode,
+  pagesSource,
   backHref,
   backLabel,
   units,
@@ -70,19 +151,36 @@ export function ReaderScreen({
   isPro,
 }: {
   resource: ReaderResource;
+  /** Where the file's details came from; its pages come from the same place. */
+  mode: DataMode;
+  /** For tests; otherwise made from `mode`. */
+  pagesSource?: ReaderPagesSource;
   backHref: string;
   backLabel: string;
   units: readonly ShelfUnitOption[];
   allowance: { left: number; perRefill: number; unlimited?: boolean };
   isPro: boolean;
 }) {
-  const [page, setPage] = useState(() => clampPage(resource, resource.startPage));
+  const source = useMemo(() => pagesSource ?? createReaderPagesSource(mode), [pagesSource, mode]);
+  const { result, reload } = useReaderPages(source, resource.id);
+  // A broken page image usually means its link expired: fetch fresh links,
+  // but at most once a minute, so a real outage can't loop.
+  const lastRefresh = useRef(0);
+  const refreshLinks = () => {
+    const now = Date.now();
+    if (now - lastRefresh.current < LINK_REFRESH_GAP_MS) return;
+    lastRefresh.current = now;
+    reload();
+  };
+  const pages = result?.status === 'ready' ? result.pages : [];
+  const total = pages.length;
+  const [wanted, setPage] = useState(resource.startPage);
+  const page = clampPage(total, wanted);
   const [mageziOpen, setMageziOpen] = useState(false);
   const [shelfOpen, setShelfOpen] = useState(false);
   const [onShelf, setOnShelf] = useState(false);
   const { store: theme, isNight } = useTheme();
-  const total = resource.pages.length;
-  const go = (index: number) => setPage(clampPage(resource, index));
+  const go = (index: number) => setPage(clampPage(total, index));
 
   const shelfLabel = onShelf ? 'On your shelf' : 'Add to shelf';
   const ShelfIcon = onShelf ? CloudCheck : CloudDownload;
@@ -127,13 +225,13 @@ export function ReaderScreen({
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[18px] font-bold sm:text-[20px]">{resource.title}</h1>
           <p className="text-ink-2 truncate text-[14.5px] sm:hidden">
-            {shortSubtitle(resource, page)}
+            {shortSubtitle(resource, page, total)}
           </p>
           <p className="text-ink-2 hidden truncate text-[15px] sm:block">
             {longSubtitle(resource)}
           </p>
         </div>
-        <div className="hidden md:block">{pager}</div>
+        {total > 0 ? <div className="hidden md:block">{pager}</div> : null}
         <button
           type="button"
           onClick={() => setShelfOpen(true)}
@@ -160,16 +258,18 @@ export function ReaderScreen({
             {isNight ? 'Day' : 'Night'}
           </span>
         </button>
-        <button
-          type="button"
-          disabled
-          title="Downloads start once uploads are live"
-          aria-label={`Download, ${resource.sizeLabel} (not available in the preview)`}
-          className="btn btn-line hidden px-4 disabled:opacity-60 lg:inline-flex"
-        >
-          <Download className="size-5" aria-hidden="true" />
-          Download, {resource.sizeLabel}
-        </button>
+        {resource.sizeLabel ? (
+          <button
+            type="button"
+            disabled
+            title="Downloads start once uploads are live"
+            aria-label={`Download, ${resource.sizeLabel} (not available in the preview)`}
+            className="btn btn-line hidden px-4 disabled:opacity-60 lg:inline-flex"
+          >
+            <Download className="size-5" aria-hidden="true" />
+            Download, {resource.sizeLabel}
+          </button>
+        ) : null}
       </header>
       {/* Slim, and outside the sticky bar, so it scrolls away instead of covering the note. */}
       <ConfirmEmailNudge variant="slim" />
@@ -178,7 +278,7 @@ export function ReaderScreen({
         {/* Page thumbnails (desktop) */}
         <nav aria-label="Pages" className="border-rule bg-sunken hidden border-r-2 lg:block">
           <ol className="sticky top-[74px] flex max-h-[calc(100dvh-74px)] flex-col items-center gap-5 overflow-y-auto py-6">
-            {resource.pages.map((_, i) => (
+            {pages.map((p, i) => (
               <li key={i}>
                 <button
                   type="button"
@@ -187,13 +287,7 @@ export function ReaderScreen({
                   aria-current={i === page ? 'page' : undefined}
                   className="flex flex-col items-center gap-1.5"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'sheet-thumb block h-[132px] w-[102px] rounded-[6px]',
-                      i === page && 'shadow-[inset_0_0_0_3px_var(--cobalt),2px_2px_0_var(--drop)]',
-                    )}
-                  />
+                  <PageThumb page={p} current={i === page} />
                   <span className={cn('text-[14px]', i === page ? 'font-extrabold' : 'text-ink-2')}>
                     {i + 1}
                   </span>
@@ -208,17 +302,23 @@ export function ReaderScreen({
           id="reader-page"
           className="bg-sunken min-w-0 flex-1 px-3 pt-4 pb-40 sm:px-8 sm:pt-8 lg:pb-12"
         >
-          <article
-            aria-label={`Page ${page + 1} of ${total}`}
-            className="sheet reader-sheet mx-auto max-w-[920px] px-5 py-[44px] pl-[84px] sm:pr-14 sm:pl-[130px]"
-          >
-            <div className="flex flex-col">
-              {resource.pages[page].blocks.map((block, i) => (
-                <Block key={i} block={block} />
-              ))}
-            </div>
-          </article>
-          <div className="mt-5 flex justify-center md:hidden">{pager}</div>
+          {total > 0 ? (
+            <>
+              <PageView page={pages[page]} index={page} total={total} onImageError={refreshLinks} />
+              <div className="mt-5 flex justify-center md:hidden">{pager}</div>
+            </>
+          ) : result === null ? (
+            <p role="status" className="text-ink-2 py-16 text-center text-[16.5px]">
+              Opening the pages…
+            </p>
+          ) : result.status === 'ready' ? null : (
+            <PagesNoticeView
+              notice={PagesNotices.for(result, resource.kind)}
+              onRetry={reload}
+              backHref={backHref}
+              backLabel={backLabel}
+            />
+          )}
         </main>
 
         {/* Magezi: right column on desktop, bottom panel on phones */}

@@ -7,11 +7,13 @@ import type { CampusPost } from '@/features/campus/models/campus-post';
 import { createCampusPostSource } from '@/features/campus/models/create-campus-post-source';
 import { createCatalogueSource } from '@/features/catalogue/models/create-catalogue-source';
 import { catalogueMode } from '@/features/catalogue/models/data-mode';
-import type { CourseUnitMaterials } from '@/features/course-unit/models/materials';
+import { ApiPastPapersSource } from '@/features/course-unit/models/api-past-papers-source';
+import { type CourseUnitMaterials, EMPTY_MATERIALS } from '@/features/course-unit/models/materials';
 import { PreviewMaterialsSource } from '@/features/course-unit/models/preview-materials-source';
+import { api } from '@/lib/api/client';
 import type { QuizDefinition } from '@/features/quiz/models/quiz';
 import { PreviewQuizSource } from '@/features/quiz/models/preview-quiz-source';
-import { PreviewResourceSource } from '@/features/reader/models/preview-resource-source';
+import { createResourceSource } from '@/features/reader/models/create-reader-sources';
 import type { ReaderResource } from '@/features/reader/models/resource';
 import { PreviewTutorSource } from '@/features/tutors/models/preview-tutor-source';
 import { EMPTY_PLACEMENT, type Placement } from '@/features/upload/models/placement';
@@ -47,14 +49,31 @@ export async function getCourseUnit(id: string): Promise<CourseUnitDetail | null
   return createCatalogueSource().courseUnit(id);
 }
 
-/** Notes, past papers and tutors for a course unit (preview data until uploads exist). */
-export function getMaterials(code: string): Promise<CourseUnitMaterials> {
-  return new PreviewMaterialsSource().forCourseUnit(code);
+/**
+ * Notes, past papers and tutors for a course unit. With the API: its live
+ * past papers (notes and tutors come in later PRs, so they stay empty rather
+ * than showing sample data). Otherwise the design's sample data.
+ */
+export async function getMaterials(unit: {
+  id: string;
+  code: string;
+}): Promise<CourseUnitMaterials> {
+  'use cache';
+  cacheLife('minutes');
+  if (catalogueMode() !== 'api') return new PreviewMaterialsSource().forCourseUnit(unit.code);
+  const pastPapers = await new ApiPastPapersSource(api).forCourseUnit(unit.id);
+  return {
+    ...EMPTY_MATERIALS,
+    pastPapers,
+    totals: { ...EMPTY_MATERIALS.totals, papers: pastPapers.length },
+  };
 }
 
-/** A file to open in the reader (preview data until uploads exist). */
-export function getResource(id: string): Promise<ReaderResource | null> {
-  return new PreviewResourceSource().find(id);
+/** A live note or past paper's details for the reader (its pages load in the browser). */
+export async function getResource(id: string): Promise<ReaderResource | null> {
+  'use cache';
+  cacheLife('minutes');
+  return createResourceSource().find(id);
 }
 
 /**

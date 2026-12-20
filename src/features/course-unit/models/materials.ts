@@ -26,7 +26,14 @@ export interface PastPaper {
   readonly sitting: string;
   readonly title: string;
   readonly withAnswers: boolean;
-  readonly rating: number;
+  /** Average stars to one decimal place; null until someone rates it. */
+  readonly rating: number | null;
+  readonly ratingCount: number;
+}
+
+export interface PastPapersSource {
+  /** Live past papers of a course unit, newest exam first. */
+  forCourseUnit(courseUnitId: string): Promise<PastPaper[]>;
 }
 
 export interface UnitTutor {
