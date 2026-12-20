@@ -1,4 +1,4 @@
-import { ArrowLeft, Flag, Lightbulb } from 'lucide-react';
+import { ArrowLeft, Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar } from '@/components/app/bits';
 import { SiteRoutes } from '@/lib/routes';
@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import type { CampusPost, PostBlock } from '../models/campus-post';
 import { CATEGORY_STYLE } from './category-style';
 import { CheckedBadge, PostCard } from './post-cards';
+import { ReportPost } from './report-post';
 
 function Block({ block }: { block: PostBlock }) {
   switch (block.kind) {
@@ -88,18 +89,12 @@ export function PostScreen({ post, next }: { post: CampusPost; next: readonly Ca
           ))}
         </div>
 
-        <footer className="bg-sunken flex flex-col gap-2 rounded-[18px] p-4 text-[15px] sm:flex-row sm:items-center sm:justify-between">
+        <footer className="bg-sunken flex flex-col gap-2 rounded-[18px] p-4 text-[15px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-ink-2">
             Written by a student and checked by a moderator. Things change, so check with the office
             concerned before you act on it.
           </p>
-          <Link
-            href={SiteRoutes.report}
-            className="text-link flex min-h-11 flex-none items-center gap-1.5 font-bold underline"
-          >
-            <Flag className="size-4" aria-hidden="true" />
-            Report a problem
-          </Link>
+          <ReportPost slug={post.slug} />
         </footer>
       </article>
 
