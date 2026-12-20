@@ -46,10 +46,38 @@ const SAMPLES: Record<string, CourseUnitMaterials> = {
       { position: 7, noteCount: 3, tutorialCount: 0, progress: 'none', files: [] },
     ],
     pastPapers: [
-      { id: 'pp1', sitting: 'Dec 2024', title: 'Paper 1', withAnswers: true, rating: 4.8 },
-      { id: 'pp2', sitting: 'May 2024', title: 'Paper 1', withAnswers: false, rating: 4.6 },
-      { id: 'pp3', sitting: 'Dec 2023', title: 'Paper 1', withAnswers: true, rating: 4.7 },
-      { id: 'pp4', sitting: 'Aug 2023', title: 'Supplementary', withAnswers: false, rating: 4.2 },
+      {
+        id: 'pp1',
+        sitting: 'Dec 2024',
+        title: 'Paper 1',
+        withAnswers: true,
+        rating: 4.8,
+        ratingCount: 31,
+      },
+      {
+        id: 'pp2',
+        sitting: 'May 2024',
+        title: 'Paper 1',
+        withAnswers: false,
+        rating: 4.6,
+        ratingCount: 18,
+      },
+      {
+        id: 'pp3',
+        sitting: 'Dec 2023',
+        title: 'Paper 1',
+        withAnswers: true,
+        rating: 4.7,
+        ratingCount: 24,
+      },
+      {
+        id: 'pp4',
+        sitting: 'Aug 2023',
+        title: 'Supplementary',
+        withAnswers: false,
+        rating: 4.2,
+        ratingCount: 9,
+      },
     ],
     tutors: [
       {

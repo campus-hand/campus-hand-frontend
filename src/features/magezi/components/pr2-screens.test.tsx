@@ -181,6 +181,7 @@ describe('ReaderScreen', () => {
     render(
       <ReaderScreen
         resource={paper}
+        mode="preview"
         backHref="/course-units/csc-2100"
         backLabel="CSC 2100"
         units={units}
@@ -189,7 +190,7 @@ describe('ReaderScreen', () => {
       />,
     );
     expect(screen.getByRole('link', { name: 'Back to CSC 2100' })).toBeInTheDocument();
-    expect(screen.getByRole('article', { name: 'Page 2 of 6' })).toHaveTextContent(
+    expect(await screen.findByRole('article', { name: 'Page 2 of 6' })).toHaveTextContent(
       'binary search tree',
     );
     await user.click(screen.getAllByRole('button', { name: 'Next page' })[0]);
