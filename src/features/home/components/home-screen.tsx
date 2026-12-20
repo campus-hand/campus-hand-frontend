@@ -6,6 +6,7 @@ import { CourseUnitTile } from '@/components/app/course-unit-tile';
 import { MaterialTag, SheetThumb } from '@/components/app/material';
 import { termLabel } from '@/features/catalogue/models/catalogue';
 import { MageziIcon } from '@/features/landing/icons/magezi-icon';
+import { MageziCreditsCard } from '@/features/magezi/components/magezi-credits-card';
 import { getTermUnits, getViewer } from '@/features/student-app/data';
 import { SiteRoutes } from '@/lib/routes';
 import { greetingFor } from '../models/kampala-time';
@@ -307,27 +308,7 @@ export async function HomeScreen() {
             </form>
           </section>
 
-          <section aria-labelledby="credits-h" className="panel p-6">
-            <div className="flex items-baseline justify-between">
-              <h2 id="credits-h" className="text-[17px] font-bold">
-                Magezi credits
-              </h2>
-              <span className="text-ink-2 text-[15px]">
-                {viewer.credits.left} of {viewer.credits.perRefill} left
-              </span>
-            </div>
-            <ProgressBar
-              value={viewer.creditsLeftShare}
-              label={`${viewer.credits.left} of ${viewer.credits.perRefill} free Magezi credits left`}
-              className="mt-3 h-2"
-            />
-            <Link
-              href={SiteRoutes.pro}
-              className="text-link mt-4 inline-block text-[16px] font-bold"
-            >
-              Get more with Pro
-            </Link>
-          </section>
+          <MageziCreditsCard fallback={{ ...viewer.credits, unlimited: viewer.isPro }} />
         </aside>
       </div>
     </div>
