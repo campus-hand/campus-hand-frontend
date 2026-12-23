@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('home page loads with no critical accessibility issues', async ({ page }) => {
+test('home page loads with no critical accessibility issues @smoke', async ({ page }) => {
   // Throttle like a 3G connection in Kampala.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.emulateNetworkConditions', {
@@ -16,7 +16,9 @@ test('home page loads with no critical accessibility issues', async ({ page }) =
   expect(violations.filter((v) => v.impact === 'critical')).toEqual([]);
 });
 
-test('landing page has no serious accessibility issues by day or at night', async ({ page }) => {
+test('landing page has no serious accessibility issues by day or at night @smoke', async ({
+  page,
+}) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await page.goto('/');
