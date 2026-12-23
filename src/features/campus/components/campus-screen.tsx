@@ -40,15 +40,23 @@ export function CampusScreen({
             Written by students, checked by moderators.
           </p>
         </div>
-        <Link
-          href={SiteRoutes.writePost}
-          className="btn btn-line md:bg-cobalt md:text-on-cobalt flex-none"
-        >
-          <PencilLine className="size-5" aria-hidden="true" />
-          <span>
-            Write<span className="hidden md:inline"> a post</span>
-          </span>
-        </Link>
+        <div className="flex flex-none flex-col items-end gap-1">
+          <Link
+            href={SiteRoutes.writePost}
+            className="btn btn-line md:bg-cobalt md:text-on-cobalt flex-none"
+          >
+            <PencilLine className="size-5" aria-hidden="true" />
+            <span>
+              Write<span className="hidden md:inline"> a post</span>
+            </span>
+          </Link>
+          <Link
+            href={SiteRoutes.myPosts}
+            className="underline-link inline-flex min-h-11 items-center font-bold"
+          >
+            My posts
+          </Link>
+        </div>
       </header>
 
       <nav aria-label="Topics" className="-mx-5 overflow-x-auto px-5 pt-1 pb-2 sm:mx-0 sm:px-0">

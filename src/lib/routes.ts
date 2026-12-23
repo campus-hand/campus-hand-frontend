@@ -51,6 +51,12 @@ export class SiteRoutes {
     return `/blog?topic=${encodeURIComponent(category.toLowerCase())}`;
   }
   static readonly writePost = '/blog/write';
+  /** The editor opened on one of the student's own posts. */
+  static editPost(id: string): string {
+    return `/blog/write?post=${encodeURIComponent(id)}`;
+  }
+  /** The student's own posts and where each one stands. */
+  static readonly myPosts = '/blog/mine';
   static readonly help = '/help';
   static readonly upload = '/upload';
   /** Upload without an account. */
