@@ -4,7 +4,7 @@ import { cacheLife } from 'next/cache';
 import { connection } from 'next/server';
 import type { CourseUnitDetail, TermCourseUnit } from '@/features/catalogue/models/catalogue';
 import type { CampusPost } from '@/features/campus/models/campus-post';
-import { PreviewCampusPostSource } from '@/features/campus/models/preview-campus-post-source';
+import { createCampusPostSource } from '@/features/campus/models/create-campus-post-source';
 import { createCatalogueSource } from '@/features/catalogue/models/create-catalogue-source';
 import { catalogueMode } from '@/features/catalogue/models/data-mode';
 import { ApiPastPapersSource } from '@/features/course-unit/models/api-past-papers-source';
@@ -115,13 +115,16 @@ export async function getProfilePlacement(place: StudyPlace): Promise<Placement 
   };
 }
 
-/** Campus blog posts a moderator has checked (preview data until the blog API exists). */
-export function getCampusPosts(): Promise<CampusPost[]> {
-  return new PreviewCampusPostSource().list();
+/** Live campus blog posts at the viewer's university, checked by a moderator. */
+export async function getCampusPosts(): Promise<CampusPost[]> {
+  const viewer = await getViewer();
+  return createCampusPostSource(viewer.studyPlace.institutionSlug).list();
 }
 
-export function getCampusPost(slug: string): Promise<CampusPost | null> {
-  return new PreviewCampusPostSource().find(slug);
+/** One live post (any university's), or null. */
+export async function getCampusPost(slug: string): Promise<CampusPost | null> {
+  const viewer = await getViewer();
+  return createCampusPostSource(viewer.studyPlace.institutionSlug).find(slug);
 }
 
 /** A topic's quiz (preview data until Magezi builds quizzes). */
