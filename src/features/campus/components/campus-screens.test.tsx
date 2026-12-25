@@ -48,7 +48,7 @@ describe('CampusScreen', () => {
 });
 
 describe('PostScreen', () => {
-  it('shows the post, who wrote it, what it was checked against, and what to read next', () => {
+  it('shows the post, who wrote it, what it was checked against, and what to read next', async () => {
     const [retake] = previewPosts;
     render(<PostScreen post={retake} next={relatedPosts(previewPosts, retake)} />);
     expect(
@@ -64,10 +64,8 @@ describe('PostScreen', () => {
     expect(screen.getByText(/Pay with the reference on your form/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Fees' })).toHaveAttribute('href', '/blog?topic=fees');
     expect(screen.getByRole('link', { name: 'Back to Campus' })).toHaveAttribute('href', '/blog');
-    expect(screen.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
-      'href',
-      '/report',
-    );
+    // Reporting comes once the page knows who is reading (see report-post.test.tsx).
+    expect(await screen.findByText(/Sign in to report|Report a problem/)).toBeInTheDocument();
 
     const next = screen.getByRole('region', { name: 'Read next' });
     const links = within(next).getAllByRole('link');

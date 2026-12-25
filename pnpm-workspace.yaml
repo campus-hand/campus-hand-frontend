@@ -7,3 +7,5 @@ overrides:
   'minimatch@>=10.0.0 <11.0.10': 11.0.10
   'cross-spawn@>=7.0.0 <7.1.2': 7.1.2
   'vite@>=8.0.0 <8.3.7': 8.3.7
+  'parse5@>=8.0.0 <8.1.1': 8.1.1
+  'postcss-selector-parser@>=7.0.0 <7.1.8': 7.1.8
