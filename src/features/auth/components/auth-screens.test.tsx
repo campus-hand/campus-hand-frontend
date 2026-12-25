@@ -184,12 +184,12 @@ describe('Check your email', () => {
     expect(field('Code')).toHaveFocus();
   });
 
-  it('confirms the code and finishes where the student started', async () => {
+  it('confirms the code, then picks a place on the way to where the student started', async () => {
     window.history.replaceState(null, '', '/signup/verify?returnTo=%2Fnotes%2Fcsc-1100');
     const { user, store } = renderScreen(<VerifyEmailScreen />, { flow: flow() });
     await user.type(field('Code'), '123 456');
     await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
-    expect(router.replace).toHaveBeenCalledWith('/notes/csc-1100');
+    expect(router.replace).toHaveBeenCalledWith('/place?from=signup&returnTo=%2Fnotes%2Fcsc-1100');
     expect(store.getSnapshot()).toBeNull();
   });
 
