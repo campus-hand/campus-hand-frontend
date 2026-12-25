@@ -90,9 +90,11 @@ test('a card that renews is turned off in Settings, under Pro', async ({ page })
   await page.getByRole('button', { name: 'Pay UGX 1,500' }).click();
   await expect(page.getByRole('heading', { name: 'Pro is on' })).toBeVisible({ timeout: 15_000 });
 
+  // Once a card renews, the card screen drops its Settings link and says so instead.
   await page.goto('/pro/pay/card?plan=month');
-  await page.getByRole('link', { name: 'Settings, under Pro' }).click();
-  await expect(page).toHaveURL(/\/settings#pro$/);
+  await expect(page.getByText(/Your card already renews Pro, 1 month/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Settings, under Pro' })).toHaveCount(0);
+  await page.goto('/settings#pro');
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await expect(page.getByText(/Your card renews Pro, 1 month by itself/)).toBeVisible();
   await expectNoSeriousAxeIssues(page);
