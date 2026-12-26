@@ -1,19 +1,10 @@
 import type { Client } from 'openapi-fetch';
-import type { MaterialKind } from '@/features/home/models/study';
+import { type MaterialKind, materialKindFromApi } from '@/features/home/models/study';
 import type { paths } from '@/lib/api/schema';
 import { ExamDate } from '@/lib/exam-date';
 import type { ReaderResource, ResourceSource } from './resource';
 
 type ApiItem = paths['/resources/{id}']['get']['responses'][200]['content']['application/json'];
-
-const KINDS: Record<string, MaterialKind> = {
-  lecture_notes: 'lecture',
-  daily_notes: 'daily',
-  past_paper: 'paper',
-  tutorial: 'tutorial',
-  book: 'lecture',
-  other: 'daily',
-};
 
 const STAMPS: Record<MaterialKind, string> = {
   lecture: 'NOTES',
@@ -30,7 +21,7 @@ const SUGGESTIONS: Record<'paper' | 'notes', readonly string[]> = {
 
 /** GET /resources/:id as the reader's header details. */
 export function readerResourceFromApi(item: ApiItem): ReaderResource {
-  const kind = KINDS[item.kind] ?? 'daily';
+  const kind = materialKindFromApi(item.kind);
   const exam = kind === 'paper' ? ExamDate.from(item.examYear, item.examMonth) : null;
   return {
     id: item.id,

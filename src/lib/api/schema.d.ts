@@ -516,6 +516,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalogue/course-units/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CourseUnitNotesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/resources/{id}": {
         parameters: {
             query?: never;
@@ -692,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/blog/posts/{slug}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BlogReportsController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/team/blog/queue": {
         parameters: {
             query?: never;
@@ -702,6 +734,54 @@ export interface paths {
         get: operations["BlogModerationController_queue"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BlogModerationController_reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/reports/{postId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BlogModerationController_decideReports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/posts/{postId}/takedown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BlogModerationController_takedown"];
         delete?: never;
         options?: never;
         head?: never;
@@ -813,6 +893,22 @@ export interface paths {
         };
         get: operations["ReferralsController_inviter"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentPlacesController_mine"];
+        put: operations["StudentPlacesController_set"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1079,6 +1175,8 @@ export interface components {
             stopped: number;
         };
         InstitutionDto: {
+            /** Format: uuid */
+            id: string;
             /** @example uict */
             slug: string;
             /** @example Uganda Institute of Information and Communications Technology */
@@ -1358,6 +1456,8 @@ export interface components {
             reports: number;
             /** @description Blog post versions waiting for review (GET /team/blog/queue) */
             blogPosts: number;
+            /** @description Live blog posts with open reports, staff only (GET /team/blog/reports) */
+            blogReports: number;
         };
         CourseUnitBriefDto: {
             /** @example CSC 2100 */
@@ -1598,6 +1698,11 @@ export interface components {
         UndoneDto: {
             /** Format: uuid */
             subjectId: string;
+            /**
+             * @description What subjectId is: an upload, or a blog post version
+             * @enum {string}
+             */
+            subject: "upload" | "blog_post";
             /** @enum {string} */
             status: "awaiting_file" | "in_review" | "changes_requested" | "live" | "rejected" | "removed" | "refused" | "expired";
             /** @description Reports opened again (undoing a report decision); 0 otherwise */
@@ -1688,6 +1793,23 @@ export interface components {
         PastPaperListDto: {
             /** @description Newest exam first (year, then month), at most 100 */
             items: components["schemas"]["PastPaperDto"][];
+        };
+        NoteDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "tutorial" | "book" | "other";
+            /** @example Lecture 5: Binary search trees */
+            title: string;
+            pageCount?: number | null;
+            topic?: components["schemas"]["PastPaperTopicDto"] | null;
+            /** Format: date-time */
+            publishedAt?: string | null;
+            rating: components["schemas"]["RatingStatsDto"];
+        };
+        NoteListDto: {
+            /** @description Topic order, items without a topic last, newest first within a topic; at most 300 */
+            items: components["schemas"]["NoteDto"][];
         };
         LibraryItemCourseUnitDto: {
             /** Format: uuid */
@@ -1951,6 +2073,10 @@ export interface components {
             rejected?: components["schemas"]["RejectedDto"] | null;
             /** Format: date-time */
             removedAt?: string | null;
+            /** @description Why staff took it off the blog: a rule key (personal-data) */
+            removedReason?: string | null;
+            /** @description The staff member's note to you */
+            removedNote?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** @description The open version, else the live one: what the editor shows */
@@ -1973,6 +2099,10 @@ export interface components {
             rejected?: components["schemas"]["RejectedDto"] | null;
             /** Format: date-time */
             removedAt?: string | null;
+            /** @description Why staff took it off the blog: a rule key (personal-data) */
+            removedReason?: string | null;
+            /** @description The staff member's note to you */
+            removedNote?: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -2046,6 +2176,21 @@ export interface components {
             body: components["schemas"]["BlogBlockDto"][];
             wordCount: number;
         };
+        ReportPostDto: {
+            /**
+             * @description Which blog rule it breaks: personal_data, harassment (attacks a person or group), safety (threats or self-harm), spam, misleading, off_topic (not about campus) or other (say what in note)
+             * @enum {string}
+             */
+            reason: "personal_data" | "harassment" | "safety" | "spam" | "misleading" | "off_topic" | "other";
+            /** @description What is wrong; needed for other */
+            note?: string;
+        };
+        PostReportedDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "open";
+        };
         BlogInstitutionDto: {
             /** @example mak */
             slug: string;
@@ -2094,6 +2239,57 @@ export interface components {
              */
             nextForYou?: string | null;
         };
+        BlogReportGroupDto: {
+            /** Format: uuid */
+            postId: string;
+            /**
+             * Format: uuid
+             * @description Open the post with GET /team/blog/{liveVersionId}
+             */
+            liveVersionId: string;
+            slug: string;
+            title: string;
+            institution: components["schemas"]["BlogInstitutionDto"];
+            author: components["schemas"]["BlogAuthorDto"];
+            /** @description Open reports on the post */
+            reports: number;
+            /** @description The reasons given, without repeats */
+            reasons: ("personal_data" | "harassment" | "safety" | "spam" | "misleading" | "off_topic" | "other")[];
+            /** Format: date-time */
+            firstReportedAt: string;
+        };
+        BlogReportQueueDto: {
+            /** @description Posts with open reports */
+            count: number;
+            /** @description Oldest report first */
+            items: components["schemas"]["BlogReportGroupDto"][];
+        };
+        BlogReportDecideDto: {
+            /** @enum {string} */
+            action: "remove" | "dismiss";
+            /** @description For remove: a rule key the author sees explained (personal-data) */
+            reason?: string;
+            /** @description For remove: shown to the author. For dismiss: kept in the record only */
+            note?: string;
+        };
+        BlogReportDecidedDto: {
+            /** @description The post is off the blog */
+            removed: boolean;
+            /** @description Reports closed as upheld */
+            upheld: number;
+            /** @description Reports closed as dismissed */
+            dismissed: number;
+        };
+        BlogTakedownDto: {
+            /** @description A rule key the author sees explained (personal-data) */
+            reason: string;
+            /** @description Shown to the author */
+            note?: string;
+        };
+        BlogTakenDownDto: {
+            /** @enum {boolean} */
+            removed: true;
+        };
         BlogFoundDto: {
             /** @enum {string} */
             kind: "phone" | "email" | "link";
@@ -2126,6 +2322,19 @@ export interface components {
             moderatorName?: string | null;
             /** Format: date-time */
             decidedAt: string;
+        };
+        BlogOpenReportDto: {
+            /** @enum {string} */
+            reason: "personal_data" | "harassment" | "safety" | "spam" | "misleading" | "off_topic" | "other";
+            note?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BlogRemovedDto: {
+            /** Format: date-time */
+            at: string;
+            reason?: string | null;
+            note?: string | null;
         };
         BlogItemDto: {
             /**
@@ -2165,6 +2374,10 @@ export interface components {
             authorRecord: components["schemas"]["BlogAuthorRecordDto"];
             /** @description Decisions on every version of the post, newest first */
             history: components["schemas"]["BlogHistoryDto"][];
+            /** @description Readers' open reports on the post, oldest first */
+            openReports: components["schemas"]["BlogOpenReportDto"][];
+            /** @description Staff took the post off the blog */
+            removed?: components["schemas"]["BlogRemovedDto"] | null;
             /** @description You hold it now (false: read-only, someone else has it or it is decided) */
             claimed: boolean;
         };
@@ -2319,6 +2532,58 @@ export interface components {
             /** @example Sarah */
             firstName: string;
         };
+        PlaceInstitutionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Makerere University */
+            name: string;
+            /** @example MAK */
+            shortName: string;
+            /** @example makerere */
+            slug: string;
+        };
+        PlaceProgrammeDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example BSCS */
+            code: string;
+            /** @example Bachelor of Science in Computer Science */
+            name: string;
+            /** @example 3 */
+            durationYears: number;
+        };
+        StudentPlaceDto: {
+            institution: components["schemas"]["PlaceInstitutionDto"];
+            programme: components["schemas"]["PlaceProgrammeDto"];
+            /** @example 2 */
+            yearOfStudy: number;
+            /** @example 1 */
+            semester: number;
+            /** Format: date-time */
+            institutionChosenAt: string;
+        };
+        PlaceSummaryDto: {
+            /** @description Null until the student picks their institution, programme and year */
+            place: components["schemas"]["StudentPlaceDto"] | null;
+            /**
+             * Format: date-time
+             * @description Until verified, the institution can change once every 30 days: when it can next change, or null if now
+             */
+            institutionLockedUntil: string | null;
+        };
+        SetPlaceDto: {
+            /** Format: uuid */
+            institutionId: string;
+            /** Format: uuid */
+            programmeId: string;
+            /** @example 2 */
+            yearOfStudy: number;
+            /**
+             * @description Left out, the current semester stays (1 for a new place)
+             * @example 1
+             */
+            semester?: number;
+        };
         FreeCreditsDto: {
             /** @example 2 */
             left: number;
@@ -2361,7 +2626,7 @@ export interface components {
             confirmedAccount: boolean;
             /** @description Confirmed 18 or older (needed while Magezi runs on Gemini) */
             adultConfirmed: boolean;
-            /** @description "Help improve Campus Hand?s AI": on unless turned off */
+            /** @description "Help improve Campus Hand’s AI": on unless turned off */
             trainingConsent: boolean;
             allowance: components["schemas"]["AllowanceDto"];
         };
@@ -2379,6 +2644,21 @@ export interface components {
             courseUnitId?: string;
             /** Format: uuid */
             resourceId?: string;
+            /** @description page questions: the page open in the reader, sent to Magezi first */
+            pageNumber?: number;
+        };
+        MageziSourceDto: {
+            /** Format: uuid */
+            resourceId: string;
+            /** @example Lecture 4: Trees */
+            title: string;
+            /** @enum {string} */
+            kind: "lecture_notes" | "daily_notes" | "past_paper" | "tutorial" | "book" | "other";
+            /**
+             * @description Page number, from 1
+             * @example 3
+             */
+            page: number;
         };
         MageziReplyDto: {
             /**
@@ -2391,10 +2671,12 @@ export interface components {
             /** @description Up to 3 next questions to offer */
             followUps: string[];
             /**
-             * @description not_available: nothing to answer from yet (campus guides), free
+             * @description notes: from the course unit’s notes (see sources). model: nothing in the notes matched, so this is general knowledge; show that it is not from the notes. not_available: nothing to answer from yet (campus guides), free
              * @enum {string}
              */
-            answeredFrom: "model" | "not_available";
+            answeredFrom: "notes" | "model" | "not_available";
+            /** @description The note pages the answer used, for "From …, page N" links; empty unless answeredFrom is notes */
+            sources: components["schemas"]["MageziSourceDto"][];
             /** @enum {string|null} */
             paidWith: "free" | "pro_pool" | null;
             allowance: components["schemas"]["AllowanceDto"];
@@ -3553,6 +3835,41 @@ export interface operations {
             };
         };
     };
+    CourseUnitNotesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteListDto"];
+                };
+            };
+            /** @description Bad id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description COURSE_UNIT_NOT_FOUND: no course unit with this id at a live institution */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     LibraryItemsController_find: {
         parameters: {
             query?: never;
@@ -4163,6 +4480,53 @@ export interface operations {
             };
         };
     };
+    BlogReportsController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportPostDto"];
+            };
+        };
+        responses: {
+            /** @description Reported to staff; reporting the same post again while it is open returns the same report */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostReportedDto"];
+                };
+            };
+            /** @description Invalid fields (per field) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description POST_NOT_FOUND (or not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     BlogModerationController_queue: {
         parameters: {
             query?: never;
@@ -4179,6 +4543,112 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BlogQueueDto"];
                 };
+            };
+        };
+    };
+    BlogModerationController_reports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogReportQueueDto"];
+                };
+            };
+            /** @description Staff and super admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlogModerationController_decideReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogReportDecideDto"];
+            };
+        };
+        responses: {
+            /** @description Decides every open report on the post; undo it for 10 minutes with POST /team/decisions/{id}/undo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogReportDecidedDto"];
+                };
+            };
+            /** @description Staff and super admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NO_OPEN_REPORTS */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BlogModerationController_takedown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogTakedownDto"];
+            };
+        };
+        responses: {
+            /** @description Off the blog, and open reports on it upheld; undo it for 10 minutes with POST /team/decisions/{id}/undo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogTakenDownDto"];
+                };
+            };
+            /** @description Staff and super admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND (not live) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4382,6 +4852,71 @@ export interface operations {
             };
             /** @description No one has that code */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentPlacesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The signed-in student's institution, programme and year */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSummaryDto"];
+                };
+            };
+        };
+    };
+    StudentPlacesController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPlaceDto"];
+            };
+        };
+        responses: {
+            /** @description Sets or changes the place. Programme and year change any time; the institution once every 30 days until verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSummaryDto"];
+                };
+            };
+            /** @description PROGRAMME_NOT_FOUND: not offered at that institution. YEAR_OUT_OF_RANGE: past the programme length */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INSTITUTION_NOT_FOUND: no open institution with that id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INSTITUTION_LOCKED: changed less than 30 days ago (nextChangeAt says when it can change) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -10,7 +10,9 @@ import { getCourseUnit, getMaterials, getViewer } from '@/features/student-app/d
 import { SiteRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import {
+  allFiles,
   type CourseUnitMaterials,
+  looseFiles,
   type MaterialFile,
   type TopicMaterials,
   topicSummary,
@@ -31,7 +33,7 @@ function FileCard({ file }: { file: MaterialFile }) {
         <span className="text-[16.5px] leading-snug font-bold">{file.title}</span>
         <span className="flex flex-wrap items-center gap-2">
           <MaterialTag kind={file.kind} />
-          <span className="text-ink-2 text-[14.5px]">{file.meta}</span>
+          {file.meta ? <span className="text-ink-2 text-[14.5px]">{file.meta}</span> : null}
         </span>
       </span>
     </Link>
@@ -94,13 +96,7 @@ function TopicRow({
               </Link>
             </div>
           ) : materials.files.length > 0 ? (
-            <ul className="grid gap-3 xl:grid-cols-2">
-              {materials.files.map((file) => (
-                <li key={file.id}>
-                  <FileCard file={file} />
-                </li>
-              ))}
-            </ul>
+            <FileGrid files={materials.files} />
           ) : (
             <p className="text-ink-2 text-[15.5px]">{topicSummary(materials)} in this topic.</p>
           )}
@@ -116,6 +112,32 @@ function TopicRow({
         </div>
       </details>
     </li>
+  );
+}
+
+function FileGrid({ files }: { files: readonly MaterialFile[] }) {
+  return (
+    <ul className="grid gap-3 xl:grid-cols-2">
+      {files.map((file) => (
+        <li key={file.id}>
+          <FileCard file={file} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Notes that are not in one of the course unit's topics (yet). */
+function LooseFiles({ files }: { files: readonly MaterialFile[] }) {
+  if (files.length === 0) return null;
+  return (
+    <section aria-labelledby="loose-notes" className="flex flex-col gap-4 pt-6">
+      {/* TODO(content): heading for notes without a topic. */}
+      <h2 id="loose-notes" className="text-[18px] font-bold">
+        Not in a topic yet
+      </h2>
+      <FileGrid files={files} />
+    </section>
   );
 }
 
@@ -191,7 +213,11 @@ export async function CourseUnitScreen({ id }: { id: string }) {
   const [viewer, materials] = await Promise.all([getViewer(), getMaterials(unit)]);
   const mode = catalogueMode();
   const taught = teaching(unit, viewer.studyPlace.programmeCode);
-  const allFiles = materials.topics.flatMap((t) => t.files);
+  const files = allFiles(materials);
+  const loose = looseFiles(
+    materials,
+    unit.topics.map((t) => t.position),
+  );
 
   const lead = [
     materials.lecturer ? `Taught by ${materials.lecturer}.` : null,
@@ -200,7 +226,7 @@ export async function CourseUnitScreen({ id }: { id: string }) {
     .filter(Boolean)
     .join(' ');
 
-  const topicsPanel =
+  const topicsList =
     unit.topics.length === 0 ? (
       <div className="panel flex flex-col gap-3 p-6">
         <p className="text-[17px] font-bold">Topics are on their way</p>
@@ -225,6 +251,12 @@ export async function CourseUnitScreen({ id }: { id: string }) {
         ))}
       </ol>
     );
+  const topicsPanel = (
+    <>
+      {topicsList}
+      <LooseFiles files={loose} />
+    </>
+  );
 
   return (
     <div>
@@ -312,14 +344,8 @@ export async function CourseUnitScreen({ id }: { id: string }) {
                 label: `All notes ${materials.totals.notes}`,
                 desktopOnly: true,
                 content:
-                  allFiles.length > 0 ? (
-                    <ul className="grid gap-3 xl:grid-cols-2">
-                      {allFiles.map((file) => (
-                        <li key={file.id}>
-                          <FileCard file={file} />
-                        </li>
-                      ))}
-                    </ul>
+                  files.length > 0 ? (
+                    <FileGrid files={files} />
                   ) : (
                     <p className="text-ink-2 text-[15.5px]">No notes yet for this course unit.</p>
                   ),
