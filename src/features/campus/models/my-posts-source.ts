@@ -1,4 +1,4 @@
-import { MyPost, MyPostDetail, type PostContent } from './my-post';
+import { appealMessageOk, MyPost, MyPostDetail, type PostContent } from './my-post';
 
 /** Why a call about the student's own posts failed. */
 export type MyPostsProblem =
@@ -9,6 +9,10 @@ export type MyPostsProblem =
   | 'closed'
   | 'nothing_to_submit'
   | 'too_many_open'
+  | 'nothing_to_appeal'
+  | 'appeal_not_open_yet'
+  | 'already_appealed'
+  | 'appeal_closed'
   | 'too_many'
   | 'invalid'
   | 'network';
@@ -28,6 +32,8 @@ export interface MyPostsSource {
   update(id: string, content: PostContent, submit: boolean): Promise<MyPostsResult<MyPostDetail>>;
   submit(id: string): Promise<MyPostsResult<MyPostDetail>>;
   remove(id: string): Promise<MyPostsResult<null>>;
+  /** Appeals the rejection or takedown once; staff answer and the answer is final. */
+  appeal(id: string, message: string): Promise<MyPostsResult<null>>;
 }
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
@@ -41,6 +47,10 @@ const CODES: Record<string, MyPostsProblem> = {
   POST_REMOVED: 'closed',
   NOTHING_TO_SUBMIT: 'nothing_to_submit',
   TOO_MANY_OPEN: 'too_many_open',
+  NOTHING_TO_APPEAL: 'nothing_to_appeal',
+  APPEAL_NOT_OPEN_YET: 'appeal_not_open_yet',
+  ALREADY_APPEALED: 'already_appealed',
+  APPEAL_WINDOW_CLOSED: 'appeal_closed',
 };
 
 /** Reads an error answer: the API's code first, then the HTTP status. */
@@ -138,6 +148,15 @@ export class ApiMyPostsSource implements MyPostsSource {
   remove(id: string) {
     return this.call(`/${encodeURIComponent(id)}`, { method: 'DELETE' }, () => null);
   }
+
+  async appeal(id: string, message: string): Promise<MyPostsResult<null>> {
+    const sent = await this.call(
+      `/${encodeURIComponent(id)}/appeal`,
+      { method: 'POST', body: JSON.stringify({ message: message.trim() }) },
+      (data) => (data ? true : null),
+    );
+    return sent.ok ? { ok: true, value: null } : sent;
+  }
 }
 
 /**
@@ -194,6 +213,20 @@ export class PreviewMyPostsSource implements MyPostsSource {
       ok: true,
       value: this.save(id, found.post.slug, found.post.publishedAt, found.content, true),
     };
+  }
+
+  /** Like the API: once, while the post can be appealed; the preview never answers. */
+  async appeal(id: string, message: string): Promise<MyPostsResult<null>> {
+    const found = this.posts.get(id);
+    if (!found) return { ok: false, problem: 'not_found' };
+    if (!found.post.appeal.canAppeal) return { ok: false, problem: 'nothing_to_appeal' };
+    if (!appealMessageOk(message)) return { ok: false, problem: 'invalid' };
+    const post = found.post.withAppeal({
+      canAppeal: false,
+      appeal: { status: 'open', note: null },
+    });
+    this.posts.set(id, new MyPostDetail(post, found.content));
+    return { ok: true, value: null };
   }
 
   /** Like the API: drops the open version; a never-live post goes with it. */
