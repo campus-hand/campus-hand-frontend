@@ -65,7 +65,7 @@ describe('PreviewMageziSource', () => {
   it('answers the design’s 2(a) question with the drawing, source and quiz', async () => {
     const answer = await magezi.answer({ question: 'Explain 2(a)', scope: 'page' });
     expect(answer.diagram).toBe('bst-50-30-70-20-40');
-    expect(answer.citation).toBe('From Lecture 5, page 7');
+    expect(answer.citations).toEqual([{ title: 'Lecture 5', page: 7 }]);
     expect(answer.quizTopicId).toBe(BST_QUIZ_TOPIC);
     expect(answer.followUps).toContain('Do 2(b)');
   });

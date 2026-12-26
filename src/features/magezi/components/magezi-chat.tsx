@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUp, FileText } from 'lucide-react';
+import { ArrowUp, FileText, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -13,6 +13,7 @@ import { createMageziSource } from '../models/create-magezi-source';
 import {
   type MageziAnswer,
   MageziAllowance,
+  type MageziCitation,
   type MageziScope,
   type MageziSource,
 } from '../models/magezi';
@@ -33,6 +34,13 @@ export interface MageziChatProps {
   /** The course unit's id from the catalogue (the API needs it to answer). */
   courseUnitId?: string;
   courseUnitCode?: string;
+  /** The page open in the reader (from 1); sent so Magezi reads it first. */
+  pageNumber?: number;
+  /**
+   * Called when a source link is tapped. Return true when it was handled here
+   * (e.g. the reader turned to that page of the open file), so the link is not followed.
+   */
+  onOpenCitation?: (citation: MageziCitation) => boolean;
   /** Questions offered as chips before the first one is asked. */
   suggestions: readonly string[];
   /** The page's numbers, shown until the API answers (and in the preview). */
@@ -57,6 +65,8 @@ export function MageziChat({
   resourceId,
   courseUnitId,
   courseUnitCode,
+  pageNumber,
+  onOpenCitation,
   suggestions,
   allowance: pageAllowance,
   initialQuestion,
@@ -118,6 +128,7 @@ export function MageziChat({
           resourceId,
           courseUnitId,
           courseUnitCode,
+          pageNumber,
         });
         if (result.ok) {
           setMessages((m) => [
@@ -139,7 +150,18 @@ export function MageziChat({
         setPending(false);
       }
     },
-    [allowance, courseUnitCode, courseUnitId, gate, magezi, note, pending, resourceId, scope],
+    [
+      allowance,
+      courseUnitCode,
+      courseUnitId,
+      gate,
+      magezi,
+      note,
+      pageNumber,
+      pending,
+      resourceId,
+      scope,
+    ],
   );
 
   useEffect(() => {
@@ -213,7 +235,7 @@ export function MageziChat({
               {message.text}
             </p>
           ) : (
-            <AnswerView key={message.id} answer={message.answer} />
+            <AnswerView key={message.id} answer={message.answer} onOpen={onOpenCitation} />
           ),
         )}
 
@@ -417,7 +439,13 @@ function GateView({
   );
 }
 
-function AnswerView({ answer }: { answer: MageziAnswer }) {
+function AnswerView({
+  answer,
+  onOpen,
+}: {
+  answer: MageziAnswer;
+  onOpen?: (citation: MageziCitation) => boolean;
+}) {
   return (
     <div className="flex flex-col gap-3.5">
       <p className="text-[17px] leading-relaxed">
@@ -434,12 +462,53 @@ function AnswerView({ answer }: { answer: MageziAnswer }) {
           ) : null}
         </figure>
       ) : null}
-      {answer.citation ? (
-        <p className="text-ink-2 flex items-center gap-2 text-[15px] font-semibold">
-          <FileText className="size-4" aria-hidden="true" />
-          {answer.citation}
+      {answer.citations && answer.citations.length > 0 ? (
+        <ul className="flex flex-col gap-1" aria-label={copy.answer.sources}>
+          {answer.citations.map((c) => (
+            <li key={`${c.resourceId ?? c.title}:${c.page ?? ''}`}>
+              <CitationView citation={c} onOpen={onOpen} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {answer.notFromNotes ? (
+        <p className="text-ink-2 flex items-start gap-2 text-[15px] font-semibold">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {copy.answer.notFromNotes}
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** "From Lecture 4, page 7": a link to that page when the file is known. */
+function CitationView({
+  citation,
+  onOpen,
+}: {
+  citation: MageziCitation;
+  onOpen?: (citation: MageziCitation) => boolean;
+}) {
+  const label = copy.answer.from(citation.title, citation.page);
+  const icon = <FileText className="size-4 shrink-0" aria-hidden="true" />;
+  if (!citation.resourceId) {
+    return (
+      <p className="text-ink-2 flex items-center gap-2 text-[15px] font-semibold">
+        {icon}
+        {label}
+      </p>
+    );
+  }
+  return (
+    <Link
+      href={SiteRoutes.reader(citation.resourceId, citation.page)}
+      onClick={(event) => {
+        if (onOpen?.(citation)) event.preventDefault();
+      }}
+      className="text-link inline-flex min-h-11 items-center gap-2 text-[15px] font-bold underline"
+    >
+      {icon}
+      {label}
+    </Link>
   );
 }

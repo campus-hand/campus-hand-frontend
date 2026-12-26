@@ -84,6 +84,55 @@ describe('MageziChat on the API', () => {
     expect(screen.getByRole('button', { name: 'Give an example' })).toBeInTheDocument();
   });
 
+  it('links each source to its page, and marks an answer that is not from the notes', async () => {
+    const user = userEvent.setup();
+    const FILE = '7b0c6b8e-0000-4000-8000-000000000001';
+    const OTHER = '7b0c6b8e-0000-4000-8000-000000000002';
+    const magezi = new FakeMagezi({ ok: true, status: ready }, [
+      {
+        ok: true,
+        answer: {
+          text: 'Insert **8** first.',
+          followUps: [],
+          citations: [
+            { title: 'Past paper 2024', page: 2, resourceId: FILE },
+            { title: 'Lecture 4: Trees', page: 7, resourceId: OTHER },
+          ],
+        },
+        allowance: free(2),
+      },
+      {
+        ok: true,
+        answer: { text: 'A heap is a tree.', followUps: [], notFromNotes: true },
+        allowance: free(1),
+      },
+    ]);
+    const onOpenCitation = vi.fn((c: { resourceId?: string }) => c.resourceId === FILE);
+    chat(magezi, { scope: 'page', resourceId: FILE, pageNumber: 3, onOpenCitation });
+    expect(await screen.findByText('3 of 3 free credits left')).toBeInTheDocument();
+
+    await user.type(box(), 'Explain question 2{Enter}');
+    const log = screen.getByRole('log', { name: 'Conversation with Magezi' });
+    const sources = await within(log).findByRole('list', { name: 'Where this answer came from' });
+    expect(magezi.ask).toHaveBeenCalledWith(
+      expect.objectContaining({ scope: 'page', resourceId: FILE, pageNumber: 3 }),
+    );
+    const here = within(sources).getByRole('link', { name: 'From Past paper 2024, page 2' });
+    const there = within(sources).getByRole('link', { name: 'From Lecture 4: Trees, page 7' });
+    expect(here).toHaveAttribute('href', `/read/${FILE}?page=2`);
+    expect(there).toHaveAttribute('href', `/read/${OTHER}?page=7`);
+    await user.click(here);
+    expect(onOpenCitation).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
+    expect(within(log).queryByText(/Not from your course unit’s notes/)).not.toBeInTheDocument();
+
+    await user.type(box(), 'What is a heap?{Enter}');
+    expect(
+      await within(log).findByText(
+        'Not from your course unit’s notes, check it with your lecturer.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('asks for 18+ first, saves a training opt-out, then asks the opening question', async () => {
     const user = userEvent.setup();
     const magezi = new FakeMagezi({ ok: true, status: { ...ready, adultConfirmed: false } }, [

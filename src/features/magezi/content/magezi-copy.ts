@@ -47,6 +47,12 @@ export const mageziCopy = {
     unavailable: 'Magezi could not answer just now. Your credit was given back, so try again.',
     network: 'We could not reach Campus Hand. Check your connection and try again.',
   } satisfies Record<MageziProblem, string>,
+  answer: {
+    sources: 'Where this answer came from',
+    from: (title: string, page?: number) => `From ${title}${page ? `, page ${page}` : ''}`,
+    /** Owner decision (Dec 2026): a general answer is marked, not refused. */
+    notFromNotes: 'Not from your course unit’s notes, check it with your lecturer.',
+  },
   credits: {
     title: 'Magezi credits',
     loading: 'Checking your credits…',
