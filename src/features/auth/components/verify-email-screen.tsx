@@ -90,7 +90,9 @@ export function VerifyEmailScreen() {
       return;
     }
     store?.clear();
-    router.replace(returnTo);
+    // A first confirmation goes on to pick a place (skipped if one is saved);
+    // confirming an email later from the app's nudge goes straight back.
+    router.replace(confirming ? returnTo : SiteRoutes.placeAfterSignUp(returnTo));
   }
 
   async function sendCode(via: CodeChannel) {

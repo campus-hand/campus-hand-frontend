@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ScreenLoading } from '@/components/app/screen-loading';
 import { AiPrivacySettings } from '@/features/magezi/components/ai-privacy-settings';
+import { PlaceSettings } from '@/features/place/components/place-settings';
 import { ProSettings } from '@/features/pro/components/pro-settings';
 import { requestTimeMs } from '@/features/student-app/data';
 
@@ -15,6 +16,7 @@ async function Settings() {
         <h1 className="display text-[clamp(52px,7vw,84px)]">Settings</h1>
         {/* TODO(content): more settings (profile, notifications) join Pro here. */}
       </header>
+      <PlaceSettings />
       <ProSettings nowMs={nowMs} />
       <AiPrivacySettings />
     </div>

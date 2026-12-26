@@ -90,8 +90,24 @@ test('sign up, confirm the code and land back on the page that asked', async ({ 
   await expect(page.getByText(/That code is incorrect or has expired/)).toBeVisible();
   await visible(page, 'Code').fill('123456');
   await page.getByRole('button', { name: 'Confirm and continue' }).click();
+
+  // A first confirmation goes on to pick a place, then "Verify now" or "Later".
+  await expect(page).toHaveURL(/\/place\?from=signup&returnTo=%2Fpast-papers$/);
+  await expect(page.getByRole('heading', { name: 'Where do you study?' })).toBeVisible();
+  await expectNoSeriousIssues(page, '#app-main');
+  await pickPlace(page);
   await expect(page).toHaveURL(/\/past-papers$/);
 });
+
+/** Picks the first university and programme, year 1, then "Later". */
+async function pickPlace(page: Page) {
+  await page.getByRole('radiogroup', { name: 'University' }).getByRole('radio').first().click();
+  await page.getByRole('radiogroup', { name: 'Programme' }).getByRole('radio').first().click();
+  await page.getByRole('radio', { name: 'Year 1' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Verify you are a student' })).toBeVisible();
+  await page.getByRole('link', { name: 'Later' }).click();
+}
 
 test('log in while another device is signed in, then cancel back to log in', async ({ page }) => {
   await page.goto('/login');
@@ -176,6 +192,8 @@ test('confirmed by SMS: lands on Home, which asks to confirm the email, then sto
   await expect(page.getByRole('heading', { name: 'Check your phone' })).toBeVisible();
   await visible(page, 'Code').fill('123456');
   await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page).toHaveURL(/\/place\?from=signup$/);
+  await pickPlace(page);
   await expect(page).toHaveURL(/\/home$/);
 
   // Signed in by SMS only: the email is not confirmed yet.
