@@ -160,6 +160,52 @@ describe('ApiMageziSource', () => {
     expect(result.ok && result.answer.followUps).toEqual([]);
   });
 
+  it('sends the open page, and reads the sources and whether the answer is from the notes', async () => {
+    const OTHER = '7b0c6b8e-0000-4000-8000-0000000000ff';
+    const sources = [
+      { resourceId: FILE, title: ' Past paper 2024 ', kind: 'past_paper', page: 2 },
+      { resourceId: OTHER, title: 'Lecture 4', kind: 'lecture_notes', page: 7 },
+      { resourceId: 'not-a-uuid', title: 'Bad id', page: 1 },
+      { resourceId: OTHER, title: '', page: 1 },
+      { resourceId: OTHER, title: 'Bad page', page: 0 },
+    ];
+    const notes = source(json(200, { text: 'ok', answeredFrom: 'notes', sources, allowance }));
+    const result = await notes.magezi.ask({
+      question: 'q',
+      scope: 'page',
+      resourceId: FILE,
+      pageNumber: 3,
+    });
+    expect(JSON.parse((notes.fetcher.mock.calls[0]![1] as RequestInit).body as string)).toEqual({
+      question: 'q',
+      scope: 'page',
+      resourceId: FILE,
+      pageNumber: 3,
+    });
+    expect(result.ok && result.answer).toEqual({
+      text: 'ok',
+      followUps: [],
+      citations: [
+        { title: 'Past paper 2024', page: 2, resourceId: FILE },
+        { title: 'Lecture 4', page: 7, resourceId: OTHER },
+      ],
+    });
+
+    const general = source(
+      json(200, { text: 'ok', answeredFrom: 'model', sources: [], allowance }),
+    );
+    const marked = await general.magezi.ask({
+      question: 'q',
+      scope: 'page',
+      resourceId: FILE,
+      pageNumber: 0,
+    });
+    expect(
+      JSON.parse((general.fetcher.mock.calls[0]![1] as RequestInit).body as string),
+    ).not.toHaveProperty('pageNumber');
+    expect(marked.ok && marked.answer).toEqual({ text: 'ok', followUps: [], notFromNotes: true });
+  });
+
   it('does not call the API for a sample file or unit', async () => {
     const { magezi, fetcher } = source(json(200, {}));
     expect(await magezi.ask({ question: 'q', scope: 'page', resourceId: 'csc-2100-2024' })).toEqual(

@@ -10,6 +10,17 @@ export interface MageziQuestion {
   readonly courseUnitId?: string;
   /** e.g. "CSC 2100", when asked about a course unit. */
   readonly courseUnitCode?: string;
+  /** The page open in the reader (from 1), when asked from a page. */
+  readonly pageNumber?: number;
+}
+
+/** A note page an answer used: shown as "From {title}, page {page}". */
+export interface MageziCitation {
+  readonly title: string;
+  /** From 1; missing when the source is a whole item (preview only). */
+  readonly page?: number;
+  /** The note or past paper, to open it at that page; missing in the preview. */
+  readonly resourceId?: string;
 }
 
 export interface MageziAnswer {
@@ -19,8 +30,13 @@ export interface MageziAnswer {
   readonly diagram?: 'bst-50-30-70-20-40';
   /** "Check your drawing: …" note beside the drawing. */
   readonly diagramNote?: string;
-  /** Where the answer came from, e.g. "From Lecture 5, page 7". */
-  readonly citation?: string;
+  /** The note pages the answer came from. */
+  readonly citations?: readonly MageziCitation[];
+  /**
+   * True when nothing in the course unit's notes matched, so Magezi answered
+   * from general knowledge: the chat marks it to be checked with a lecturer.
+   */
+  readonly notFromNotes?: boolean;
   /** Next questions to offer as chips. */
   readonly followUps: readonly string[];
   /** When set, "Quiz me on this" opens this topic's quiz. */

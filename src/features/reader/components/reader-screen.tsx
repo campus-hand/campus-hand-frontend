@@ -355,6 +355,14 @@ export function ReaderScreen({
             scope="page"
             resourceId={resource.id}
             courseUnitCode={resource.courseUnitCode}
+            pageNumber={total > 0 ? page + 1 : undefined}
+            onOpenCitation={(citation) => {
+              // A page of this file: turn to it here, keeping the conversation.
+              if (citation.resourceId !== resource.id || !citation.page) return false;
+              go(citation.page - 1);
+              setMageziOpen(false);
+              return true;
+            }}
             suggestions={resource.suggestions}
             allowance={allowance}
             className="min-h-0 flex-1"

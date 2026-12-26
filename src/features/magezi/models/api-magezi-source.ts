@@ -1,6 +1,7 @@
 import {
   MageziAllowance,
   type MageziAskResult,
+  type MageziCitation,
   type MageziProblem,
   type MageziQuestion,
   type MageziSaveResult,
@@ -32,6 +33,23 @@ export function allowanceFromApi(raw: unknown): MageziAllowance | null {
     pro ? { left: num(pro.left), total: num(pro.total), blockEndsAt: date(pro.blockEndsAt) } : null,
     r.guardOn === true,
   );
+}
+
+/** The API's page limit for a file (MAX_PAGES on the backend). */
+const MAX_PAGE = 300;
+
+const validPage = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= MAX_PAGE;
+
+/** The reply's `sources` (note pages the answer used), skipping anything malformed. */
+export function citationsFromApi(raw: unknown): MageziCitation[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item) => {
+    const s = record(item);
+    if (typeof s.title !== 'string' || !s.title.trim() || !validPage(s.page)) return [];
+    if (typeof s.resourceId !== 'string' || !UUID.test(s.resourceId)) return [];
+    return [{ title: s.title.trim(), page: s.page, resourceId: s.resourceId }];
+  });
 }
 
 /** Error codes from POST /magezi/ask, by HTTP status and `code`. */
@@ -102,6 +120,9 @@ export class ApiMageziSource implements MageziSource {
         scope: question.scope,
         ...(question.scope === 'unit' ? { courseUnitId: id } : {}),
         ...(question.scope === 'page' ? { resourceId: id } : {}),
+        ...(question.scope === 'page' && validPage(question.pageNumber)
+          ? { pageNumber: question.pageNumber }
+          : {}),
       });
       const body = record(await response.json().catch(() => ({})));
       if (!response.ok) {
@@ -117,9 +138,16 @@ export class ApiMageziSource implements MageziSource {
       const followUps = Array.isArray(body.followUps)
         ? body.followUps.filter((f): f is string => typeof f === 'string').slice(0, 3)
         : [];
+      const citations = citationsFromApi(body.sources);
       return {
         ok: true,
-        answer: { text: body.text, followUps },
+        answer: {
+          text: body.text,
+          followUps,
+          ...(citations.length > 0 ? { citations } : {}),
+          // "model" means nothing in the notes matched; older replies have no sources at all.
+          ...(body.answeredFrom === 'model' ? { notFromNotes: true } : {}),
+        },
         allowance: allowanceFromApi(body.allowance),
       };
     } catch {
