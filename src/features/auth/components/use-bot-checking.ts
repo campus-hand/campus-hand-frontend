@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useSyncExternalStore } from 'react';
 import { type BotCheck, noBotCheck } from '../models/bot-check';
 
