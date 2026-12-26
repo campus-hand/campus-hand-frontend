@@ -209,6 +209,14 @@ function fieldErrors(data: Record<string, unknown> | null): UploadErrors {
   return errors;
 }
 
+/** What POST /uploads answers. */
+interface Started {
+  upload?: { id?: unknown };
+  file?: { uploadUrl?: unknown; headers?: unknown } | null;
+  uploadToken?: unknown;
+  claim?: { token?: unknown; code?: unknown } | null;
+}
+
 /**
  * Uploads through the Campus Hand API (campus-hand-backend
  * src/content/uploads.controller.ts): the details first, then the file
@@ -220,7 +228,7 @@ export class ApiUploadSource implements UploadSource {
 
   constructor(
     private readonly apiUrl: string,
-    private readonly botCheck: BotCheck = noBotCheck,
+    readonly botCheck: BotCheck = noBotCheck,
     private readonly claims: DeviceClaimStore = DeviceClaimStore.forBrowser(),
     private readonly fetcher: Fetcher = (input, init) => fetch(input, init),
     private readonly put: FilePut = xhrPut,
@@ -232,42 +240,9 @@ export class ApiUploadSource implements UploadSource {
     file: Blob | null,
     onProgress: (share: number) => void,
   ): Promise<SendResult> {
-    const headers: Record<string, string> = {
-      accept: 'application/json',
-      'content-type': 'application/json',
-    };
-    if (mode === 'guest') {
-      const captcha = await this.botCheck.token();
-      if (captcha) headers['x-captcha-response'] = captcha;
-      const claim = this.claims.current();
-      if (claim) headers['x-claim-token'] = claim.token;
-    }
-
-    let started: {
-      upload?: { id?: unknown };
-      file?: { uploadUrl?: unknown; headers?: unknown } | null;
-      uploadToken?: unknown;
-      claim?: { token?: unknown; code?: unknown } | null;
-    };
-    try {
-      const response = await this.fetcher(`${this.apiUrl}/uploads`, {
-        method: 'POST',
-        credentials: 'include',
-        cache: 'no-store',
-        headers,
-        body: JSON.stringify(uploadBody(values, mode, file)),
-      });
-      const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-      if (!response.ok) {
-        const problem = problemFor(response.status, data?.code);
-        return problem === 'invalid'
-          ? { ok: false, problem, fieldErrors: fieldErrors(data) }
-          : { ok: false, problem };
-      }
-      started = (data ?? {}) as typeof started;
-    } catch {
-      return { ok: false, problem: 'network' };
-    }
+    const begun = await this.start(values, mode, file);
+    if (!begun.ok) return begun;
+    const started = begun.started;
 
     const id = typeof started.upload?.id === 'string' ? started.upload.id : null;
     if (!id) return { ok: false, problem: 'network' };
@@ -308,6 +283,50 @@ export class ApiUploadSource implements UploadSource {
       return { ok: false, problem: 'network' };
     }
     return { ok: true, reference, claimCode };
+  }
+
+  /**
+   * Sends the details. A visitor's request waits for a bot-check token and
+   * is never sent without one; when the API turns the token down (expired or
+   * already used) it gets a fresh token and is sent once more.
+   */
+  private async start(
+    values: UploadValues,
+    mode: UploaderMode,
+    file: Blob | null,
+    retry = true,
+  ): Promise<{ ok: true; started: Started } | Extract<SendResult, { ok: false }>> {
+    const headers: Record<string, string> = {
+      accept: 'application/json',
+      'content-type': 'application/json',
+    };
+    if (mode === 'guest') {
+      const captcha = await this.botCheck.token();
+      if (!captcha && this.botCheck.required) return { ok: false, problem: 'bot_check' };
+      if (captcha) headers['x-captcha-response'] = captcha;
+      const claim = this.claims.current();
+      if (claim) headers['x-claim-token'] = claim.token;
+    }
+    try {
+      const response = await this.fetcher(`${this.apiUrl}/uploads`, {
+        method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
+        headers,
+        body: JSON.stringify(uploadBody(values, mode, file)),
+      });
+      const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+      if (response.ok) return { ok: true, started: (data ?? {}) as Started };
+      const problem = problemFor(response.status, data?.code);
+      if (problem === 'bot_check' && mode === 'guest' && retry) {
+        return this.start(values, mode, file, false);
+      }
+      return problem === 'invalid'
+        ? { ok: false, problem, fieldErrors: fieldErrors(data) }
+        : { ok: false, problem };
+    } catch {
+      return { ok: false, problem: 'network' };
+    }
   }
 
   async myUploads(): Promise<MyUpload[] | null> {

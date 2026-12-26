@@ -8,7 +8,14 @@ import { authContent } from '../content/auth-content';
 import { EmailChange } from '../models/email-change';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
-import { useAccount, useAuthClient, useAuthFlow, useRequest, useReturnTo } from './auth-hooks';
+import {
+  useAccount,
+  useAuthBotChecking,
+  useAuthClient,
+  useAuthFlow,
+  useRequest,
+  useReturnTo,
+} from './auth-hooks';
 import { AuthCard, AuthHeading, BackLink, PreviewTips, SubmitButton } from './auth-ui';
 import { TextField } from './fields';
 import { ErrorNotice, MissingStep } from './screen-parts';
@@ -22,6 +29,7 @@ const copy = authContent.changeEmail;
  */
 export function ChangeEmailScreen() {
   const client = useAuthClient();
+  const checking = useAuthBotChecking();
   const account = useAccount();
   const router = useRouter();
   const returnTo = useReturnTo();
@@ -102,7 +110,7 @@ export function ChangeEmailScreen() {
           error={fieldError}
         />
         <ErrorNotice error={save.error} />
-        <SubmitButton pending={save.pending} pendingLabel={copy.submitting}>
+        <SubmitButton pending={save.pending} pendingLabel={copy.submitting} checking={checking}>
           {copy.submit}
         </SubmitButton>
       </form>

@@ -10,6 +10,7 @@ import { UgandaPhoneNumber } from '../models/contact';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
 import {
+  useAuthBotChecking,
   useAuthClient,
   useAuthFlow,
   useRequest,
@@ -34,6 +35,7 @@ const CODE_ERRORS = new Set(['invalid_code', 'expired_code', 'too_many_attempts'
 /** Step 2 of sign-up: the 6-digit code from the email (or SMS). */
 export function VerifyEmailScreen() {
   const client = useAuthClient();
+  const checking = useAuthBotChecking();
   const router = useRouter();
   const returnTo = useReturnTo();
   const { flow, store } = useAuthFlow();
@@ -138,7 +140,11 @@ export function VerifyEmailScreen() {
           className="flex flex-col gap-6"
         >
           <ErrorNotice error={resend.error} />
-          <SubmitButton pending={resend.pending} pendingLabel={copy.confirmSending}>
+          <SubmitButton
+            pending={resend.pending}
+            pendingLabel={copy.confirmSending}
+            checking={checking}
+          >
             {copy.confirmSend}
           </SubmitButton>
         </form>
@@ -194,6 +200,7 @@ export function VerifyEmailScreen() {
       <ResendRow
         countdown={countdown}
         pending={resend.pending}
+        checking={checking}
         onResend={() => sendCode(channel)}
         aside={
           other ? (
@@ -201,7 +208,7 @@ export function VerifyEmailScreen() {
               type="button"
               className="auth-link min-h-11"
               onClick={() => sendCode(other)}
-              disabled={resend.pending}
+              disabled={resend.pending || checking}
             >
               {other === 'sms' ? copy.useSms : copy.useEmail}
             </button>

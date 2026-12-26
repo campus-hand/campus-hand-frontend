@@ -9,7 +9,13 @@ import { ResetRequestDetails } from '../models/auth-forms';
 import { UgandaPhoneNumber } from '../models/contact';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
-import { useAuthClient, useAuthFlow, useRequest, useReturnTo } from './auth-hooks';
+import {
+  useAuthBotChecking,
+  useAuthClient,
+  useAuthFlow,
+  useRequest,
+  useReturnTo,
+} from './auth-hooks';
 import { AuthCard, AuthHeading, BackLink, Notice, PreviewTips, SubmitButton } from './auth-ui';
 import { TextField } from './fields';
 import { ErrorNotice, useGoogleSignIn } from './screen-parts';
@@ -18,6 +24,7 @@ const copy = authContent.forgot;
 
 export function ForgotPasswordScreen() {
   const client = useAuthClient();
+  const checking = useAuthBotChecking();
   const router = useRouter();
   const returnTo = useReturnTo();
   const { flow, store } = useAuthFlow();
@@ -76,7 +83,7 @@ export function ForgotPasswordScreen() {
           error={fieldError}
         />
         <ErrorNotice error={error} />
-        <SubmitButton pending={pending} pendingLabel={copy.submitting}>
+        <SubmitButton pending={pending} pendingLabel={copy.submitting} checking={checking}>
           {copy.submit}
         </SubmitButton>
       </form>

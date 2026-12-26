@@ -1,3 +1,4 @@
+import type { BotCheck } from './bot-check';
 import type { CodeChannel } from './auth-flow-store';
 import type { Identifier } from './contact';
 import type { DeviceSummary } from './device-session';
@@ -58,6 +59,8 @@ export type LogInOutcome =
  */
 export interface AuthClient {
   readonly mode: 'api' | 'preview';
+  /** The bot check its guarded requests wait for (none in the preview). */
+  readonly botCheck?: BotCheck;
   /**
    * Creates the account and sends the email code. A registered email gets the
    * same answer (its owner is emailed instead), so this never says "taken".
