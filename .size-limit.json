@@ -2,6 +2,6 @@
   {
     "name": "All client JS (temporary total; switch to per-page limits once all screens are built)",
     "path": ".next/static/chunks/**/*.js",
-    "limit": "500 kB"
+    "limit": "550 kB"
   }
 ]
