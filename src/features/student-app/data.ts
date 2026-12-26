@@ -7,6 +7,7 @@ import type { CampusPost } from '@/features/campus/models/campus-post';
 import { createCampusPostSource } from '@/features/campus/models/create-campus-post-source';
 import { createCatalogueSource } from '@/features/catalogue/models/create-catalogue-source';
 import { catalogueMode } from '@/features/catalogue/models/data-mode';
+import { ApiNotesSource } from '@/features/course-unit/models/api-notes-source';
 import { ApiPastPapersSource } from '@/features/course-unit/models/api-past-papers-source';
 import { type CourseUnitMaterials, EMPTY_MATERIALS } from '@/features/course-unit/models/materials';
 import { PreviewMaterialsSource } from '@/features/course-unit/models/preview-materials-source';
@@ -51,8 +52,8 @@ export async function getCourseUnit(id: string): Promise<CourseUnitDetail | null
 
 /**
  * Notes, past papers and tutors for a course unit. With the API: its live
- * past papers (notes and tutors come in later PRs, so they stay empty rather
- * than showing sample data). Otherwise the design's sample data.
+ * notes by topic and its live past papers (tutors come in a later PR, so they
+ * stay empty rather than showing sample data). Otherwise the design's sample data.
  */
 export async function getMaterials(unit: {
   id: string;
@@ -61,11 +62,16 @@ export async function getMaterials(unit: {
   'use cache';
   cacheLife('minutes');
   if (catalogueMode() !== 'api') return new PreviewMaterialsSource().forCourseUnit(unit.code);
-  const pastPapers = await new ApiPastPapersSource(api).forCourseUnit(unit.id);
+  const [notes, pastPapers] = await Promise.all([
+    new ApiNotesSource(api).forCourseUnit(unit.id),
+    new ApiPastPapersSource(api).forCourseUnit(unit.id),
+  ]);
   return {
     ...EMPTY_MATERIALS,
+    topics: notes.topics,
+    otherFiles: notes.otherFiles,
     pastPapers,
-    totals: { ...EMPTY_MATERIALS.totals, papers: pastPapers.length },
+    totals: { ...EMPTY_MATERIALS.totals, notes: notes.total, papers: pastPapers.length },
   };
 }
 
