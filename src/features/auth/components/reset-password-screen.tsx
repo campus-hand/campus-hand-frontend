@@ -15,6 +15,7 @@ import { SignInIdentifier } from '../models/contact';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
 import {
+  useAuthBotChecking,
   useAuthClient,
   useAuthFlow,
   useRequest,
@@ -31,6 +32,7 @@ const CODE_ERRORS = new Set(['invalid_code', 'expired_code', 'too_many_attempts'
 
 export function ResetPasswordScreen() {
   const client = useAuthClient();
+  const checking = useAuthBotChecking();
   const router = useRouter();
   const returnTo = useReturnTo();
   const { flow, store } = useAuthFlow();
@@ -140,7 +142,12 @@ export function ResetPasswordScreen() {
         </SubmitButton>
       </form>
 
-      <ResendRow countdown={countdown} pending={resend.pending} onResend={resendCode} />
+      <ResendRow
+        countdown={countdown}
+        pending={resend.pending}
+        checking={checking}
+        onResend={resendCode}
+      />
       {resent ? <Notice tone="success">{authContent.verify.resent}</Notice> : null}
       <ErrorNotice error={resend.error} />
 

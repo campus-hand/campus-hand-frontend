@@ -1,3 +1,4 @@
+import type { BotCheck } from '@/features/auth/models/bot-check';
 import type { Placement } from './placement';
 
 export type UploadKind = 'lecture' | 'daily' | 'paper' | 'tutorial' | 'book' | 'other';
@@ -276,6 +277,8 @@ export type ClaimResult =
 
 export interface UploadSource {
   readonly mode: 'api' | 'preview';
+  /** Visitors' uploads wait for this bot check's token (none in the preview). */
+  readonly botCheck?: BotCheck;
   /**
    * Sends the details, then the file (reporting progress from 0 to 1), then
    * says it is done. A book for the reading list has no file.

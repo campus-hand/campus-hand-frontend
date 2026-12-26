@@ -15,7 +15,13 @@ import {
 import { UgandaPhoneNumber } from '../models/contact';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
-import { useAuthClient, useAuthFlow, useRequest, useReturnTo } from './auth-hooks';
+import {
+  useAuthBotChecking,
+  useAuthClient,
+  useAuthFlow,
+  useRequest,
+  useReturnTo,
+} from './auth-hooks';
 import {
   AuthCard,
   AuthHeading,
@@ -32,6 +38,7 @@ const copy = authContent.signUp;
 
 export function SignUpScreen() {
   const client = useAuthClient();
+  const checking = useAuthBotChecking();
   const router = useRouter();
   const returnTo = useReturnTo();
   const { flow, store } = useAuthFlow();
@@ -155,7 +162,7 @@ export function SignUpScreen() {
 
         {error && error.code !== 'invalid_phone' ? <ErrorNotice error={error} /> : null}
 
-        <SubmitButton pending={pending} pendingLabel={copy.submitting}>
+        <SubmitButton pending={pending} pendingLabel={copy.submitting} checking={checking}>
           {copy.submit}
         </SubmitButton>
 
