@@ -27,6 +27,8 @@ export class SiteRoutes {
   }
   /** Verify you are a student (university email or student ID). */
   static readonly verifyStudent = '/verify';
+  /** Verify with a student ID or admission letter photo (V3; "Coming soon" until built). */
+  static readonly verifyStudentId = '/verify/student-id';
   static readonly courseUnits = '/course-units';
   /** The signed-in student's dashboard. */
   static readonly appHome = '/home';
