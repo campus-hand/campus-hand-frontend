@@ -11,7 +11,14 @@ export async function generateMetadata({ params }: PageProps<'/read/[id]'>): Pro
   return { title: resource ? `${resource.title}, ${resource.courseUnitCode}` : 'Reader' };
 }
 
-async function Reader({ id }: { id: string }) {
+/** `?page=7` (from 1) as the reader's 0-based start page, or null. */
+function startPage(v: string | string[] | undefined): number | null {
+  if (typeof v !== 'string' || !/^\d{1,3}$/.test(v)) return null;
+  const page = Number(v);
+  return page >= 1 ? page - 1 : null;
+}
+
+async function Reader({ id, page }: { id: string; page: number | null }) {
   const resource = await getResource(id);
   if (!resource) notFound();
   const viewer = await getViewer();
@@ -21,7 +28,9 @@ async function Reader({ id }: { id: string }) {
   ]);
   return (
     <ReaderScreen
-      resource={resource}
+      // A new ?page= (a Magezi source in another file) opens the reader afresh at that page.
+      key={`${resource.id}:${page ?? ''}`}
+      resource={page === null ? resource : { ...resource, startPage: page }}
       mode={catalogueMode()}
       backHref={back.href}
       backLabel={back.label}
@@ -32,11 +41,11 @@ async function Reader({ id }: { id: string }) {
   );
 }
 
-export default function ReaderPage({ params }: PageProps<'/read/[id]'>) {
+export default function ReaderPage({ params, searchParams }: PageProps<'/read/[id]'>) {
   return (
     <Suspense fallback={<ScreenLoading label="Opening the file" />}>
-      {params.then(({ id }) => (
-        <Reader id={id} />
+      {Promise.all([params, searchParams]).then(([{ id }, sp]) => (
+        <Reader id={id} page={startPage(sp.page)} />
       ))}
     </Suspense>
   );

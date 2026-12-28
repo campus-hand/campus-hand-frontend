@@ -42,8 +42,10 @@ export class SiteRoutes {
   static courseUnit(id: string): string {
     return `/course-units/${encodeURIComponent(id)}`;
   }
-  static reader(resourceId: string): string {
-    return `/read/${encodeURIComponent(resourceId)}`;
+  /** The reader, opened at `page` (from 1) when given. */
+  static reader(resourceId: string, page?: number): string {
+    const path = `/read/${encodeURIComponent(resourceId)}`;
+    return page && page > 1 ? `${path}?page=${page}` : path;
   }
   static quiz(topicId: string): string {
     return `/quiz/${encodeURIComponent(topicId)}`;
