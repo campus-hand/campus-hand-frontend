@@ -8,6 +8,7 @@ import { termLabel } from '@/features/catalogue/models/catalogue';
 import { MageziIcon } from '@/features/landing/icons/magezi-icon';
 import { MageziCreditsCard } from '@/features/magezi/components/magezi-credits-card';
 import { PlaceCard } from '@/features/place/components/place-card';
+import { VerifyCard } from '@/features/verify/components/verify-card';
 import { getTermUnits, getViewer } from '@/features/student-app/data';
 import { SiteRoutes } from '@/lib/routes';
 import { greetingFor } from '../models/kampala-time';
@@ -83,6 +84,7 @@ export async function HomeScreen() {
           </header>
 
           <PlaceCard />
+          <VerifyCard />
 
           {/* Exam countdown */}
           {study.exam ? (
