@@ -10,7 +10,8 @@ updates:
       day: monday
       time: '06:00'
       timezone: Africa/Kampala
-    open-pull-requests-limit: 5
+    # Paused: no version update PRs until this is raised (security updates still open).
+    open-pull-requests-limit: 0
     commit-message:
       prefix: chore
       include: scope
@@ -20,6 +21,8 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
+    # Paused: no version update PRs until this is raised (security updates still open).
+    open-pull-requests-limit: 0
     target-branch: development
     schedule:
       interval: weekly
