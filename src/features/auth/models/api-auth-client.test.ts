@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/test/msw/server';
 import { ApiAuthClient } from './api-auth-client';
+import { type BotCheck, noBotCheck } from './bot-check';
 
 const API = 'http://api.test';
 const auth = (path: string) => `${API}/api/auth${path}`;
@@ -217,6 +218,7 @@ describe('ApiAuthClient', () => {
     }
     let n = 0;
     const checked = new ApiAuthClient(API, 'https://x', undefined, {
+      ...noBotCheck,
       token: () => Promise.resolve(`token-${++n}`),
     });
     await checked.signUp({ name: 'N', email: 'a@b.co', password: 'x' });
@@ -227,6 +229,59 @@ describe('ApiAuthClient', () => {
       '/sign-in/email': 'token-2',
       '/email-otp/verify-email': null,
     });
+  });
+
+  /** A real bot check (tokens required) that hands out the given tokens in turn. */
+  function requiredCheck(tokens: (string | undefined)[]): BotCheck {
+    return { ...noBotCheck, required: true, token: () => Promise.resolve(tokens.shift()) };
+  }
+
+  it('never sends a bot-checked request without a token (none came yet)', async () => {
+    let requests = 0;
+    server.use(
+      http.post(auth('/sign-up/email'), () => {
+        requests += 1;
+        return HttpResponse.json({});
+      }),
+    );
+    const checked = new ApiAuthClient(API, 'https://x', undefined, requiredCheck([undefined]));
+    expect(await checked.signUp({ name: 'N', email: 'a@b.co', password: 'x' })).toEqual({
+      ok: false,
+      error: 'bot_check',
+    });
+    expect(requests).toBe(0);
+  });
+
+  it('gets a fresh token and tries once more when the API turns the token down', async () => {
+    const seen: (string | null)[] = [];
+    server.use(
+      http.post(auth('/sign-in/email'), ({ request }) => {
+        seen.push(request.headers.get('x-captcha-response'));
+        return seen.length === 1
+          ? HttpResponse.json({ code: 'VERIFICATION_FAILED' }, { status: 403 })
+          : HttpResponse.json({});
+      }),
+    );
+    const checked = new ApiAuthClient(API, 'https://x', undefined, requiredCheck(['used', 'new']));
+    const result = await checked.logIn({ identifier: email, password: 'pw', remember: true });
+    expect(result).toEqual({ ok: true, value: { status: 'signed_in' } });
+    expect(seen).toEqual(['used', 'new']);
+  });
+
+  it('shows the bot-check error when the second try is turned down too', async () => {
+    let requests = 0;
+    server.use(
+      http.post(auth('/email-otp/send-verification-otp'), () => {
+        requests += 1;
+        return HttpResponse.json({ code: 'MISSING_RESPONSE' }, { status: 400 });
+      }),
+    );
+    const checked = new ApiAuthClient(API, 'https://x', undefined, requiredCheck(['a', 'b', 'c']));
+    expect(await checked.sendVerificationCode({ channel: 'email', email: 'a@b.co' })).toEqual({
+      ok: false,
+      error: 'bot_check',
+    });
+    expect(requests).toBe(2);
   });
 
   it('changes an unconfirmed email (bot-checked) and maps its refusals', async () => {
@@ -240,6 +295,7 @@ describe('ApiAuthClient', () => {
       }),
     );
     const checked = new ApiAuthClient(API, 'https://x', undefined, {
+      ...noBotCheck,
       token: () => Promise.resolve('token-1'),
     });
     expect((await checked.changeEmail({ newEmail: 'a@gmail.com' })).ok).toBe(true);

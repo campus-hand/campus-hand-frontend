@@ -15,6 +15,7 @@ import { createAuthClient } from '../models/create-auth-client';
 import { type Clock, ResendCountdown, systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
 import { AccountSourceContext, FlowStoreContext } from './account-context';
+import { useBotChecking } from './use-bot-checking';
 
 // The light hooks live in account-context (app pages import them from there).
 export { useAccount, useAuthFlow } from './account-context';
@@ -123,4 +124,9 @@ export function useRequest() {
   }
 
   return { pending, error, setError, run };
+}
+
+/** useBotChecking for the auth client's bot check (none in the preview). */
+export function useAuthBotChecking(enabled = true): boolean {
+  return useBotChecking(useAuthClient().botCheck, enabled);
 }

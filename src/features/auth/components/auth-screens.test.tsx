@@ -4,7 +4,9 @@ import { Activity, type ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreferenceStorage } from '@/features/theme/theme-store';
 import { ThemePill } from '@/features/theme/theme-pill';
+import { ApiAuthClient } from '../models/api-auth-client';
 import type { AuthClient } from '../models/auth-client';
+import { TurnstileBotCheck, type TurnstileApi } from '../models/bot-check';
 import { AuthFlowStore, type AuthFlowState } from '../models/auth-flow-store';
 import { PreviewAuthClient } from '../models/preview-auth-client';
 import { AuthLayout } from './auth-layout';
@@ -556,6 +558,52 @@ describe('request states', () => {
     await user.type(field('Email or phone'), 'nakato@gmail.com');
     await user.click(screen.getByRole('button', { name: 'Send reset code' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Something went wrong/);
+  });
+});
+
+describe('bot check (Turnstile)', () => {
+  /** Cloudflare's script, answering only when the test says so. */
+  function slowTurnstile() {
+    let options: Parameters<TurnstileApi['render']>[1] | undefined;
+    const api: TurnstileApi = {
+      render: (_slot, o) => {
+        options = o;
+        return 'widget-1';
+      },
+      execute: vi.fn(),
+      reset: vi.fn(),
+    };
+    return { api, answer: (token: string) => options?.callback(token) };
+  }
+
+  it('says "Checking…" and sends nothing until Turnstile has given a token', async () => {
+    const turnstile = slowTurnstile();
+    const fetcher = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(
+      async () => new Response('{}', { status: 200 }),
+    );
+    const client = new ApiAuthClient(
+      'http://api.test',
+      'https://x',
+      fetcher,
+      new TurnstileBotCheck('site-key', () => Promise.resolve(turnstile.api)),
+    );
+    const { user } = renderScreen(<SignUpScreen />, { client });
+    await user.type(field('Full name'), 'Nakato Sarah');
+    await user.type(field('Email'), 'nakato.sarah@gmail.com');
+    await user.type(field('Password'), 'mango tea at 4pm');
+
+    const waiting = screen.getByRole('button', { name: 'Checking…' });
+    expect(waiting).toBeDisabled();
+    await user.click(waiting);
+    expect(fetcher).not.toHaveBeenCalled();
+
+    await act(async () => turnstile.answer('token-1'));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith('/signup/verify'));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const init = fetcher.mock.calls[0]?.[1];
+    expect(init?.headers).toMatchObject({ 'x-captcha-response': 'token-1' });
   });
 });
 

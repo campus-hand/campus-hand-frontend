@@ -174,6 +174,10 @@ export const authContent = {
     codeIncomplete: 'Enter all 6 digits of the code.',
   },
 
+  botCheck: {
+    /** On a submit button while the bot-check token is on its way. */
+    checking: 'Checking…',
+  },
   errors: {
     invalid_credentials:
       "That email or phone and password don't match. Check them, or reset your password.",

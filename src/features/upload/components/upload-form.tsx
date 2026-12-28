@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { type FormEvent, useMemo, useRef, useState } from 'react';
 import { useAccount } from '@/features/auth/components/account-context';
 import { TextField } from '@/features/auth/components/fields';
+import { useBotChecking } from '@/features/auth/components/use-bot-checking';
 import { ReturnTo } from '@/features/auth/models/return-to';
 import type { CatalogueSource } from '@/features/catalogue/models/catalogue';
 import { createCatalogueSource } from '@/features/catalogue/models/create-catalogue-source';
@@ -126,6 +127,7 @@ export function UploadForm({
 }) {
   const catalogue = useMemo(() => catalogueProp ?? createCatalogueSource(), [catalogueProp]);
   const [uploadSource] = useState<UploadSource>(() => source ?? createUploadSource());
+  const checking = useBotChecking(uploadSource.botCheck, mode === 'guest');
   const [values, setValues] = useState<UploadValues>(() =>
     initialValues(profile ?? EMPTY_PLACEMENT),
   );
@@ -484,14 +486,16 @@ export function UploadForm({
         <button
           type="submit"
           className="btn btn-cobalt sm:flex-none"
-          disabled={state === 'sending'}
-          aria-busy={state === 'sending' || undefined}
+          disabled={state === 'sending' || checking}
+          aria-busy={state === 'sending' || checking || undefined}
         >
           {state === 'sending'
             ? 'Sending…'
-            : listing
-              ? 'Add to the reading list'
-              : 'Send for review'}
+            : checking
+              ? 'Checking…'
+              : listing
+                ? 'Add to the reading list'
+                : 'Send for review'}
         </button>
         <p className="text-ink-2 flex items-start gap-2 text-[15px]">
           <Lock className="mt-0.5 size-4 flex-none" aria-hidden="true" />A moderator checks every

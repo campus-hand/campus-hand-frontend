@@ -15,7 +15,14 @@ import {
 import { SignInIdentifier } from '../models/contact';
 import { systemClock } from '../models/otp-code';
 import { ReturnTo } from '../models/return-to';
-import { useAuthClient, useAuthFlow, useRequest, useReturnTo, useSignInError } from './auth-hooks';
+import {
+  useAuthBotChecking,
+  useAuthClient,
+  useAuthFlow,
+  useRequest,
+  useReturnTo,
+  useSignInError,
+} from './auth-hooks';
 import {
   AuthCard,
   AuthHeading,
@@ -33,6 +40,7 @@ const copy = authContent.logIn;
 
 export function LogInScreen() {
   const client = useAuthClient();
+  const checking = useAuthBotChecking();
   const router = useRouter();
   const returnTo = useReturnTo();
   const { store } = useAuthFlow();
@@ -162,7 +170,7 @@ export function LogInScreen() {
           ) : null}
         </ErrorNotice>
 
-        <SubmitButton pending={pending} pendingLabel={copy.submitting}>
+        <SubmitButton pending={pending} pendingLabel={copy.submitting} checking={checking}>
           {copy.submit}
         </SubmitButton>
       </form>

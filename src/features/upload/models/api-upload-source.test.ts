@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BotCheck } from '@/features/auth/models/bot-check';
+import { type BotCheck, noBotCheck } from '@/features/auth/models/bot-check';
 import { ApiUploadSource, type FilePut, myUploadFromApi, uploadBody } from './api-upload-source';
 import { type ClaimStorage, DeviceClaimStore } from './device-claim';
 import { EMPTY_PLACEMENT } from './placement';
@@ -73,14 +73,14 @@ function setup(
     put = (async () => true) as FilePut,
     captcha,
     storage = new MemoryStorage(),
-  }: { put?: FilePut; captcha?: string; storage?: MemoryStorage } = {},
+    botCheck = { ...noBotCheck, token: async () => captcha },
+  }: { put?: FilePut; captcha?: string; storage?: MemoryStorage; botCheck?: BotCheck } = {},
 ) {
   const fetcher = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => {
     const next = answers.shift();
     if (!next) throw new Error('no answer');
     return next;
   });
-  const botCheck: BotCheck = { token: async () => captcha };
   const claims = new DeviceClaimStore(storage);
   const source = new ApiUploadSource(API, botCheck, claims, fetcher, put);
   return { source, fetcher, claims, storage };
@@ -202,6 +202,32 @@ describe('ApiUploadSource.send', () => {
     const second = await source.send(listing, 'guest', null, () => {});
     expect(second).toMatchObject({ ok: true, claimCode: 'K7QM-3XPA' });
     expect(fetcher.mock.calls[1][1].headers).toMatchObject({ 'x-claim-token': 'device-token' });
+  });
+
+  it("never sends a visitor's upload without a bot-check token", async () => {
+    const botCheck: BotCheck = { ...noBotCheck, required: true, token: async () => undefined };
+    const { source, fetcher } = setup([], { botCheck });
+    const listing = { ...values, kind: 'book' as const, bookChoice: 'list' as const };
+    expect(await source.send(listing, 'guest', null, () => {})).toEqual({
+      ok: false,
+      problem: 'bot_check',
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('gets a fresh token and tries once more when the API turns the token down', async () => {
+    const tokens = ['used', 'new'];
+    const botCheck: BotCheck = { ...noBotCheck, required: true, token: async () => tokens.shift() };
+    const { source, fetcher } = setup(
+      [json(403, { code: 'BOT_CHECK_FAILED' }), started(null, false)],
+      { botCheck },
+    );
+    const listing = { ...values, kind: 'book' as const, bookChoice: 'list' as const };
+    expect(await source.send(listing, 'guest', null, () => {})).toMatchObject({ ok: true });
+    expect(fetcher.mock.calls.map(([, init]) => init.headers)).toMatchObject([
+      { 'x-captcha-response': 'used' },
+      { 'x-captcha-response': 'new' },
+    ]);
   });
 
   it('marks fields the API refused', async () => {

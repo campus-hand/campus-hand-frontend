@@ -80,10 +80,14 @@ export function Notice({
   );
 }
 
-/** Big yellow button; shows a spinner and its busy label while the request runs. */
+/**
+ * Big yellow button; shows a spinner and its busy label while the request
+ * runs, and "Checking…" while the bot-check token is still on its way.
+ */
 export function SubmitButton({
   pending,
   pendingLabel,
+  checking = false,
   children,
   chevron = true,
   className,
@@ -91,20 +95,22 @@ export function SubmitButton({
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   pending: boolean;
   pendingLabel: string;
+  checking?: boolean;
   chevron?: boolean;
 }) {
+  const busy = pending || checking;
   return (
     <button
       type="submit"
       className={cn('btn btn-sun btn-block', className)}
-      disabled={pending}
-      aria-busy={pending || undefined}
+      disabled={busy}
+      aria-busy={busy || undefined}
       {...props}
     >
-      {pending ? (
+      {busy ? (
         <>
           <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
-          {pendingLabel}
+          {pending ? pendingLabel : authContent.botCheck.checking}
         </>
       ) : (
         <>

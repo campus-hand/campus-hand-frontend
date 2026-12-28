@@ -42,6 +42,15 @@ const BOT_CHECKED = new Set([
   '/phone-number/request-password-reset',
 ]);
 
+/** The API turned the bot-check token down: worth one more try with a fresh token. */
+const BOT_REFUSALS = new Set(['MISSING_RESPONSE', 'VERIFICATION_FAILED']);
+
+/** A response with its JSON body (null when it has none). */
+interface Answer {
+  response: Response;
+  data: Record<string, unknown> | null;
+}
+
 /**
  * Talks to the Campus Hand API's /api/auth routes (Better Auth in NestJS,
  * campus-hand-backend src/auth/create-auth.ts). Campus Hand additions:
@@ -56,7 +65,7 @@ export class ApiAuthClient implements AuthClient {
     private readonly apiUrl: string,
     private readonly siteUrl: string,
     private readonly fetcher: Fetcher = (input, init) => fetch(input, init),
-    private readonly botCheck: BotCheck = noBotCheck,
+    readonly botCheck: BotCheck = noBotCheck,
   ) {}
 
   async signUp(input: SignUpInput): Promise<AuthResult> {
@@ -110,9 +119,9 @@ export class ApiAuthClient implements AuthClient {
       identifier.kind === 'email'
         ? { email: identifier.value, password, rememberMe: remember }
         : { phoneNumber: identifier.value, password, rememberMe: remember };
-    const response = await this.send(path, body);
-    if (!response) return fail('network');
-    const data = await ApiAuthClient.json(response);
+    const sent = await this.send(path, body);
+    if (!sent.ok) return sent;
+    const { response, data } = sent.value;
     if (response.ok) return ok({ status: 'signed_in' });
 
     const code = ApiAuthClient.code(data);
@@ -201,16 +210,39 @@ export class ApiAuthClient implements AuthClient {
   }
 
   private async post(path: string, body: unknown): Promise<AuthResult<unknown>> {
-    const response = await this.send(path, body);
-    if (!response) return fail('network');
-    const data = await ApiAuthClient.json(response);
+    const sent = await this.send(path, body);
+    if (!sent.ok) return sent;
+    const { response, data } = sent.value;
     return response.ok ? ok(data) : ApiAuthClient.failure(response, data);
   }
 
-  private async send(path: string, body: unknown): Promise<Response | null> {
+  /**
+   * Sends the request. A bot-checked route waits for a token and is never
+   * sent without one; when the API turns the token down (expired or already
+   * used) it gets a fresh token and is sent once more.
+   */
+  private async send(path: string, body: unknown): Promise<AuthResult<Answer>> {
+    if (!BOT_CHECKED.has(path)) return this.request(path, body, undefined);
+    const first = await this.checkedRequest(path, body);
+    if (!first.ok || first.value.response.ok) return first;
+    if (!BOT_REFUSALS.has(ApiAuthClient.code(first.value.data) ?? '')) return first;
+    return this.checkedRequest(path, body);
+  }
+
+  private async checkedRequest(path: string, body: unknown): Promise<AuthResult<Answer>> {
+    const token = await this.botCheck.token();
+    if (!token && this.botCheck.required) return fail('bot_check');
+    return this.request(path, body, token);
+  }
+
+  private async request(
+    path: string,
+    body: unknown,
+    token: string | undefined,
+  ): Promise<AuthResult<Answer>> {
+    let response: Response;
     try {
-      const token = BOT_CHECKED.has(path) ? await this.botCheck.token() : undefined;
-      return await this.fetcher(`${this.apiUrl}/api/auth${path}`, {
+      response = await this.fetcher(`${this.apiUrl}/api/auth${path}`, {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -220,8 +252,9 @@ export class ApiAuthClient implements AuthClient {
         body: JSON.stringify(body),
       });
     } catch {
-      return null; // offline, DNS failure, CORS: the screens say "check your connection"
+      return fail('network'); // offline, DNS failure, CORS: the screens say "check your connection"
     }
+    return ok({ response, data: await ApiAuthClient.json(response) });
   }
 
   private static code(data: Record<string, unknown> | null): string | undefined {

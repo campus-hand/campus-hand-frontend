@@ -13,11 +13,14 @@ export function ResendRow({
   countdown,
   onResend,
   pending,
+  checking = false,
   aside,
 }: {
   countdown: ResendCountdown;
   onResend: () => void;
   pending: boolean;
+  /** The bot-check token is still on its way: wait before resending. */
+  checking?: boolean;
   aside?: ReactNode;
 }) {
   return (
@@ -27,10 +30,10 @@ export function ResendRow({
           type="button"
           className="auth-link min-h-11"
           onClick={onResend}
-          disabled={pending}
-          aria-busy={pending || undefined}
+          disabled={pending || checking}
+          aria-busy={pending || checking || undefined}
         >
-          {authContent.verify.resend}
+          {checking ? authContent.botCheck.checking : authContent.verify.resend}
         </button>
       ) : (
         <p className="text-mute flex min-h-11 items-center gap-2">
