@@ -12,6 +12,10 @@ export const MY_POSTS_PROBLEMS: Record<MyPostsProblem, string> = {
   closed: 'This post was rejected or taken down, so it cannot be changed.',
   nothing_to_submit: 'There is nothing new to send. Edit the post first.',
   too_many_open: 'You have too many posts waiting. Finish or delete one first.',
+  nothing_to_appeal: 'Only a rejected new post or a post taken down can be appealed.',
+  appeal_not_open_yet: 'You can appeal 10 minutes after the decision. Try again soon.',
+  already_appealed: 'You already appealed this decision. Each decision is answered once.',
+  appeal_closed: 'Appeals are open for 30 days after the decision, and that time has passed.',
   too_many: 'That was a lot of saves. Wait a minute and try again.',
   invalid: 'Something in the post is too short or too long. Check each part and try again.',
   network: 'That did not go through. Check your connection and try again.',
@@ -35,4 +39,11 @@ export const STATUS_HINTS: Record<MyPostStatus, string> = {
   live: 'Students at your university can read it.',
   rejected: 'A moderator decided not to publish it.',
   removed: 'Staff took it off the blog.',
+};
+
+/** Where an appeal stands, under the post on My posts. */
+export const APPEAL_STATES: Record<'open' | 'reversed' | 'kept', string> = {
+  open: 'Your appeal is with staff. They answer once, and their answer is final.',
+  reversed: 'Your appeal was accepted, so the post is back on Campus.',
+  kept: 'Your appeal was not accepted. The decision stands.',
 };

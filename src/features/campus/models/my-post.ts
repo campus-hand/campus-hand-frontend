@@ -49,6 +49,28 @@ export interface MyPostOpen {
   readonly note: string | null;
 }
 
+/** Appealing a rejection or takedown: once, answered by staff, final. */
+export interface PostAppeal {
+  /** The student can appeal now (10 minutes to 30 days after the decision, once). */
+  readonly canAppeal: boolean;
+  /** The latest appeal and its answer, when there is one. */
+  readonly appeal: {
+    readonly status: 'open' | 'reversed' | 'kept';
+    readonly note: string | null;
+  } | null;
+}
+
+export const NO_APPEAL: PostAppeal = { canAppeal: false, appeal: null };
+
+/** The most a student writes in an appeal, and the least. */
+export const APPEAL_MESSAGE = { min: 10, max: 1000 } as const;
+
+/** An appeal says why in 10 to 1000 characters. */
+export function appealMessageOk(message: string): boolean {
+  const n = message.trim().length;
+  return n >= APPEAL_MESSAGE.min && n <= APPEAL_MESSAGE.max;
+}
+
 /** One of the signed-in student's own posts (GET /me/blog-posts). */
 export class MyPost {
   constructor(
@@ -65,7 +87,24 @@ export class MyPost {
     /** Staff took it down. */
     readonly removed: ModeratorWord | null,
     readonly createdAt: string,
+    readonly appeal: PostAppeal = NO_APPEAL,
   ) {}
+
+  /** The same post with a new appeal state (after the student sends one). */
+  withAppeal(appeal: PostAppeal): MyPost {
+    return new MyPost(
+      this.id,
+      this.slug,
+      this.title,
+      this.category,
+      this.publishedAt,
+      this.open,
+      this.rejected,
+      this.removed,
+      this.createdAt,
+      appeal,
+    );
+  }
 
   get isLive(): boolean {
     return this.publishedAt !== null && this.removed === null;
@@ -156,8 +195,23 @@ export class MyPost {
         ? { reason: text(body.removedReason), note: text(body.removedNote) }
         : null,
       typeof createdAt === 'string' ? createdAt : '',
+      appealFromApi(body.appeal),
     );
   }
+}
+
+function appealFromApi(value: unknown): PostAppeal {
+  const body = record(value);
+  if (!body) return NO_APPEAL;
+  const latest = record(body.appeal);
+  const status = latest?.status;
+  return {
+    canAppeal: body.canAppeal === true,
+    appeal:
+      latest && (status === 'open' || status === 'reversed' || status === 'kept')
+        ? { status, note: text(latest.note) }
+        : null,
+  };
 }
 
 /** What the editor writes and sends. */

@@ -9,6 +9,7 @@ import { SiteRoutes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { MY_POSTS_PROBLEMS, STATUS_HINTS, STATUS_LABELS } from '../content/my-posts-copy';
 import { type MyPost, reasonLabel } from '../models/my-post';
+import { PostAppealBlock } from './post-appeal';
 import {
   createMyPostsSource,
   type MyPostsProblem,
@@ -77,6 +78,13 @@ export function MyPostsScreen({ source }: { source?: MyPostsSource }) {
       posts: view.posts.map((p) => (p.id === next.id ? next : p)),
     });
 
+  const appeal = async (post: MyPost, message: string): Promise<MyPostsProblem | null> => {
+    const result = await posts.appeal(post.id, message);
+    if (!result.ok) return result.problem;
+    replace(post.withAppeal({ canAppeal: false, appeal: { status: 'open', note: null } }));
+    return null;
+  };
+
   const send = async (post: MyPost) => {
     setBusy(post.id);
     setProblem(null);
@@ -130,6 +138,7 @@ export function MyPostsScreen({ source }: { source?: MyPostsSource }) {
                 busy={busy === post.id}
                 confirming={confirming === post.id}
                 onSend={() => void send(post)}
+                onAppeal={(message) => appeal(post, message)}
                 onAskDelete={() => setConfirming(post.id)}
                 onCancelDelete={() => setConfirming(null)}
                 onDelete={() => void remove(post)}
@@ -147,6 +156,7 @@ function PostRow({
   busy,
   confirming,
   onSend,
+  onAppeal,
   onAskDelete,
   onCancelDelete,
   onDelete,
@@ -155,6 +165,7 @@ function PostRow({
   busy: boolean;
   confirming: boolean;
   onSend: () => void;
+  onAppeal: (message: string) => Promise<MyPostsProblem | null>;
   onAskDelete: () => void;
   onCancelDelete: () => void;
   onDelete: () => void;
@@ -197,6 +208,8 @@ function PostRow({
           {word?.note ? <p>“{word.note}”</p> : null}
         </div>
       ) : null}
+
+      <PostAppealBlock appeal={post.appeal} onAppeal={onAppeal} />
 
       {confirming ? (
         <div className="flex flex-col items-start gap-3" role="group" aria-label="Are you sure?">
