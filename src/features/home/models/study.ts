@@ -66,6 +66,20 @@ export class StudyPlan {
 
 export type MaterialKind = 'lecture' | 'daily' | 'paper' | 'tutorial';
 
+const API_KINDS: Record<string, MaterialKind> = {
+  lecture_notes: 'lecture',
+  daily_notes: 'daily',
+  past_paper: 'paper',
+  tutorial: 'tutorial',
+  book: 'lecture',
+  other: 'daily',
+};
+
+/** The API's item kind as the app's material kind (books look like lecture notes, anything else like daily notes). */
+export function materialKindFromApi(kind: string): MaterialKind {
+  return API_KINDS[kind] ?? 'daily';
+}
+
 /** A note or paper the student was part-way through. */
 export interface ResumeItem {
   readonly id: string;

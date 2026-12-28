@@ -9,6 +9,7 @@ const SAMPLES: Record<string, CourseUnitMaterials> = {
   'CSC 2100': {
     lecturer: 'Mr. Okello Daniel',
     following: true,
+    otherFiles: [],
     totals: { notes: 18, papers: 6, tutors: 3 },
     topics: [
       { position: 1, noteCount: 3, tutorialCount: 1, progress: 'revised', files: [] },

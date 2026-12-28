@@ -52,7 +52,7 @@ export class PreviewMageziSource implements MageziSource {
         text: 'Start with **50** as the root. Each new key goes **left if it is smaller** and **right if it is bigger**, checking from the root down.',
         diagram: 'bst-50-30-70-20-40',
         diagramNote: '**Check your drawing:** reading it left to right gives 20, 30, 40, 50, 70.',
-        citation: 'From Lecture 5, page 7',
+        citations: [{ title: 'Lecture 5', page: 7 }],
         followUps: ['Quiz me on this', 'Explain more simply', 'Do 2(b)'],
         quizTopicId: BST_QUIZ_TOPIC,
       };
@@ -60,7 +60,7 @@ export class PreviewMageziSource implements MageziSource {
     if (q.includes('2(b)') || q.includes('2 b') || q.includes('worst')) {
       return {
         text: 'The worst case is **O(n)**. It happens when the keys arrive already sorted, so every node hangs off one side and the tree becomes a **chain**: a search may visit every node.',
-        citation: 'From Lecture 5, page 9',
+        citations: [{ title: 'Lecture 5', page: 9 }],
         followUps: ['Explain 2(c)', 'Quiz me on this'],
         quizTopicId: BST_QUIZ_TOPIC,
       };
@@ -68,7 +68,7 @@ export class PreviewMageziSource implements MageziSource {
     if (q.includes('2(c)') || q.includes('avl')) {
       return {
         text: 'An AVL tree keeps the heights of every node’s two sides within **1** of each other. After each insert it checks the balance and, if needed, **rotates** nodes, so the height stays about **log n** and searches stay fast.',
-        citation: 'From AVL rotations, worked examples',
+        citations: [{ title: 'AVL rotations, worked examples' }],
         followUps: ['Quiz me on this', 'Explain more simply'],
         quizTopicId: BST_QUIZ_TOPIC,
       };
