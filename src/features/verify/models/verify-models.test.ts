@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PlaceStore } from '@/features/place/models/preview-place-source';
 import { PreviewPlaceSource } from '@/features/place/models/preview-place-source';
-import { ApiVerifySource, statusFromApi } from './api-verify-source';
+import type { FilePut } from '@/lib/file-put';
+import { ApiVerifySource, idCheckFromApi, statusFromApi } from './api-verify-source';
 import { createVerifySource } from './create-verify-source';
 import { PreviewVerifySource } from './preview-verify-source';
+import { IdPhoto, idReasonMessage, PhotoShrinker, RegNumber } from './student-id';
 import {
   codeFieldError,
   emailFieldError,
+  needsStudentId,
   UniversityEmail,
   verifyProblemMessage,
 } from './verification';
@@ -73,10 +76,23 @@ describe('UniversityEmail and field checks', () => {
       'too_many_attempts',
       'place_changed',
       'email_in_use',
+      'reg_number_in_use',
+      'check_waiting',
+      'photo_type',
+      'photo_too_large',
+      'photo_refused',
+      'upload_failed',
+      'uploads_off',
     ] as const;
+    const offline = verifyProblemMessage({ ok: false, problem: 'network' });
     for (const problem of problems) {
-      expect(verifyProblemMessage({ ok: false, problem })).not.toBe('');
+      const words = verifyProblemMessage({ ok: false, problem });
+      expect(words).not.toBe('');
+      if (problem !== 'network') expect(words).not.toBe(offline);
     }
+    expect(verifyProblemMessage({ ok: false, problem: 'reg_number_in_use' })).toBe(
+      'This registration number is already in use. Contact support.',
+    );
     expect(verifyProblemMessage({ ok: false, problem: 'wrong_code', attemptsLeft: 1 })).toBe(
       'That code is not right. You have 1 try left.',
     );
@@ -89,6 +105,84 @@ describe('UniversityEmail and field checks', () => {
     expect(
       verifyProblemMessage({ ok: false, problem: 'email_domain', domains: ['students.mak.ac.ug'] }),
     ).toContain('@students.mak.ac.ug');
+  });
+});
+
+describe('student ID rules', () => {
+  it('checks the registration number as the API does', () => {
+    expect(RegNumber.normalise('  24/u/12345   ps ')).toBe('24/U/12345 PS');
+    expect(RegNumber.fieldError('')).toBe('Enter your registration number.');
+    expect(RegNumber.fieldError('24_U_1')).toBe(
+      'Use only letters, numbers, slashes (/) and dashes (-).',
+    );
+    expect(RegNumber.fieldError('24')).toBe('Enter the registration number as it is printed.');
+    expect(RegNumber.fieldError('2'.repeat(41))).toBe(
+      'Enter the registration number as it is printed.',
+    );
+    expect(RegNumber.fieldError('24/U/12345/PS')).toBeNull();
+    expect(RegNumber.fieldError('2400-701-1234')).toBeNull();
+  });
+
+  it('takes JPG or PNG up to 10 MB, and sends it under a plain name', () => {
+    const file = (name: string, type: string, size = 1) => ({ name, type, size });
+    expect(IdPhoto.fieldError(null)).toBe('Add a photo.');
+    expect(IdPhoto.fieldError(file('a.heic', 'image/heic'))).toBe('Use a JPG or PNG photo.');
+    expect(IdPhoto.fieldError(file('a.pdf', ''))).toBe('Use a JPG or PNG photo.');
+    expect(IdPhoto.fieldError(file('a.jpg', 'image/jpeg', IdPhoto.MAX_BYTES + 1))).toBe(
+      'The photo must be 10 MB or smaller.',
+    );
+    expect(IdPhoto.fieldError(file('a.jpg', 'image/jpeg', IdPhoto.MAX_BYTES))).toBeNull();
+    expect(IdPhoto.extension(file('scan.JPEG', ''))).toBe('jpg');
+    expect(IdPhoto.extension(file('scan.png', ''))).toBe('png');
+    expect(IdPhoto.uploadName(file('Sarah Nakato ID.png', 'image/png'))).toBe('photo.png');
+    expect(IdPhoto.uploadName(file('IMG_1.jpg', 'image/jpeg'))).toBe('photo.jpg');
+  });
+
+  it('has words for the moderator reasons it knows', () => {
+    for (const key of ['unreadable', 'mismatch', 'expired', 'not-student-id', 'used']) {
+      expect(idReasonMessage(key)).toBeTruthy();
+    }
+    expect(idReasonMessage('something-new')).toBeNull();
+    expect(idReasonMessage(null)).toBeNull();
+  });
+
+  it('leaves small photos alone, and large ones when the browser cannot draw them', async () => {
+    const shrinker = new PhotoShrinker();
+    const small = new File(['x'], 'a.jpg', { type: 'image/jpeg' });
+    expect(await shrinker.prepare(small)).toBe(small);
+    const large = new File([new Uint8Array(PhotoShrinker.SHRINK_ABOVE_BYTES + 1)], 'a.jpg', {
+      type: 'image/jpeg',
+    });
+    // jsdom has no createImageBitmap.
+    expect(await shrinker.prepare(large)).toBe(large);
+  });
+
+  it('scales a large photo down to a JPEG when it comes out smaller', async () => {
+    const large = new File([new Uint8Array(PhotoShrinker.SHRINK_ABOVE_BYTES + 1)], 'a.png', {
+      type: 'image/png',
+    });
+    const close = vi.fn();
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => ({ width: 5120, height: 2560, close })),
+    );
+    const drawImage = vi.fn();
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({ fillRect: vi.fn(), drawImage } as unknown as CanvasRenderingContext2D);
+    const toBlob = vi
+      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
+      .mockImplementation((done) => done(new Blob(['small'], { type: 'image/jpeg' })));
+    try {
+      const ready = await new PhotoShrinker().prepare(large);
+      expect(ready).toMatchObject({ name: 'photo.jpg', type: 'image/jpeg', size: 5 });
+      expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 2560, 1280);
+      expect(close).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      getContext.mockRestore();
+      toBlob.mockRestore();
+    }
   });
 });
 
@@ -108,7 +202,7 @@ describe('ApiVerifySource', () => {
         pending: { email: '' },
         institution: { name: 'No id' },
       }),
-    ).toEqual({ verified: null, pending: null, institution: null });
+    ).toEqual({ verified: null, pending: null, institution: null, idCheck: null });
     expect(
       statusFromApi({
         verified: { method: 'university_email', verifiedAt: '2027-02-01T08:00:00.000Z' },
@@ -117,6 +211,125 @@ describe('ApiVerifySource', () => {
       method: 'university_email',
       email: null,
       verifiedAt: new Date('2027-02-01T08:00:00.000Z'),
+      expiresAt: null,
+    });
+  });
+
+  it('reads the photo check and when an admission letter lapses', () => {
+    const status = statusFromApi({
+      ...apiStatus,
+      verified: {
+        method: 'admission_letter',
+        email: null,
+        verifiedAt: '2027-02-01T08:00:00.000Z',
+        expiresAt: '2027-08-01T08:00:00.000Z',
+      },
+      idCheck: {
+        id: 'c1',
+        kind: 'admission_letter',
+        status: 'approved',
+        regNumber: '24/U/12345/PS',
+        submittedAt: '2027-01-31T08:00:00.000Z',
+        decidedAt: '2027-02-01T08:00:00.000Z',
+        reason: null,
+        note: '',
+      },
+    });
+    expect(status.verified?.expiresAt).toEqual(new Date('2027-08-01T08:00:00.000Z'));
+    expect(needsStudentId(status)).toBe(true);
+    expect(status.idCheck).toEqual({
+      id: 'c1',
+      kind: 'admission_letter',
+      status: 'approved',
+      regNumber: '24/U/12345/PS',
+      submittedAt: new Date('2027-01-31T08:00:00.000Z'),
+      decidedAt: new Date('2027-02-01T08:00:00.000Z'),
+      reason: null,
+      note: null,
+    });
+    expect(idCheckFromApi({ id: 'c1', kind: 'passport', status: 'open' })).toBeNull();
+    expect(idCheckFromApi({ id: 'c1', kind: 'student_id', status: 'lost' })).toBeNull();
+    expect(needsStudentId(statusFromApi(apiStatus))).toBe(false);
+  });
+
+  it('sends a photo: start, PUT to storage, finish, then the new status', async () => {
+    const open = {
+      ...apiStatus,
+      pending: null,
+      idCheck: { id: 'c1', kind: 'student_id', status: 'open', regNumber: '24/U/1/PS' },
+    };
+    const fetcher = vi
+      .fn<(input: string, init?: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        json(200, {
+          check: { id: 'c1' },
+          upload: {
+            url: 'https://r2.test/put',
+            method: 'PUT',
+            headers: { 'Content-Type': 'image/jpeg', bad: 1 },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(json(200, { id: 'c1', status: 'open' }))
+      .mockResolvedValueOnce(json(200, open));
+    const put = vi.fn<FilePut>().mockResolvedValue(true);
+    const api = new ApiVerifySource('https://api.test', fetcher, put);
+    const photo = new File(['x'.repeat(10)], 'IMG_2041 Sarah.JPG', { type: 'image/jpeg' });
+    const onProgress = vi.fn();
+
+    const result = await api.sendIdPhoto(
+      { kind: 'student_id', regNumber: '24/U/1/PS', photo },
+      onProgress,
+    );
+
+    expect(result.ok && result.status.idCheck?.status).toBe('open');
+    expect(fetcher.mock.calls[0][0]).toBe('https://api.test/me/verification/student-id');
+    expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({
+      kind: 'student_id',
+      regNumber: '24/U/1/PS',
+      file: { name: 'photo.jpg', sizeBytes: 10 },
+    });
+    expect(put).toHaveBeenCalledWith(
+      'https://r2.test/put',
+      { 'Content-Type': 'image/jpeg' },
+      photo,
+      onProgress,
+    );
+    expect(fetcher.mock.calls[1][0]).toBe('https://api.test/me/verification/student-id/c1/finish');
+    expect(fetcher.mock.calls[2][0]).toBe('https://api.test/me/verification');
+  });
+
+  it('reports each way sending a photo can fail', async () => {
+    const photo = new File(['x'], 'photo.png', { type: 'image/png' });
+    const input = { kind: 'student_id' as const, regNumber: '24/U/1/PS', photo };
+    const started = json(200, { check: { id: 'c1' }, upload: { url: 'https://r2.test/put' } });
+    const run = async (answers: Response[], put: FilePut = async () => true) => {
+      const fetcher = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>();
+      for (const answer of answers) fetcher.mockResolvedValueOnce(answer);
+      return new ApiVerifySource('https://api.test', fetcher, put).sendIdPhoto(input, () => {});
+    };
+
+    expect(await run([json(409, { code: 'REG_NUMBER_IN_USE' })])).toEqual({
+      ok: false,
+      problem: 'reg_number_in_use',
+    });
+    expect(await run([json(409, { code: 'CHECK_WAITING' })])).toMatchObject({
+      problem: 'check_waiting',
+    });
+    expect(await run([json(503, { code: 'UPLOADS_OFF' })])).toMatchObject({
+      problem: 'uploads_off',
+    });
+    expect(await run([json(200, { check: {}, upload: {} })])).toMatchObject({
+      problem: 'network',
+    });
+    expect(await run([started.clone()], async () => false)).toMatchObject({
+      problem: 'upload_failed',
+    });
+    expect(await run([started.clone()], () => Promise.reject(new Error('aborted')))).toMatchObject({
+      problem: 'upload_failed',
+    });
+    expect(await run([started.clone(), json(400, { code: 'FILE_TYPE_MISMATCH' })])).toMatchObject({
+      problem: 'photo_refused',
     });
   });
 
@@ -194,7 +407,7 @@ describe('PreviewVerifySource', () => {
     const { verify, pick, later } = await setup();
     expect(await verify.status()).toEqual({
       ok: true,
-      status: { verified: null, pending: null, institution: null },
+      status: { verified: null, pending: null, institution: null, idCheck: null },
     });
     expect(await verify.sendCode('a@b.ug')).toEqual({ ok: false, problem: 'place_required' });
     expect(await verify.confirm('123456')).toEqual({ ok: false, problem: 'no_code' });
@@ -239,6 +452,27 @@ describe('PreviewVerifySource', () => {
       ok: false,
       problem: 'no_code',
     });
+  });
+
+  it('takes a photo to a moderator who keeps it open', async () => {
+    const { verify, pick } = await setup();
+    const photo = new File(['x'], 'photo.jpg', { type: 'image/jpeg' });
+    const send = (regNumber: string, file = photo) =>
+      verify.sendIdPhoto({ kind: 'admission_letter', regNumber, photo: file }, () => {});
+    expect(await send('24/U/1/PS')).toEqual({ ok: false, problem: 'place_required' });
+    await pick();
+    expect(await send(' 00/u/00000/ps ')).toEqual({ ok: false, problem: 'reg_number_in_use' });
+    expect(await send('24/U/1/PS', new File(['x'], 'a.gif', { type: 'image/gif' }))).toEqual({
+      ok: false,
+      problem: 'photo_type',
+    });
+    const sent = await send('24/u/1/ps');
+    expect(sent.ok && sent.status.idCheck).toMatchObject({
+      kind: 'admission_letter',
+      status: 'open',
+      regNumber: '24/U/1/PS',
+    });
+    expect(await send('24/U/1/PS')).toEqual({ ok: false, problem: 'check_waiting' });
   });
 
   it('expires codes after 10 minutes', async () => {

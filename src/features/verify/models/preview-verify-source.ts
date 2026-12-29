@@ -1,5 +1,6 @@
 import type { PlaceSource } from '@/features/place/models/place';
 import { PreviewPlaceSource, type PlaceStore } from '@/features/place/models/preview-place-source';
+import { type IdCheck, type IdKind, type IdPhotoInput, IdPhoto, RegNumber } from './student-id';
 import {
   UniversityEmail,
   type VerificationStatus,
@@ -16,6 +17,8 @@ interface Stored {
   institutionId: string;
   verified?: { email: string; at: number };
   pending?: { email: string; sentAt: number; attempts: number };
+  /** A photo waiting for a moderator (the preview has none, so it stays open). */
+  idCheck?: { id: string; kind: IdKind; regNumber: string; at: number };
 }
 
 function browserStore(): PlaceStore {
@@ -33,12 +36,15 @@ function browserStore(): PlaceStore {
 /**
  * Verification without the API, for previews: the institution comes from
  * the preview place, its email domain is students.<slug>.ac.ug, and the code
- * is always 123456 (000000 has expired). Kept for this browser tab.
+ * is always 123456 (000000 has expired). A photo goes to a moderator who
+ * never answers; registration number 00/U/00000/PS is already in use.
+ * Kept for this browser tab.
  */
 export class PreviewVerifySource implements VerifySource {
   readonly mode = 'preview' as const;
   static readonly CODE = '123456';
   static readonly EXPIRED_CODE = '000000';
+  static readonly TAKEN_REG_NUMBER = '00/U/00000/PS';
 
   static domainFor(slug: string): string {
     return `students.${slug}.ac.ug`;
@@ -96,6 +102,30 @@ export class PreviewVerifySource implements VerifySource {
     return this.status();
   }
 
+  async sendIdPhoto(
+    { kind, regNumber, photo }: IdPhotoInput,
+    onProgress: (share: number) => void,
+  ): Promise<VerifyResult> {
+    const place = await this.place();
+    if (!place) return { ok: false, problem: 'place_required' };
+    const stored = this.read(place.id) ?? { institutionId: place.id };
+    if (stored.verified) return { ok: false, problem: 'already_verified' };
+    if (stored.idCheck) return { ok: false, problem: 'check_waiting' };
+    if (!IdPhoto.extension(photo)) return { ok: false, problem: 'photo_type' };
+    if (photo.size > IdPhoto.MAX_BYTES) return { ok: false, problem: 'photo_too_large' };
+    const reg = RegNumber.normalise(regNumber);
+    if (reg === PreviewVerifySource.TAKEN_REG_NUMBER) {
+      return { ok: false, problem: 'reg_number_in_use' };
+    }
+    onProgress(0);
+    onProgress(1);
+    this.write({
+      ...stored,
+      idCheck: { id: `preview-${this.now()}`, kind, regNumber: reg, at: this.now() },
+    });
+    return this.status();
+  }
+
   private async place() {
     const result = await this.places.current();
     const place = result.ok ? result.summary.place : null;
@@ -108,16 +138,32 @@ export class PreviewVerifySource implements VerifySource {
     institution: VerificationStatus['institution'],
     stored: Stored | null,
   ): VerificationStatus {
-    if (!institution) return { verified: null, pending: null, institution: null };
+    if (!institution) {
+      return { verified: null, pending: null, institution: null, idCheck: null };
+    }
+    const idCheck: IdCheck | null = stored?.idCheck
+      ? {
+          id: stored.idCheck.id,
+          kind: stored.idCheck.kind,
+          status: 'open',
+          regNumber: stored.idCheck.regNumber,
+          submittedAt: new Date(stored.idCheck.at),
+          decidedAt: null,
+          reason: null,
+          note: null,
+        }
+      : null;
     if (stored?.verified) {
       return {
         verified: {
           method: 'university_email',
           email: stored.verified.email,
           verifiedAt: new Date(stored.verified.at),
+          expiresAt: null,
         },
         pending: null,
         institution,
+        idCheck,
       };
     }
     const p = stored?.pending;
@@ -132,6 +178,7 @@ export class PreviewVerifySource implements VerifySource {
           }
         : null,
       institution,
+      idCheck,
     };
   }
 

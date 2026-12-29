@@ -1,8 +1,8 @@
 'use client';
 
-import { BadgeCheck, IdCard, Mail } from 'lucide-react';
+import { IdCard, Mail } from 'lucide-react';
 import Link from 'next/link';
-import { type FormEvent, useEffect, useState, useSyncExternalStore } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { useResendCountdown } from '@/features/auth/components/auth-hooks';
 import { Notice, SubmitButton } from '@/features/auth/components/auth-ui';
 import { CodeField, TextField } from '@/features/auth/components/fields';
@@ -20,18 +20,17 @@ import {
   type VerifySource,
   verifyProblemMessage,
 } from '../models/verification';
-
-const noSubscribe = () => () => {};
-
-/** ?returnTo=, read after hydration. */
-function useNext(): string {
-  const search = useSyncExternalStore(
-    noSubscribe,
-    () => window.location.search,
-    () => '',
-  );
-  return ReturnTo.fromSearch(search);
-}
+import {
+  Eyebrow,
+  LoadErrorView,
+  LoadingView,
+  ModeratorNote,
+  PickPlaceView,
+  Shell,
+  SignedOutView,
+  useNext,
+  VerifiedView,
+} from './verify-parts';
 
 type Failure = Extract<VerifyResult, { ok: false }>;
 type Phase =
@@ -154,85 +153,22 @@ export function VerifyScreen({ source: sourceProp }: { source?: VerifySource }) 
     }
   }
 
-  if (phase.kind === 'loading') {
-    return (
-      <Shell>
-        <p role="status" className="text-ink-2 text-[15.5px]">
-          Opening…
-        </p>
-      </Shell>
-    );
-  }
+  const here = ReturnTo.append(SiteRoutes.verifyStudent, next);
+  const studentIdHref = ReturnTo.append(SiteRoutes.verifyStudentId, next);
 
-  if (phase.kind === 'signed_out') {
-    return (
-      <Shell>
-        <h1 className="display text-[clamp(40px,10vw,56px)]">Log in to verify</h1>
-        <Link
-          href={ReturnTo.append(SiteRoutes.login, ReturnTo.append(SiteRoutes.verifyStudent, next))}
-          className="btn btn-sun w-full"
-        >
-          Log in
-        </Link>
-      </Shell>
-    );
-  }
-
+  if (phase.kind === 'loading') return <LoadingView />;
+  if (phase.kind === 'signed_out') return <SignedOutView here={here} />;
   if (phase.kind === 'error' || !status) {
-    return (
-      <Shell>
-        <div role="alert" className="panel flex flex-col items-start gap-3 p-5">
-          <p className="text-[15.5px]">{verifyProblemMessage({ ok: false, problem: 'network' })}</p>
-          <button type="button" className="btn btn-line" onClick={() => setRound((n) => n + 1)}>
-            Try again
-          </button>
-        </div>
-      </Shell>
-    );
+    return <LoadErrorView onRetry={() => setRound((n) => n + 1)} />;
   }
-
   if (status.verified) {
-    return (
-      <Shell>
-        <span className="bg-forest text-on-forest grid size-14 place-items-center rounded-[16px] shadow-[inset_0_0_0_2px_var(--edge),3px_3px_0_var(--drop)]">
-          <BadgeCheck className="size-7" aria-hidden="true" />
-        </span>
-        {/* TODO(content): verified screen copy. */}
-        <h1 className="display text-[clamp(40px,10vw,56px)]">You are verified</h1>
-        <p className="text-ink-2 text-[16px]">
-          {status.institution
-            ? `Campus Hand knows you study at ${status.institution.name}.`
-            : 'Campus Hand knows you are a student.'}
-          {status.verified.email ? ` Verified with ${status.verified.email}.` : ''}
-        </p>
-        <Link href={next} className="btn btn-sun w-full">
-          Continue
-        </Link>
-      </Shell>
-    );
+    return <VerifiedView status={status} next={next} studentIdHref={studentIdHref} />;
   }
-
-  if (!status.institution) {
-    return (
-      <Shell>
-        <Eyebrow />
-        <h1 className="display text-[38px]">Pick your course first</h1>
-        <p className="text-ink-2 text-[16px]">
-          Tell us your university and programme, then verify that you study there.
-        </p>
-        <Link
-          href={ReturnTo.append(SiteRoutes.place, ReturnTo.append(SiteRoutes.verifyStudent, next))}
-          className="btn btn-sun w-full"
-        >
-          Pick your course
-        </Link>
-      </Shell>
-    );
-  }
+  if (!status.institution) return <PickPlaceView here={here} />;
 
   const { institution } = status;
   const domains = institution.emailDomains;
-  const studentIdHref = ReturnTo.append(SiteRoutes.verifyStudentId, next);
+  const photoWaiting = status.idCheck?.status === 'open';
   const failureNotice = failure ? (
     <Notice tone="error">{verifyProblemMessage(failure)}</Notice>
   ) : null;
@@ -286,7 +222,7 @@ export function VerifyScreen({ source: sourceProp }: { source?: VerifySource }) 
             Email me a code
           </SubmitButton>
         </form>
-        <StudentIdOption href={studentIdHref} />
+        <StudentIdOption href={studentIdHref} waiting={photoWaiting} />
       </Shell>
     );
   }
@@ -343,45 +279,36 @@ export function VerifyScreen({ source: sourceProp }: { source?: VerifySource }) 
           Verify and continue
         </SubmitButton>
       </form>
-      <StudentIdOption href={studentIdHref} />
+      <StudentIdOption href={studentIdHref} waiting={photoWaiting} />
     </Shell>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main id="app-main" className="mx-auto flex max-w-[560px] flex-col gap-6 px-5 pt-10 pb-12">
-      {children}
-    </main>
-  );
-}
-
-function Eyebrow() {
-  return <p className="text-mute text-[14px] font-bold">Verify you are a student</p>;
-}
-
-function ModeratorNote() {
-  return (
-    <p className="text-mute text-[14.5px]">
-      A moderator checks it, usually within a day. You can keep browsing meanwhile.
-    </p>
-  );
-}
-
-function StudentIdOption({ href }: { href: string }) {
+function StudentIdOption({ href, waiting }: { href: string; waiting: boolean }) {
   return (
     <section aria-label="No university email" className="panel flex gap-3 p-4">
       <span className="bg-note-bg text-link grid size-10 flex-none place-items-center rounded-[12px]">
         <IdCard className="size-5" aria-hidden="true" />
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-[15.5px]">
-          No university email?{' '}
-          <Link href={href} className="text-link font-bold">
-            Use your student ID or admission letter
-          </Link>
-        </p>
-        <ModeratorNote />
+        {waiting ? (
+          <p className="text-[15.5px]">
+            A moderator is checking your photo.{' '}
+            <Link href={href} className="text-link font-bold">
+              See your student ID check
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p className="text-[15.5px]">
+              No university email?{' '}
+              <Link href={href} className="text-link font-bold">
+                Use your student ID or admission letter
+              </Link>
+            </p>
+            <ModeratorNote />
+          </>
+        )}
       </div>
     </section>
   );
