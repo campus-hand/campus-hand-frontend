@@ -49,8 +49,29 @@ export class SiteRoutes {
     const path = `/read/${encodeURIComponent(resourceId)}`;
     return page && page > 1 ? `${path}?page=${page}` : path;
   }
-  static quiz(topicId: string): string {
-    return `/quiz/${encodeURIComponent(topicId)}`;
+  /** A saved quiz, to take. */
+  static quiz(id: string): string {
+    return `/quiz/${encodeURIComponent(id)}`;
+  }
+  /**
+   * "Quiz me": the choice between a free practice quiz and new questions, for a
+   * course unit and inside it a topic, a file (and page) or some words.
+   */
+  static quizStart(scope: {
+    courseUnitId: string;
+    courseUnitCode?: string;
+    topicId?: string;
+    resourceId?: string;
+    pageNumber?: number;
+    about?: string;
+  }): string {
+    const params = new URLSearchParams({ unit: scope.courseUnitId });
+    if (scope.courseUnitCode) params.set('code', scope.courseUnitCode);
+    if (scope.topicId) params.set('topic', scope.topicId);
+    if (scope.resourceId) params.set('file', scope.resourceId);
+    if (scope.pageNumber) params.set('page', String(scope.pageNumber));
+    if (scope.about) params.set('about', scope.about.slice(0, 300));
+    return `/quiz?${params.toString()}`;
   }
   static tutor(id: string): string {
     return `/tutors/${encodeURIComponent(id)}`;

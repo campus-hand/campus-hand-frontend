@@ -1,16 +1,18 @@
 import { BST_QUIZ_TOPIC } from '@/features/magezi/models/preview-magezi-source';
-import type { QuizDefinition, QuizSource } from './quiz';
+import type { QuizChoice, QuizDefinition, QuizResult, QuizScope, QuizSource } from './quiz';
 
 /**
  * The design's sample quiz on binary search trees (CSC 2100, topic 4).
- * TODO(backend): Magezi builds quizzes from a topic's notes and past papers.
  * TODO(content): sample questions.
  */
 const BST_QUIZ: QuizDefinition = {
-  topicId: BST_QUIZ_TOPIC,
+  id: BST_QUIZ_TOPIC,
   topicTitle: 'Trees and binary search trees',
   sources: 'from Lecture 5 and the Dec 2024 paper',
+  courseUnitId: 'csc-2100',
   courseUnitCode: 'CSC 2100',
+  fromNotes: true,
+  citations: [],
   questions: [
     {
       id: 'q1',
@@ -60,8 +62,47 @@ const BST_QUIZ: QuizDefinition = {
   ],
 };
 
+const ok = <T>(value: T): QuizResult<T> => ({ ok: true, value });
+
+/**
+ * The preview: only the design's topic (CSC 2100, topic 4) has notes and a
+ * practice quiz; anywhere else offers a quiz from general knowledge, which
+ * shows the same sample questions marked as not from the notes.
+ */
 export class PreviewQuizSource implements QuizSource {
-  async forTopic(topicId: string): Promise<QuizDefinition | null> {
-    return topicId === BST_QUIZ.topicId ? BST_QUIZ : null;
+  readonly mode = 'preview' as const;
+
+  async choice(scope: QuizScope): Promise<QuizResult<QuizChoice>> {
+    const covered = scope.topicId === BST_QUIZ_TOPIC;
+    return ok({
+      practice: covered ? { id: BST_QUIZ.id, fromNotes: true } : null,
+      notesMatch: covered,
+    });
+  }
+
+  async create(
+    scope: QuizScope,
+    options: { general?: boolean } = {},
+  ): Promise<QuizResult<QuizDefinition>> {
+    if (scope.topicId === BST_QUIZ_TOPIC) return ok(BST_QUIZ);
+    if (!options.general) return { ok: false, problem: 'no_notes' };
+    return ok({ ...BST_QUIZ, fromNotes: false, sources: 'from general knowledge' });
+  }
+
+  async get(id: string): Promise<QuizResult<QuizDefinition>> {
+    return id === BST_QUIZ.id ? ok(BST_QUIZ) : { ok: false, problem: 'not_found' };
+  }
+
+  async submit(id: string, answers: readonly number[]) {
+    const score = BST_QUIZ.questions.filter((q, i) => answers[i] === q.correctIndex).length;
+    return ok({ score, total: BST_QUIZ.questions.length });
+  }
+
+  async rate(): Promise<QuizResult<null>> {
+    return ok(null);
+  }
+
+  async report(): Promise<QuizResult<null>> {
+    return ok(null);
   }
 }

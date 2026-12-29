@@ -39,7 +39,7 @@ export interface MageziAnswer {
   readonly notFromNotes?: boolean;
   /** Next questions to offer as chips. */
   readonly followUps: readonly string[];
-  /** When set, "Quiz me on this" opens this topic's quiz. */
+  /** When set, "Quiz me on this" opens this saved quiz (the preview's sample). */
   readonly quizTopicId?: string;
 }
 

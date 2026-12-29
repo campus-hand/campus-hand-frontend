@@ -2,8 +2,9 @@
 
 import { Check, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { quizCopy } from '../content/quiz-copy';
 import { Quiz, type QuizDefinition } from '../models/quiz';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -13,10 +14,16 @@ export function QuizScreen({
   definition,
   closeHref,
   closeLabel,
+  onFinish,
+  afterScore,
 }: {
   definition: QuizDefinition;
   closeHref: string;
   closeLabel: string;
+  /** Called with the chosen option for each question when a run ends. */
+  onFinish?: (answers: readonly number[]) => void;
+  /** Shown under the score (sources, rating, report). */
+  afterScore?: ReactNode;
 }) {
   const [quiz, setQuiz] = useState(() => Quiz.start(definition));
   const feedbackRef = useRef<HTMLHeadingElement>(null);
@@ -32,6 +39,18 @@ export function QuizScreen({
     if (quiz.status === 'answered') feedbackRef.current?.focus();
     else questionRef.current?.focus();
   }, [quiz.status, quiz.index]);
+
+  const generalMark = definition.fromNotes ? null : (
+    <p className="bg-tut-bg text-tut-fg rounded-[14px] px-4 py-3 text-[16px] font-semibold">
+      {quizCopy.notFromNotes}
+    </p>
+  );
+
+  const next = () => {
+    const after = quiz.next();
+    setQuiz(after);
+    if (after.status === 'finished') onFinish?.(after.answers);
+  };
 
   if (quiz.status === 'finished') {
     return (
@@ -51,6 +70,7 @@ export function QuizScreen({
             ? 'Every one right. This topic is ready for the exam.'
             : 'Go over the ones you missed in the notes, then try again.'}
         </p>
+        {generalMark}
         <div className="flex flex-wrap gap-3">
           <button type="button" className="btn btn-sun" onClick={() => setQuiz((q) => q.restart())}>
             Try again
@@ -59,6 +79,7 @@ export function QuizScreen({
             Back to {closeLabel}
           </Link>
         </div>
+        {afterScore}
       </div>
     );
   }
@@ -99,6 +120,7 @@ export function QuizScreen({
         <p className="text-ink-2 text-[17px] font-semibold">
           {definition.topicTitle}, {definition.sources}
         </p>
+        {generalMark}
         <h1
           ref={questionRef}
           tabIndex={-1}
@@ -188,11 +210,7 @@ export function QuizScreen({
               </h2>
             </div>
             <p className="text-[18px] leading-relaxed">{question.explanation}</p>
-            <button
-              type="button"
-              className="btn btn-sun w-full"
-              onClick={() => setQuiz((q) => q.next())}
-            >
+            <button type="button" className="btn btn-sun w-full" onClick={next}>
               {quiz.isLast ? 'See your score' : 'Next question'}
             </button>
           </div>
