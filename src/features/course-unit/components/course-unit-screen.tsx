@@ -44,11 +44,15 @@ function TopicRow({
   title,
   position,
   topicId,
+  courseUnitId,
+  courseUnitCode,
   materials,
 }: {
   title: string;
   position: number;
   topicId: string;
+  courseUnitId: string;
+  courseUnitCode: string;
   materials: TopicMaterials | undefined;
 }) {
   const current = materials?.progress === 'current';
@@ -102,7 +106,7 @@ function TopicRow({
           )}
           {!empty ? (
             <Link
-              href={SiteRoutes.quiz(topicId)}
+              href={SiteRoutes.quizStart({ courseUnitId, courseUnitCode, topicId })}
               className="bg-note-bg text-note-fg flex min-h-12 items-center justify-center gap-2.5 self-stretch rounded-[14px] px-5 text-[16.5px] font-bold sm:self-start"
             >
               <ListChecks className="size-5" aria-hidden="true" />
@@ -243,6 +247,8 @@ export async function CourseUnitScreen({ id }: { id: string }) {
           <TopicRow
             key={topic.id}
             topicId={topic.id}
+            courseUnitId={unit.id}
+            courseUnitCode={unit.code}
             title={topic.title}
             position={topic.position}
             materials={materials.topics.find((t) => t.position === topic.position)}
