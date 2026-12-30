@@ -109,6 +109,18 @@ export interface UploadValues {
   readonly guestName: string;
   readonly guestContact: string;
   readonly rightsConfirmed: boolean;
+  /** "Show my name on this upload" (signed-in students only). */
+  readonly showName: boolean;
+}
+
+/** How "Show my name on this upload" would name the student, and their last choice. */
+export interface UploadNameCard {
+  /** "Sarah N."; null when the account has no name. */
+  readonly name: string | null;
+  readonly programme: string | null;
+  readonly yearOfStudy: number | null;
+  /** The choice on their latest upload, so the box starts as they left it. */
+  readonly showName: boolean;
 }
 
 export type UploadErrors = Partial<Record<string, string>>;
@@ -295,6 +307,8 @@ export interface UploadSource {
   claim(by: { token?: string; code?: string }): Promise<ClaimResult>;
   /** Appeals the last decision on one of your uploads, once. */
   appeal(uploadId: string, message: string): Promise<AppealResult>;
+  /** For "Show my name on this upload"; null when signed out or it cannot be loaded. */
+  nameCard(): Promise<UploadNameCard | null>;
 }
 
 /** "K7QM-3XPA" from whatever was typed; null when it can't be a code. */

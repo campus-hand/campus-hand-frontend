@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { type BotCheck, noBotCheck } from '@/features/auth/models/bot-check';
-import { ApiUploadSource, type FilePut, myUploadFromApi, uploadBody } from './api-upload-source';
+import {
+  ApiUploadSource,
+  type FilePut,
+  myUploadFromApi,
+  uploadBody,
+  uploadNameCardFromApi,
+} from './api-upload-source';
 import { type ClaimStorage, DeviceClaimStore } from './device-claim';
 import { EMPTY_PLACEMENT } from './placement';
 import { AppealDraft, claimCodeFrom, EMPTY_BOOK, type UploadValues } from './upload';
@@ -49,6 +55,7 @@ const values: UploadValues = {
   guestName: '',
   guestContact: '',
   rightsConfirmed: true,
+  showName: false,
 };
 
 const file = new Blob(['%PDF-1.4']);
@@ -96,7 +103,11 @@ describe('uploadBody', () => {
       title: 'AVL rotations',
       file: { name: 'avl.pdf', sizeBytes: 2048 },
       rightsConfirmed: true,
+      showName: false,
     });
+    expect(uploadBody({ ...values, showName: true }, 'member', file).showName).toBe(true);
+    // Visitors are never named.
+    expect(uploadBody({ ...values, showName: true }, 'guest', file)).not.toHaveProperty('showName');
   });
 
   it('sends the exam for a past paper and the visitor details for a guest', () => {
@@ -318,6 +329,39 @@ describe('ApiUploadSource.send', () => {
     expect(await dropped.source.send(values, 'member', file, () => {})).toEqual({
       ok: false,
       problem: 'network',
+    });
+  });
+});
+
+describe('ApiUploadSource.nameCard', () => {
+  it('reads how the name would show and the last choice', async () => {
+    const { source, fetcher } = setup([
+      json(200, {
+        name: 'Sarah N.',
+        programme: 'Bachelor of Science in Computer Science',
+        yearOfStudy: 2,
+        showName: true,
+      }),
+    ]);
+    expect(await source.nameCard()).toEqual({
+      name: 'Sarah N.',
+      programme: 'Bachelor of Science in Computer Science',
+      yearOfStudy: 2,
+      showName: true,
+    });
+    expect(fetcher.mock.calls[0][0]).toBe(`${API}/me/upload-name`);
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: 'include' });
+  });
+
+  it('gives null when signed out, offline or not understood', async () => {
+    expect(await setup([json(401, {})]).source.nameCard()).toBeNull();
+    expect(await setup([]).source.nameCard()).toBeNull();
+    expect(uploadNameCardFromApi(null)).toBeNull();
+    expect(uploadNameCardFromApi({ name: 3 })).toEqual({
+      name: null,
+      programme: null,
+      yearOfStudy: null,
+      showName: false,
     });
   });
 });
