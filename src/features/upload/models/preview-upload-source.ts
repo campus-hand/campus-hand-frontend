@@ -6,6 +6,7 @@ import {
   type MyUpload,
   type SendResult,
   type UploaderMode,
+  type UploadNameCard,
   type UploadSource,
   type UploadValues,
 } from './upload';
@@ -56,6 +57,16 @@ export class PreviewUploadSource implements UploadSource {
       ok: true,
       reference: `${prefix}-${mode === 'guest' ? 'G' : 'M'}${Date.now() % 100000}`,
       claimCode,
+    };
+  }
+
+  /** The preview student (TODO(content): sample only). */
+  async nameCard(): Promise<UploadNameCard> {
+    return {
+      name: 'Sarah N.',
+      programme: 'Bachelor of Science in Computer Science',
+      yearOfStudy: 2,
+      showName: false,
     };
   }
 

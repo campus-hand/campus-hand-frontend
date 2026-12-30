@@ -340,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/upload-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UploadsController_uploadName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/uploads": {
         parameters: {
             query?: never;
@@ -676,6 +692,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/blog-posts/{id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MyBlogPostsController_appeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/blog/institutions/{slug}/posts": {
         parameters: {
             query?: never;
@@ -718,6 +750,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["BlogReportsController_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamBlogAppealsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/blog/appeals/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TeamBlogAppealsController_decide"];
         delete?: never;
         options?: never;
         head?: never;
@@ -820,6 +884,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentPlacesController_mine"];
+        put: operations["StudentPlacesController_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VerificationController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/verification/university-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VerificationController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/verification/university-email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VerificationController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/verification/student-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VerificationController_startIdCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/verification/student-id/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VerificationController_finishIdCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/student-ids/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentIdModerationController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/student-ids/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentIdModerationController_open"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/student-ids/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StudentIdModerationController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/points": {
         parameters: {
             query?: never;
@@ -900,22 +1108,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/me/place": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["StudentPlacesController_mine"];
-        put: operations["StudentPlacesController_set"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/magezi/me": {
         parameters: {
             query?: never;
@@ -974,6 +1166,102 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["MageziController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/quizzes/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuizzesController_choice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuizzesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/quizzes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuizzesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/quizzes/{id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuizzesController_attempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/quizzes/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["QuizzesController_rate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/magezi/quizzes/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuizzesController_report"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1348,6 +1636,8 @@ export interface components {
             hasAnswers?: boolean;
             /** @description Required (true) whenever a file is sent */
             rightsConfirmed?: boolean;
+            /** @description "Show my name on this upload": off unless true; ignored for visitors */
+            showName?: boolean;
             /** @description Leave out only to list a book on the reading list */
             file?: components["schemas"]["UploadFileDto"];
             /** @description Books: required when no file is sent */
@@ -1432,6 +1722,22 @@ export interface components {
             uploadToken?: string | null;
             /** @description Visitors only: keep the token on the device (send it as x-claim-token with later uploads and to POST /me/uploads/claim after sign-up) and show the code so they can claim from another device. Null for signed-in students and when the device already has a claim. */
             claim?: components["schemas"]["NewClaimDto"] | null;
+        };
+        UploadNameDto: {
+            /**
+             * @description First name and last initial; null when the account has no name
+             * @example Sarah N.
+             */
+            name?: string | null;
+            /**
+             * @description Null until the student picks their programme
+             * @example Bachelor of Science in Computer Science
+             */
+            programme?: string | null;
+            /** @example 2 */
+            yearOfStudy?: number | null;
+            /** @description The choice on their latest upload, to start the box ticked or not (false when none) */
+            showName: boolean;
         };
         UploadListDto: {
             items: components["schemas"]["UploadDto"][];
@@ -1768,6 +2074,22 @@ export interface components {
             /** @example 12 */
             count: number;
         };
+        SharedByDto: {
+            /**
+             * @description student: a student (named only when they chose to show their name, otherwise "Shared by a student"). official: a verified lecturer, always named (not sent until lecturer verification exists)
+             * @enum {string}
+             */
+            label: "student" | "official";
+            /**
+             * @description First name and last initial; null when the uploader did not choose to show it
+             * @example Sarah N.
+             */
+            name?: string | null;
+            /** @example Bachelor of Science in Computer Science */
+            programme?: string | null;
+            /** @example 2 */
+            yearOfStudy?: number | null;
+        };
         PastPaperDto: {
             /** Format: uuid */
             id: string;
@@ -1789,6 +2111,7 @@ export interface components {
             /** Format: date-time */
             publishedAt?: string | null;
             rating: components["schemas"]["RatingStatsDto"];
+            sharedBy: components["schemas"]["SharedByDto"];
         };
         PastPaperListDto: {
             /** @description Newest exam first (year, then month), at most 100 */
@@ -1806,6 +2129,7 @@ export interface components {
             /** Format: date-time */
             publishedAt?: string | null;
             rating: components["schemas"]["RatingStatsDto"];
+            sharedBy: components["schemas"]["SharedByDto"];
         };
         NoteListDto: {
             /** @description Topic order, items without a topic last, newest first within a topic; at most 300 */
@@ -1844,6 +2168,7 @@ export interface components {
             /** Format: date-time */
             publishedAt?: string | null;
             rating: components["schemas"]["RatingStatsDto"];
+            sharedBy: components["schemas"]["SharedByDto"];
         };
         ReaderPageDto: {
             /**
@@ -2047,6 +2372,20 @@ export interface components {
             /** Format: date-time */
             decidedAt?: string | null;
         };
+        PostAppealAnswerDto: {
+            /** @enum {string} */
+            status: "open" | "reversed" | "kept";
+            /** @description Staff's answer, once given */
+            note?: string | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+        };
+        PostAppealDto: {
+            /** @description Can appeal now: a rejected new post or a takedown, 10 minutes to 30 days old, not yet appealed */
+            canAppeal: boolean;
+            /** @description The latest appeal on this post */
+            appeal?: components["schemas"]["PostAppealAnswerDto"] | null;
+        };
         PostContentDto: {
             /** @enum {string} */
             category: "fees" | "hostels" | "food" | "courses" | "freshers" | "events";
@@ -2079,6 +2418,8 @@ export interface components {
             removedNote?: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** @description Appealing a rejection or takedown */
+            appeal: components["schemas"]["PostAppealDto"];
             /** @description The open version, else the live one: what the editor shows */
             content: components["schemas"]["PostContentDto"];
         };
@@ -2105,6 +2446,8 @@ export interface components {
             removedNote?: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** @description Appealing a rejection or takedown */
+            appeal: components["schemas"]["PostAppealDto"];
         };
         MyPostListDto: {
             /** @description Newest first */
@@ -2120,6 +2463,16 @@ export interface components {
             body: components["schemas"]["BlogBlockDto"][];
             /** @description true: send it to a moderator now; otherwise a draft */
             submit?: boolean;
+        };
+        BlogAppealDto: {
+            /** @description Why the decision is wrong */
+            message: string;
+        };
+        BlogAppealSentDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "open";
         };
         InstitutionLineDto: {
             slug: string;
@@ -2190,6 +2543,65 @@ export interface components {
             id: string;
             /** @enum {string} */
             status: "open";
+        };
+        BlogAppellantDto: {
+            name: string;
+        };
+        BlogAppealDecisionDto: {
+            /** @enum {string} */
+            action: "reject" | "remove";
+            reason?: string | null;
+            note?: string | null;
+            moderatorName?: string | null;
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        OpenBlogAppealDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            postId: string;
+            /**
+             * Format: uuid
+             * @description The version the decision was about
+             */
+            versionId: string;
+            title: string;
+            author: components["schemas"]["BlogAppellantDto"];
+            decision: components["schemas"]["BlogAppealDecisionDto"];
+            /** @description What the author wrote */
+            message: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description You made the first decision */
+            firstReviewerIsYou: boolean;
+        };
+        AnsweredBlogAppealDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @enum {string} */
+            status: "reversed" | "kept";
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        BlogAppealsDto: {
+            /** @description Oldest first */
+            open: components["schemas"]["OpenBlogAppealDto"][];
+            /** @description Last 20 answers */
+            recent: components["schemas"]["AnsweredBlogAppealDto"][];
+        };
+        DecideBlogAppealDto: {
+            /** @enum {string} */
+            outcome: "reverse" | "keep";
+            /** @description The answer the author reads */
+            note: string;
+        };
+        BlogAppealDecidedDto: {
+            /** @enum {string} */
+            status: "reversed" | "kept";
+            /** @description The post is on the blog now */
+            live: boolean;
         };
         BlogInstitutionDto: {
             /** @example mak */
@@ -2397,6 +2809,300 @@ export interface components {
             /** Format: uuid */
             nextId?: string | null;
         };
+        PlaceInstitutionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Makerere University */
+            name: string;
+            /** @example MAK */
+            shortName: string;
+            /** @example makerere */
+            slug: string;
+        };
+        PlaceProgrammeDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example BSCS */
+            code: string;
+            /** @example Bachelor of Science in Computer Science */
+            name: string;
+            /** @example 3 */
+            durationYears: number;
+        };
+        StudentPlaceDto: {
+            institution: components["schemas"]["PlaceInstitutionDto"];
+            programme: components["schemas"]["PlaceProgrammeDto"];
+            /** @example 2 */
+            yearOfStudy: number;
+            /** @example 1 */
+            semester: number;
+            /** Format: date-time */
+            institutionChosenAt: string;
+        };
+        PlaceSummaryDto: {
+            /** @description Null until the student picks their institution, programme and year */
+            place: components["schemas"]["StudentPlaceDto"] | null;
+            /**
+             * Format: date-time
+             * @description Until verified, the institution can change once every 30 days: when it can next change, or null if now
+             */
+            institutionLockedUntil: string | null;
+        };
+        SetPlaceDto: {
+            /** Format: uuid */
+            institutionId: string;
+            /** Format: uuid */
+            programmeId: string;
+            /** @example 2 */
+            yearOfStudy: number;
+            /**
+             * @description Left out, the current semester stays (1 for a new place)
+             * @example 1
+             */
+            semester?: number;
+        };
+        VerifiedDto: {
+            /** @example university_email */
+            method: string;
+            /** @example s.nakato@students.mak.ac.ug */
+            email: string | null;
+            /** Format: date-time */
+            verifiedAt: string;
+            /**
+             * Format: date-time
+             * @description When it lapses (an admission letter: add a student ID before then); null: it does not
+             */
+            expiresAt: string | null;
+        };
+        PendingCodeDto: {
+            /** @example s.nakato@students.mak.ac.ug */
+            email: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description When a new code can be sent
+             */
+            resendAt: string;
+            /** @example 5 */
+            attemptsLeft: number;
+        };
+        VerificationInstitutionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Makerere University */
+            name: string;
+            /** @example MAK */
+            shortName: string;
+            /**
+             * @description University email domains that can verify; empty if none
+             * @example [
+             *       "students.mak.ac.ug"
+             *     ]
+             */
+            emailDomains: string[];
+        };
+        IdCheckDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "student_id" | "admission_letter";
+            /**
+             * @description awaiting_file: send the photo, then finish. open: with staff. changes_requested: send a clearer photo
+             * @enum {string}
+             */
+            status: "awaiting_file" | "open" | "changes_requested" | "approved" | "rejected";
+            /** @example 21/U/12345/PS */
+            regNumber: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /**
+             * @description Why staff asked for a clearer photo or rejected it
+             * @example blurry
+             */
+            reason: string | null;
+            note: string | null;
+        };
+        VerificationStatusDto: {
+            /** @description Null until verified */
+            verified: components["schemas"]["VerifiedDto"] | null;
+            /** @description A code sent to a university email and not used yet */
+            pending: components["schemas"]["PendingCodeDto"] | null;
+            /** @description The institution from the student's place; null without one */
+            institution: components["schemas"]["VerificationInstitutionDto"] | null;
+            /** @description The latest student ID or admission letter photo check; null if none */
+            idCheck: components["schemas"]["IdCheckDto"] | null;
+        };
+        StartUniversityEmailDto: {
+            /** @example s.nakato@students.mak.ac.ug */
+            email: string;
+        };
+        ConfirmUniversityEmailDto: {
+            /** @example 123456 */
+            code: string;
+        };
+        IdPhotoFileDto: {
+            /** @example student-id.jpg */
+            name: string;
+            /** @example 2400000 */
+            sizeBytes: number;
+        };
+        StartIdCheckDto: {
+            /** @enum {string} */
+            kind: "student_id" | "admission_letter";
+            /** @example 21/U/12345/PS */
+            regNumber: string;
+            file: components["schemas"]["IdPhotoFileDto"];
+        };
+        IdUploadDto: {
+            url: string;
+            /** @enum {string} */
+            method: "PUT";
+            /**
+             * @example {
+             *       "Content-Type": "image/jpeg"
+             *     }
+             */
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        IdCheckStartedDto: {
+            check: components["schemas"]["IdCheckDto"];
+            /** @description PUT the photo here with exactly these headers, then finish */
+            upload: components["schemas"]["IdUploadDto"];
+        };
+        NameDto: {
+            name: string;
+        };
+        ShortNameDto: {
+            /** @example MAK */
+            shortName: string;
+        };
+        IdClaimDto: {
+            byYou: boolean;
+            moderatorName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        IdQueueItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "student_id" | "admission_letter";
+            student: components["schemas"]["NameDto"];
+            institution: components["schemas"]["ShortNameDto"];
+            /**
+             * @description reg_number_in_use, same_photo, tried_before
+             * @example [
+             *       "reg_number_in_use"
+             *     ]
+             */
+            flags: string[];
+            /** Format: date-time */
+            waitingSince: string;
+            claim: components["schemas"]["IdClaimDto"] | null;
+        };
+        IdQueueDto: {
+            count: number;
+            items: components["schemas"]["IdQueueItemDto"][];
+            /** Format: uuid */
+            nextForYou: string | null;
+        };
+        PhotoDto: {
+            /** @description Opens the photo for 10 minutes. Show it watermarked with your name; never offer a download */
+            url: string | null;
+            /** @example image/jpeg */
+            mimeType: string;
+        };
+        SamePhotoDto: {
+            /** Format: uuid */
+            requestId: string;
+            studentName: string;
+            status: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** @description Bits that differ out of 64; 0: the same photo */
+            distance: number;
+        };
+        SignalsDto: {
+            /** @description The registration number already verified another account here: approving is refused */
+            regNumberInUse: boolean;
+            samePhoto: components["schemas"]["SamePhotoDto"][];
+            earlierChecks: number;
+            phoneConfirmed: boolean;
+            emailConfirmed: boolean;
+            /** Format: date-time */
+            joinedAt: string;
+        };
+        IdHistoryDto: {
+            action: string;
+            reason: string | null;
+            note: string | null;
+            moderatorName: string | null;
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        IdItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "student_id" | "admission_letter";
+            student: components["schemas"]["NameDto"];
+            institution: components["schemas"]["ShortNameDto"];
+            /**
+             * @description reg_number_in_use, same_photo, tried_before
+             * @example [
+             *       "reg_number_in_use"
+             *     ]
+             */
+            flags: string[];
+            /** Format: date-time */
+            waitingSince: string;
+            claim: components["schemas"]["IdClaimDto"] | null;
+            /** @enum {string} */
+            status: "open" | "changes_requested" | "approved" | "rejected";
+            /**
+             * @description What the student typed
+             * @example 21/U/12345/PS
+             */
+            regNumber: string;
+            programme: components["schemas"]["ProgrammeDto"] | null;
+            yearOfStudy: number | null;
+            photo: components["schemas"]["PhotoDto"] | null;
+            /** Format: date-time */
+            photoDeletedAt: string | null;
+            signals: components["schemas"]["SignalsDto"];
+            history: components["schemas"]["IdHistoryDto"][];
+            /** @description What staff read off the photo, with the decision */
+            regNumberRead: string | null;
+            claimed: boolean;
+        };
+        IdDecideDto: {
+            /** @enum {string} */
+            action: "approve" | "changes" | "reject";
+            /**
+             * @description The registration number on the photo; required to approve
+             * @example 21/U/12345/PS
+             */
+            regNumberRead?: string;
+            /**
+             * @description A reason key; required to ask for changes or reject
+             * @example blurry
+             */
+            reason?: string;
+            note?: string;
+        };
+        IdDecidedDto: {
+            /** @enum {string} */
+            status: "approved" | "changes_requested" | "rejected";
+            /** Format: uuid */
+            nextId: string | null;
+        };
         PointsWeekDto: {
             /** @description Points earned this week (Monday to Sunday, Kampala time) */
             earned: number;
@@ -2532,58 +3238,6 @@ export interface components {
             /** @example Sarah */
             firstName: string;
         };
-        PlaceInstitutionDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example Makerere University */
-            name: string;
-            /** @example MAK */
-            shortName: string;
-            /** @example makerere */
-            slug: string;
-        };
-        PlaceProgrammeDto: {
-            /** Format: uuid */
-            id: string;
-            /** @example BSCS */
-            code: string;
-            /** @example Bachelor of Science in Computer Science */
-            name: string;
-            /** @example 3 */
-            durationYears: number;
-        };
-        StudentPlaceDto: {
-            institution: components["schemas"]["PlaceInstitutionDto"];
-            programme: components["schemas"]["PlaceProgrammeDto"];
-            /** @example 2 */
-            yearOfStudy: number;
-            /** @example 1 */
-            semester: number;
-            /** Format: date-time */
-            institutionChosenAt: string;
-        };
-        PlaceSummaryDto: {
-            /** @description Null until the student picks their institution, programme and year */
-            place: components["schemas"]["StudentPlaceDto"] | null;
-            /**
-             * Format: date-time
-             * @description Until verified, the institution can change once every 30 days: when it can next change, or null if now
-             */
-            institutionLockedUntil: string | null;
-        };
-        SetPlaceDto: {
-            /** Format: uuid */
-            institutionId: string;
-            /** Format: uuid */
-            programmeId: string;
-            /** @example 2 */
-            yearOfStudy: number;
-            /**
-             * @description Left out, the current semester stays (1 for a new place)
-             * @example 1
-             */
-            semester?: number;
-        };
         FreeCreditsDto: {
             /** @example 2 */
             left: number;
@@ -2686,6 +3340,95 @@ export interface components {
             code: string;
             message: string;
             allowance: components["schemas"]["AllowanceDto"];
+        };
+        QuizPracticeDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description False: written from general knowledge; show that it is not from the notes */
+            fromNotes: boolean;
+        };
+        QuizChoiceDto: {
+            /** @description "Practice quiz · Free": a saved quiz for this scope the student hasn’t taken; null when there is none */
+            practice: components["schemas"]["QuizPracticeDto"] | null;
+            /** @description Whether the course unit’s notes match. False: show "No notes for this topic yet." with a quiz from general knowledge (send general: true) or upload */
+            notesMatch: boolean;
+        };
+        NewQuizDto: {
+            /** Format: uuid */
+            courseUnitId: string;
+            /** Format: uuid */
+            topicId?: string;
+            /**
+             * Format: uuid
+             * @description The note or past paper open in the reader
+             */
+            resourceId?: string;
+            /** @description With resourceId: the page open in the reader */
+            pageNumber?: number;
+            /** @description Words to quiz on, e.g. the question just asked */
+            about?: string;
+            /** @description True: write from general knowledge when no notes match (the quiz is marked). Without it, no match is 409 NO_NOTES and nothing is spent */
+            general?: boolean;
+        };
+        QuizUnitDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example CSC 2100 */
+            code: string;
+            title: string;
+        };
+        QuizRefDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        QuizQuestionDto: {
+            prompt: string;
+            options: string[];
+            correctIndex: number;
+            /** @description Why the right choice is right */
+            explanation: string;
+        };
+        QuizDto: {
+            /** Format: uuid */
+            id: string;
+            courseUnit: components["schemas"]["QuizUnitDto"];
+            topic: components["schemas"]["QuizRefDto"] | null;
+            /** @description The note or past paper it was asked from, while it is live */
+            resource: components["schemas"]["QuizRefDto"] | null;
+            /** @description False: written from general knowledge; show "Not from your course unit’s notes, check it with your lecturer" */
+            fromNotes: boolean;
+            questions: components["schemas"]["QuizQuestionDto"][];
+            /** @description The note pages the questions came from */
+            sources: components["schemas"]["MageziSourceDto"][];
+            createdAt: string;
+        };
+        NewQuizReplyDto: {
+            quiz: components["schemas"]["QuizDto"];
+            /** @enum {string} */
+            paidWith: "free" | "pro_pool";
+            allowance: components["schemas"]["AllowanceDto"];
+        };
+        QuizAttemptDto: {
+            /** @description The chosen option (0 to 3) for each question, in order */
+            answers: number[];
+        };
+        QuizResultDto: {
+            /** Format: uuid */
+            attemptId: string;
+            /** @example 4 */
+            score: number;
+            /** @example 5 */
+            total: number;
+        };
+        QuizRatingDto: {
+            /** @description "Was this quiz helpful?" */
+            helpful: boolean;
+        };
+        QuizReportDto: {
+            /** @enum {string} */
+            reason: "wrong_answer" | "unclear" | "off_topic" | "abuse" | "other";
+            note?: string;
         };
     };
     responses: never;
@@ -3512,6 +4255,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    UploadsController_uploadName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description For "Show my name on this upload": how the name would show, and the choice on the latest upload */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadNameDto"];
+                };
             };
         };
     };
@@ -4413,6 +5176,53 @@ export interface operations {
             };
         };
     };
+    MyBlogPostsController_appeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogAppealDto"];
+            };
+        };
+        responses: {
+            /** @description Staff or the super admin answer it; the answer is final */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogAppealSentDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description POST_NOT_FOUND (or not yours) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOTHING_TO_APPEAL, APPEAL_NOT_OPEN_YET (10 minutes to undo), ALREADY_APPEALED, APPEAL_WINDOW_CLOSED (30 days) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     BlogController_list: {
         parameters: {
             query?: {
@@ -4520,6 +5330,64 @@ export interface operations {
             };
             /** @description POST_NOT_FOUND (or not live) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TeamBlogAppealsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogAppealsDto"];
+                };
+            };
+        };
+    };
+    TeamBlogAppealsController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideBlogAppealDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogAppealDecidedDto"];
+                };
+            };
+            /** @description APPEAL_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ALREADY_ANSWERED or CHANGED_SINCE */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4721,6 +5589,378 @@ export interface operations {
             };
         };
     };
+    StudentPlacesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The signed-in student's institution, programme and year */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSummaryDto"];
+                };
+            };
+        };
+    };
+    StudentPlacesController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPlaceDto"];
+            };
+        };
+        responses: {
+            /** @description Sets or changes the place. Programme and year change any time; the institution once every 30 days until verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSummaryDto"];
+                };
+            };
+            /** @description PROGRAMME_NOT_FOUND: not offered at that institution. YEAR_OUT_OF_RANGE: past the programme length */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INSTITUTION_NOT_FOUND: no open institution with that id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description INSTITUTION_LOCKED: changed less than 30 days ago (nextChangeAt says when it can change) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VerificationController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether the signed-in student is verified, any code waiting, their latest photo check, and the email domains their institution accepts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationStatusDto"];
+                };
+            };
+        };
+    };
+    VerificationController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartUniversityEmailDto"];
+            };
+        };
+        responses: {
+            /** @description Sends a 6-digit code to the university email (10 minutes, 5 tries). Sending again replaces the last code */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationStatusDto"];
+                };
+            };
+            /** @description EMAIL_DOMAIN_NOT_ALLOWED: not on the institution's domains (domains lists them) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PLACE_REQUIRED: no institution picked yet. ALREADY_VERIFIED: nothing to do */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESEND_TOO_SOON: a code was sent under a minute ago (resendAt says when) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VerificationController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmUniversityEmailDto"];
+            };
+        };
+        responses: {
+            /** @description The right code verifies the student */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationStatusDto"];
+                };
+            };
+            /** @description NO_CODE, CODE_EXPIRED, WRONG_CODE (attemptsLeft), TOO_MANY_ATTEMPTS: ask for a new code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PLACE_CHANGED: the institution changed after the code was sent. EMAIL_IN_USE: the email already verified another account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VerificationController_startIdCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIdCheckDto"];
+            };
+        };
+        responses: {
+            /** @description Starts a photo check: PUT the photo (JPG or PNG, up to 10 MB) to upload.url within 15 minutes, then POST .../finish. Starting again replaces a photo that never arrived */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCheckStartedDto"];
+                };
+            };
+            /** @description FILE_TYPE_NOT_ALLOWED, FILE_TOO_LARGE, or a field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description PLACE_REQUIRED, ALREADY_VERIFIED, CHECK_WAITING (a photo is with staff), REG_NUMBER_IN_USE: "This registration number is already in use. Contact support." */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UPLOADS_OFF */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VerificationController_finishIdCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo is checked (size, really a JPG or PNG) and goes to staff. Calling it again answers the same */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdCheckDto"];
+                };
+            };
+            /** @description FILE_SIZE_MISMATCH, FILE_TYPE_MISMATCH: the photo was refused; start again */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CHECK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FILE_NOT_UPLOADED: PUT the photo first */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description UPLOADS_OFF */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentIdModerationController_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdQueueDto"];
+                };
+            };
+            /** @description Staff and super admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentIdModerationController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Opens a check and holds it for you for 15 minutes (unless someone else has it). Every opening is logged */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdItemDto"];
+                };
+            };
+            /** @description Staff and super admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentIdModerationController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdDecideDto"];
+            };
+        };
+        responses: {
+            /** @description Approve (with the registration number read off the photo), ask for a clearer photo, or reject with a reason; undo it for 10 minutes with POST /team/decisions/{id}/undo. The photo is deleted once undo is over */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdDecidedDto"];
+                };
+            };
+            /** @description Staff and super admin only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ITEM_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CLAIMED_BY_SOMEONE_ELSE (claimedBy), ALREADY_DECIDED, REG_NUMBER_IN_USE: the number verified another account here */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PointsController_mine: {
         parameters: {
             query?: never;
@@ -4852,71 +6092,6 @@ export interface operations {
             };
             /** @description No one has that code */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    StudentPlacesController_mine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The signed-in student's institution, programme and year */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceSummaryDto"];
-                };
-            };
-        };
-    };
-    StudentPlacesController_set: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetPlaceDto"];
-            };
-        };
-        responses: {
-            /** @description Sets or changes the place. Programme and year change any time; the institution once every 30 days until verified */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceSummaryDto"];
-                };
-            };
-            /** @description PROGRAMME_NOT_FOUND: not offered at that institution. YEAR_OUT_OF_RANGE: past the programme length */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description INSTITUTION_NOT_FOUND: no open institution with that id */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description INSTITUTION_LOCKED: changed less than 30 days ago (nextChangeAt says when it can change) */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5079,6 +6254,300 @@ export interface operations {
             };
             /** @description MAGEZI_OFF: no AI model set up */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizzesController_choice: {
+        parameters: {
+            query: {
+                about?: unknown;
+                pageNumber?: number;
+                resourceId?: unknown;
+                topicId?: unknown;
+                courseUnitId: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What "Quiz me" can offer; nothing is spent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizChoiceDto"];
+                };
+            };
+            /** @description Bad ids or page */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description COURSE_UNIT_NOT_FOUND, TOPIC_NOT_FOUND or RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizzesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewQuizDto"];
+            };
+        };
+        responses: {
+            /** @description New questions, saved; 1 credit */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewQuizReplyDto"];
+                };
+            };
+            /** @description Bad ids, page or about */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_ACCOUNT or CONFIRM_ADULT */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description COURSE_UNIT_NOT_FOUND, TOPIC_NOT_FOUND or RESOURCE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NO_NOTES: no notes match and general was not asked for; nothing spent */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description OUT_OF_CREDITS */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutOfCreditsDto"];
+                };
+            };
+            /** @description MODEL_UNAVAILABLE: no quiz was written; the credit was given back */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MAGEZI_OFF */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizzesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDto"];
+                };
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QUIZ_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizzesController_attempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAttemptDto"];
+            };
+        };
+        responses: {
+            /** @description Marked and saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResultDto"];
+                };
+            };
+            /** @description ANSWERS_DONT_MATCH (one answer per question), or bad answers */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QUIZ_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizzesController_rate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizRatingDto"];
+            };
+        };
+        responses: {
+            /** @description Saved; rating again replaces it */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QUIZ_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuizzesController_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizReportDto"];
+            };
+        };
+        responses: {
+            /** @description Reported; the quiz is no longer offered as a practice quiz */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SIGNED_IN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QUIZ_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ALREADY_REPORTED */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

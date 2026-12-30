@@ -132,9 +132,8 @@ function LooseFiles({ files }: { files: readonly MaterialFile[] }) {
   if (files.length === 0) return null;
   return (
     <section aria-labelledby="loose-notes" className="flex flex-col gap-4 pt-6">
-      {/* TODO(content): heading for notes without a topic. */}
       <h2 id="loose-notes" className="text-[18px] font-bold">
-        Not in a topic yet
+        More for this course unit
       </h2>
       <FileGrid files={files} />
     </section>

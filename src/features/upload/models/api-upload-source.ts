@@ -10,6 +10,7 @@ import {
   type UploaderMode,
   type UploadErrors,
   type UploadKind,
+  type UploadNameCard,
   type UploadSource,
   type UploadStatus,
   type UploadValues,
@@ -126,6 +127,7 @@ export function uploadBody(values: UploadValues, mode: UploaderMode, file: Blob 
       ...(b.whyItHelps.trim() ? { whyItHelps: b.whyItHelps.trim() } : {}),
     };
   }
+  if (mode === 'member') body.showName = values.showName;
   if (mode === 'guest') {
     const name = values.guestName.trim();
     const contact = values.guestContact.trim();
@@ -134,6 +136,18 @@ export function uploadBody(values: UploadValues, mode: UploaderMode, file: Blob 
     }
   }
   return body;
+}
+
+/** GET /me/upload-name as the form uses it; null when it is not that shape. */
+export function uploadNameCardFromApi(data: unknown): UploadNameCard | null {
+  if (!data || typeof data !== 'object') return null;
+  const d = data as Record<string, unknown>;
+  return {
+    name: typeof d.name === 'string' ? d.name : null,
+    programme: typeof d.programme === 'string' ? d.programme : null,
+    yearOfStudy: typeof d.yearOfStudy === 'number' ? d.yearOfStudy : null,
+    showName: d.showName === true,
+  };
 }
 
 /** An upload from GET /me/uploads, as Your uploads lists it. */
@@ -326,6 +340,21 @@ export class ApiUploadSource implements UploadSource {
         : { ok: false, problem };
     } catch {
       return { ok: false, problem: 'network' };
+    }
+  }
+
+  async nameCard(): Promise<UploadNameCard | null> {
+    try {
+      const response = await this.fetcher(`${this.apiUrl}/me/upload-name`, {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { accept: 'application/json' },
+      });
+      if (!response.ok) return null;
+      return uploadNameCardFromApi(await response.json());
+    } catch {
+      return null;
     }
   }
 

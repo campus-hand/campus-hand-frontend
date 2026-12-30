@@ -15,7 +15,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import Link from 'next/link';
-import { type FormEvent, useMemo, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount } from '@/features/auth/components/account-context';
 import { TextField } from '@/features/auth/components/fields';
 import { useBotChecking } from '@/features/auth/components/use-bot-checking';
@@ -23,6 +23,7 @@ import { ReturnTo } from '@/features/auth/models/return-to';
 import type { CatalogueSource } from '@/features/catalogue/models/catalogue';
 import { createCatalogueSource } from '@/features/catalogue/models/create-catalogue-source';
 import { SiteRoutes } from '@/lib/routes';
+import { SharedBy } from '@/lib/shared-by';
 import { cn } from '@/lib/utils';
 import { createUploadSource } from '../models/create-upload-source';
 import { EMPTY_PLACEMENT, type Placement } from '../models/placement';
@@ -39,12 +40,14 @@ import {
   type UploadErrors,
   type UploadKind,
   type UploaderMode,
+  type UploadNameCard,
   type UploadSource,
   type UploadValues,
   validateUpload,
 } from '../models/upload';
 import { BookChoicePicker, BookDetailsForm, ReadingListCard } from './book-listing';
 import { FilePicker } from './file-picker';
+import { ShowMyName } from './show-my-name';
 import { FieldError, SelectField } from './form-bits';
 import { WhereItBelongs } from './where-it-belongs';
 
@@ -107,6 +110,7 @@ function initialValues(placement: Placement): UploadValues {
     guestName: '',
     guestContact: '',
     rightsConfirmed: false,
+    showName: false,
   };
 }
 
@@ -140,6 +144,22 @@ export function UploadForm({
   const summaryRef = useRef<HTMLDivElement>(null);
   const fileBlob = useRef<File | null>(null);
   const account = useAccount();
+  const [nameCard, setNameCard] = useState<UploadNameCard | null>(null);
+
+  // Signed-in students: how their name would show, and the box as they last left it.
+  useEffect(() => {
+    if (mode !== 'member') return;
+    let live = true;
+    void (async () => {
+      const card = await uploadSource.nameCard();
+      if (!live || !card) return;
+      setNameCard(card);
+      setValues((v) => ({ ...v, showName: card.showName }));
+    })();
+    return () => {
+      live = false;
+    };
+  }, [mode, uploadSource]);
 
   const listing = isReadingListEntry(values);
   const update = (patch: Partial<UploadValues>) => setValues((v) => ({ ...v, ...patch }));
@@ -195,7 +215,8 @@ export function UploadForm({
 
   function startAgain() {
     fileBlob.current = null;
-    setValues(initialValues(values.placement));
+    // The next upload starts with the same "Show my name" choice.
+    setValues({ ...initialValues(values.placement), showName: values.showName });
     setProgress(null);
     setErrors({});
     setProblem(null);
@@ -440,7 +461,8 @@ export function UploadForm({
           <TextField
             id="guestName"
             label="Your name"
-            placeholder="Shown as the uploader"
+            // TODO(content): visitors are never named on uploads; this hint says what the name is for.
+            placeholder="So we know who to thank"
             autoComplete="name"
             value={values.guestName}
             onChange={(e) => update({ guestName: e.target.value })}
@@ -454,7 +476,8 @@ export function UploadForm({
             error={errors.guestContact}
           />
           <p className="text-ink-2 text-[14.5px]">
-            We use it only to tell you about this upload, and delete it after 60 days.
+            We use it only to tell you about this upload. We delete it once you claim the upload, or
+            60 days after a moderator checks it.
           </p>
         </section>
       ) : null}
@@ -477,6 +500,14 @@ export function UploadForm({
           </label>
           {errors.rights ? <FieldError id="rights-error">{errors.rights}</FieldError> : null}
         </div>
+      ) : null}
+
+      {mode === 'member' ? (
+        <ShowMyName
+          checked={values.showName}
+          onChange={(showName) => update({ showName })}
+          shownAs={nameCard ? SharedBy.describe(nameCard) : null}
+        />
       ) : null}
 
       {/* Cloudflare shows its "not a robot" box here when it wants a visitor to tick it. */}
