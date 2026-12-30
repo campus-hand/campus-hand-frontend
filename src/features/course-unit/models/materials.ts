@@ -40,7 +40,7 @@ export interface UnitTutor {
   readonly id: string;
   readonly name: string;
   readonly initials: string;
-  /** "A in CSC 2100, UGX 15,000 an hour" */
+  /** "A in CSC 2100, results slip checked" */
   readonly summary: string;
   readonly tone: 'sun' | 'forest' | 'red';
 }
