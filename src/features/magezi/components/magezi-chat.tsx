@@ -181,6 +181,17 @@ export function MageziChat({
   }
 
   const lastAnswer = [...messages].reverse().find((m) => m.from !== 'you');
+  const lastQuestion = [...messages].reverse().find((m) => m.from === 'you');
+  // "Quiz me on this" on the API: a quiz on the course unit (and the open page) about the last question.
+  const quizOnThis =
+    courseUnitId && scope !== 'campus' && lastQuestion?.from === 'you'
+      ? SiteRoutes.quizStart({
+          courseUnitId,
+          courseUnitCode,
+          ...(scope === 'page' ? { resourceId, pageNumber } : {}),
+          about: lastQuestion.text,
+        })
+      : null;
   const canType = gate === 'ready' && allowance.canAsk;
 
   return (
@@ -268,6 +279,13 @@ export function MageziChat({
                 </button>
               ),
             )}
+            {quizOnThis &&
+            !lastAnswer.answer.quizTopicId &&
+            !lastAnswer.answer.followUps.includes('Quiz me on this') ? (
+              <Link href={quizOnThis} className={cn(chipClass, 'inline-flex items-center')}>
+                Quiz me on this
+              </Link>
+            ) : null}
           </div>
         ) : null}
 

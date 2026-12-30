@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Quiz } from '@/features/quiz/models/quiz';
 import { PreviewQuizSource } from '@/features/quiz/models/preview-quiz-source';
+
+async function sampleQuiz() {
+  const result = await new PreviewQuizSource().get(BST_QUIZ_TOPIC);
+  if (!result.ok) throw new Error('no sample quiz');
+  return result.value;
+}
 import { PreviewResourceSource } from '@/features/reader/models/preview-resource-source';
 import { clampPage, longSubtitle, shortSubtitle } from '@/features/reader/models/resource';
 import { parseRichText, plainText } from '@/features/reader/models/rich-text';
@@ -141,7 +147,7 @@ describe('reader resources', () => {
 
 describe('Quiz', () => {
   it('scores answers and moves through to the end', async () => {
-    const definition = (await new PreviewQuizSource().forTopic(BST_QUIZ_TOPIC))!;
+    const definition = await sampleQuiz();
     let quiz = Quiz.start(definition);
     expect(quiz.positionLabel).toBe('1 of 5');
     expect(quiz.segment(0)).toBe('current');
@@ -165,10 +171,10 @@ describe('Quiz', () => {
   });
 
   it('ignores out-of-range answers and early "next"', async () => {
-    const quiz = Quiz.start((await new PreviewQuizSource().forTopic(BST_QUIZ_TOPIC))!);
+    const quiz = Quiz.start(await sampleQuiz());
     expect(quiz.answer(9)).toBe(quiz);
     expect(quiz.next()).toBe(quiz);
-    expect(await new PreviewQuizSource().forTopic('other')).toBeNull();
+    expect(await new PreviewQuizSource().get('other')).toEqual({ ok: false, problem: 'not_found' });
     expect(() => Quiz.start({ ...quiz.definition, questions: [] })).toThrow();
   });
 });

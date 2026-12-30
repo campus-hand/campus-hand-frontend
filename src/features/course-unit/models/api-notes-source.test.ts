@@ -22,18 +22,29 @@ const note = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe('notes from the API', () => {
-  it('shows each note as a file card with its page count and no uploader name', () => {
+  it('shows each note as a file card with who shared it and its page count', () => {
     expect(noteFileFromApi(note() as never)).toEqual({
       id: 'n1',
       title: 'Lecture 5: Binary search trees',
       kind: 'lecture',
-      meta: '24 pages',
+      meta: 'Shared by a student, 24 pages',
     });
     expect(noteFileFromApi(note({ pageCount: 1, kind: 'tutorial' }) as never)).toMatchObject({
       kind: 'tutorial',
-      meta: '1 page',
+      meta: 'Shared by a student, 1 page',
     });
-    expect(noteFileFromApi(note({ pageCount: null }) as never).meta).toBe('');
+    expect(noteFileFromApi(note({ pageCount: null }) as never).meta).toBe('Shared by a student');
+    expect(
+      noteFileFromApi(
+        note({
+          sharedBy: { label: 'student', name: 'Sarah N.', programme: null, yearOfStudy: 2 },
+        }) as never,
+      ).meta,
+    ).toBe('Sarah N., 24 pages');
+    expect(
+      noteFileFromApi(note({ sharedBy: { label: 'official', name: 'Okello Daniel' } }) as never)
+        .meta,
+    ).toBe('Official: Okello Daniel, 24 pages');
   });
 
   it('maps every API kind, books as lecture notes and anything else as daily notes', () => {
@@ -88,7 +99,9 @@ describe('notes from the API', () => {
       ),
     );
     const source = new ApiNotesSource(createClient<paths>({ baseUrl: API }));
-    expect((await source.forCourseUnit(UNIT)).topics[0]?.files[0]?.meta).toBe('24 pages');
+    expect((await source.forCourseUnit(UNIT)).topics[0]?.files[0]?.meta).toBe(
+      'Shared by a student, 24 pages',
+    );
     expect((await source.forCourseUnit('gone')).total).toBe(0);
     expect((await source.forCourseUnit('bad')).total).toBe(0);
     await expect(source.forCourseUnit('down')).rejects.toThrow('Notes API answered 500');

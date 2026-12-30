@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountSourceContext } from '@/features/auth/components/account-context';
@@ -15,6 +15,7 @@ import type {
   UploaderMode,
   UploadSource,
   UploadValues,
+  UploadNameCard,
 } from '../models/upload';
 import { DeviceClaimSync } from './device-claim-sync';
 import { movedMessage, MyUploadsPanel } from './my-uploads-panel';
@@ -236,6 +237,7 @@ class FakeSource implements UploadSource {
   uploads: MyUpload[] | null = [];
   claimResults: ClaimResult[] = [];
   appealResults: AppealResult[] = [];
+  card: UploadNameCard | null = null;
   readonly send = vi.fn(
     async (
       _values: UploadValues,
@@ -248,6 +250,7 @@ class FakeSource implements UploadSource {
     },
   );
   readonly myUploads = vi.fn(async () => this.uploads);
+  readonly nameCard = vi.fn(async () => this.card);
   readonly appeal = vi.fn<UploadSource['appeal']>(
     async () => this.appealResults.shift() ?? { ok: false, problem: 'network' },
   );
@@ -330,6 +333,40 @@ describe('UploadForm through the API', () => {
     await user.click(screen.getByRole('button', { name: 'Send for review' }));
     expect(await screen.findByText('Reference: UP-3F9A1C2B')).toBeInTheDocument();
     expect(screen.queryByText('Your claim code')).not.toBeInTheDocument();
+  });
+
+  it('offers "Show my name", previews it, and keeps the choice for the next upload', async () => {
+    const user = userEvent.setup();
+    const source = new FakeSource();
+    source.card = {
+      name: 'Sarah N.',
+      programme: 'Bachelor of Science in Computer Science',
+      yearOfStudy: 2,
+      showName: false,
+    };
+    renderMember(source, someone);
+    const box = await screen.findByRole('checkbox', { name: 'Show my name on this upload' });
+    expect(box).not.toBeChecked();
+    expect(await screen.findByText('Sarah N., BSc Computer Science, Year 2')).toBeInTheDocument();
+    expect(screen.getByText(/Shared by a student/)).toBeInTheDocument();
+
+    await fillMember(user);
+    await user.click(box);
+    await user.click(screen.getByRole('button', { name: 'Send for review' }));
+    await screen.findByText('Reference: UP-1');
+    expect(source.send.mock.calls[0][0].showName).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Upload another' }));
+    expect(screen.getByRole('checkbox', { name: 'Show my name on this upload' })).toBeChecked();
+  });
+
+  it('starts the box as the last upload left it', async () => {
+    const source = new FakeSource();
+    source.card = { name: 'Sarah N.', programme: null, yearOfStudy: null, showName: true };
+    renderMember(source, someone);
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: 'Show my name on this upload' })).toBeChecked(),
+    );
   });
 });
 

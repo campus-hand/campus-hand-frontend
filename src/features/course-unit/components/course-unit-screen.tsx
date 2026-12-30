@@ -44,11 +44,15 @@ function TopicRow({
   title,
   position,
   topicId,
+  courseUnitId,
+  courseUnitCode,
   materials,
 }: {
   title: string;
   position: number;
   topicId: string;
+  courseUnitId: string;
+  courseUnitCode: string;
   materials: TopicMaterials | undefined;
 }) {
   const current = materials?.progress === 'current';
@@ -102,7 +106,7 @@ function TopicRow({
           )}
           {!empty ? (
             <Link
-              href={SiteRoutes.quiz(topicId)}
+              href={SiteRoutes.quizStart({ courseUnitId, courseUnitCode, topicId })}
               className="bg-note-bg text-note-fg flex min-h-12 items-center justify-center gap-2.5 self-stretch rounded-[14px] px-5 text-[16.5px] font-bold sm:self-start"
             >
               <ListChecks className="size-5" aria-hidden="true" />
@@ -132,9 +136,8 @@ function LooseFiles({ files }: { files: readonly MaterialFile[] }) {
   if (files.length === 0) return null;
   return (
     <section aria-labelledby="loose-notes" className="flex flex-col gap-4 pt-6">
-      {/* TODO(content): heading for notes without a topic. */}
       <h2 id="loose-notes" className="text-[18px] font-bold">
-        Not in a topic yet
+        More for this course unit
       </h2>
       <FileGrid files={files} />
     </section>
@@ -244,6 +247,8 @@ export async function CourseUnitScreen({ id }: { id: string }) {
           <TopicRow
             key={topic.id}
             topicId={topic.id}
+            courseUnitId={unit.id}
+            courseUnitCode={unit.code}
             title={topic.title}
             position={topic.position}
             materials={materials.topics.find((t) => t.position === topic.position)}

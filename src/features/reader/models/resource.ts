@@ -57,6 +57,8 @@ export interface ReaderResource {
   readonly pageCount: number | null;
   /** Questions Magezi offers first on this resource. */
   readonly suggestions: readonly string[];
+  /** "Shared by Sarah N., BSc Computer Science, Year 2" or "Shared by a student"; absent in the preview. */
+  readonly sharedBy?: string;
 }
 
 export interface ResourceSource {
@@ -64,10 +66,11 @@ export interface ResourceSource {
   find(id: string): Promise<ReaderResource | null>;
 }
 
-/** "CSC 2100 Data Structures and Algorithms, December 2024" */
+/** "CSC 2100 Data Structures and Algorithms, December 2024. Shared by a student" */
 export function longSubtitle(r: ReaderResource): string {
   const unit = `${r.courseUnitCode} ${r.courseUnitTitle}`;
-  return r.when ? `${unit}, ${r.when}` : unit;
+  const where = r.when ? `${unit}, ${r.when}` : unit;
+  return r.sharedBy ? `${where}. ${r.sharedBy}` : where;
 }
 
 /** "CSC 2100, Dec 2024, p. 2 of 6" */

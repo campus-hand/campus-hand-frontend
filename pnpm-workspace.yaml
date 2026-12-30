@@ -4,7 +4,7 @@ allowBuilds:
   lefthook: true
   esbuild: true
 overrides:
-  'minimatch@>=10.0.0 <11.0.10': 11.0.10
+  'minimatch@>=10.0.0 <11.0.25': 11.0.25
   'cross-spawn@>=7.0.0 <7.1.2': 7.1.2
   'vite@>=8.0.0 <8.3.7': 8.3.7
   'parse5@>=8.0.0 <8.1.1': 8.1.1

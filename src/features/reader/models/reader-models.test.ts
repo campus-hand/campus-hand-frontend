@@ -27,6 +27,7 @@ const item = (overrides: Record<string, unknown> = {}) => ({
   topic: null,
   publishedAt: '2026-12-01T10:00:00.000Z',
   rating: { average: 4.5, count: 2 },
+  sharedBy: { label: 'student', name: null, programme: null, yearOfStudy: null },
   ...overrides,
 });
 
@@ -49,7 +50,21 @@ describe('readerResourceFromApi', () => {
       startPage: 0,
       pageCount: 6,
       suggestions: ['Explain this question', 'Give me a hint', 'Explain more simply'],
+      sharedBy: 'Shared by a student',
     });
+    // Named when the uploader chose to show their name.
+    expect(
+      readerResourceFromApi(
+        item({
+          sharedBy: {
+            label: 'student',
+            name: 'Sarah N.',
+            programme: 'Bachelor of Science in Computer Science',
+            yearOfStudy: 2,
+          },
+        }) as never,
+      ).sharedBy,
+    ).toBe('Shared by Sarah N., BSc Computer Science, Year 2');
   });
 
   it('uses the topic for notes, and a kind stamp without an exam date', () => {

@@ -84,6 +84,28 @@ describe('MageziChat on the API', () => {
     expect(screen.getByRole('button', { name: 'Give an example' })).toBeInTheDocument();
   });
 
+  it('offers a quiz on the course unit about the last question', async () => {
+    const user = userEvent.setup();
+    const magezi = new FakeMagezi({ ok: true, status: ready }, [
+      answer('LIFO.', 2),
+      answer('Ok.', 1),
+    ]);
+    const { unmount } = chat(magezi);
+    await user.click(await screen.findByRole('button', { name: 'What is a stack?' }));
+    expect(await screen.findByRole('link', { name: 'Quiz me on this' })).toHaveAttribute(
+      'href',
+      '/quiz?unit=unit-1&code=CSC+2100&about=What+is+a+stack%3F',
+    );
+    unmount();
+
+    chat(magezi, { scope: 'page', resourceId: 'file-1', pageNumber: 4 });
+    await user.click(await screen.findByRole('button', { name: 'What is a stack?' }));
+    expect(await screen.findByRole('link', { name: 'Quiz me on this' })).toHaveAttribute(
+      'href',
+      '/quiz?unit=unit-1&code=CSC+2100&file=file-1&page=4&about=What+is+a+stack%3F',
+    );
+  });
+
   it('links each source to its page, and marks an answer that is not from the notes', async () => {
     const user = userEvent.setup();
     const FILE = '7b0c6b8e-0000-4000-8000-000000000001';

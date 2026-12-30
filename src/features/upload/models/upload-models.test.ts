@@ -36,6 +36,7 @@ const ready: UploadValues = {
   guestName: '',
   guestContact: '',
   rightsConfirmed: true,
+  showName: false,
 };
 
 describe('placement', () => {

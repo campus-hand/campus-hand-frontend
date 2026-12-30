@@ -12,8 +12,6 @@ import { ApiPastPapersSource } from '@/features/course-unit/models/api-past-pape
 import { type CourseUnitMaterials, EMPTY_MATERIALS } from '@/features/course-unit/models/materials';
 import { PreviewMaterialsSource } from '@/features/course-unit/models/preview-materials-source';
 import { api } from '@/lib/api/client';
-import type { QuizDefinition } from '@/features/quiz/models/quiz';
-import { PreviewQuizSource } from '@/features/quiz/models/preview-quiz-source';
 import { createResourceSource } from '@/features/reader/models/create-reader-sources';
 import type { ReaderResource } from '@/features/reader/models/resource';
 import { PreviewTutorSource } from '@/features/tutors/models/preview-tutor-source';
@@ -131,11 +129,6 @@ export async function getCampusPosts(): Promise<CampusPost[]> {
 export async function getCampusPost(slug: string): Promise<CampusPost | null> {
   const viewer = await getViewer();
   return createCampusPostSource(viewer.studyPlace.institutionSlug).find(slug);
-}
-
-/** A topic's quiz (preview data until Magezi builds quizzes). */
-export function getQuiz(topicId: string): Promise<QuizDefinition | null> {
-  return new PreviewQuizSource().forTopic(topicId);
 }
 
 /**

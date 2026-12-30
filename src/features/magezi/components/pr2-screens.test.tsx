@@ -3,6 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { QuizScreen } from '@/features/quiz/components/quiz-screen';
 import { PreviewQuizSource } from '@/features/quiz/models/preview-quiz-source';
+
+async function sampleQuiz() {
+  const result = await new PreviewQuizSource().get(BST_QUIZ_TOPIC);
+  if (!result.ok) throw new Error('no sample quiz');
+  return result.value;
+}
 import { ReaderScreen } from '@/features/reader/components/reader-screen';
 import { PreviewResourceSource } from '@/features/reader/models/preview-resource-source';
 import { AddToShelfSheet } from '@/features/shelf/components/add-to-shelf-sheet';
@@ -69,7 +75,7 @@ describe('MageziChat', () => {
 describe('QuizScreen', () => {
   it('shows why after each answer and a score at the end', async () => {
     const user = userEvent.setup();
-    const quiz = (await new PreviewQuizSource().forTopic(BST_QUIZ_TOPIC))!;
+    const quiz = await sampleQuiz();
     render(
       <QuizScreen definition={quiz} closeHref="/course-units/csc-2100" closeLabel="CSC 2100" />,
     );

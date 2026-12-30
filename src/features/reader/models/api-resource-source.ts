@@ -1,6 +1,7 @@
 import type { Client } from 'openapi-fetch';
 import { type MaterialKind, materialKindFromApi } from '@/features/home/models/study';
 import type { paths } from '@/lib/api/schema';
+import { SharedBy } from '@/lib/shared-by';
 import { ExamDate } from '@/lib/exam-date';
 import type { ReaderResource, ResourceSource } from './resource';
 
@@ -36,6 +37,7 @@ export function readerResourceFromApi(item: ApiItem): ReaderResource {
     startPage: 0,
     pageCount: item.pageCount ?? null,
     suggestions: SUGGESTIONS[kind === 'paper' ? 'paper' : 'notes'],
+    sharedBy: SharedBy.from(item.sharedBy).line,
   };
 }
 

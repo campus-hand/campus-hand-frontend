@@ -1,6 +1,7 @@
 import type { Client } from 'openapi-fetch';
 import { materialKindFromApi } from '@/features/home/models/study';
 import type { paths } from '@/lib/api/schema';
+import { SharedBy } from '@/lib/shared-by';
 import {
   type MaterialFile,
   type NotesSource,
@@ -20,8 +21,8 @@ export function noteFileFromApi(n: ApiNote): MaterialFile {
     id: n.id,
     title: n.title,
     kind: materialKindFromApi(n.kind),
-    // The list names no uploader: nobody has agreed to show their name yet.
-    meta: pagesLabel(n.pageCount),
+    // "Sarah N., 24 pages" when they chose to show their name, else "Shared by a student, 24 pages".
+    meta: [SharedBy.from(n.sharedBy).short, pagesLabel(n.pageCount)].filter(Boolean).join(', '),
   };
 }
 
