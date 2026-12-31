@@ -46,6 +46,10 @@ test('help is requested from the tutor’s profile on a phone', async ({ page })
 test('desktop shows the request form beside the list', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/tutors?unit=csc-2100');
+  // Tutors load in the browser: wait for the list before looking at the form beside it.
+  await expect(page.getByRole('status')).toHaveText('3 tutors for Data Structures and Algorithms', {
+    timeout: 15_000,
+  });
   await expect(page.getByRole('complementary', { name: 'Request Brian' })).toBeVisible();
   await page.getByRole('button', { name: 'Request help from Kato Joseph' }).click();
   await expect(page.getByRole('complementary', { name: 'Request Kato' })).toBeVisible();
@@ -62,9 +66,9 @@ test('my tutoring shows the WhatsApp of a tutor who accepted', async ({ page }) 
 test('the application form asks for the right documents', async ({ page }) => {
   await page.goto('/tutors/apply');
   await expect(page.getByRole('heading', { level: 1, name: 'Apply to tutor' })).toBeVisible();
-  await expect(page.getByLabel('Results slip')).toBeVisible();
+  await expect(page.getByLabel('Results slip', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: /I finished my studies/ }).check();
-  await expect(page.getByLabel('National ID')).toBeVisible();
+  await expect(page.getByLabel('National ID', { exact: true })).toBeVisible();
   await expectNoSeriousAxeIssues(page);
 });
 
