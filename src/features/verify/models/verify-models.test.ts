@@ -139,7 +139,13 @@ describe('student ID rules', () => {
   });
 
   it('has words for the moderator reasons it knows', () => {
-    for (const key of ['unreadable', 'mismatch', 'expired', 'not-student-id', 'used']) {
+    for (const key of [
+      'blurry',
+      'details-mismatch',
+      'expired',
+      'not-student-document',
+      'reg-number-in-use',
+    ]) {
       expect(idReasonMessage(key)).toBeTruthy();
     }
     expect(idReasonMessage('something-new')).toBeNull();

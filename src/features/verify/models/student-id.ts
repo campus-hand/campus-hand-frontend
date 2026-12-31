@@ -96,15 +96,15 @@ export class IdPhoto {
 /** Turns a moderator's reason key into words for the student. TODO(content): owner to approve. */
 export function idReasonMessage(reason: string | null): string | null {
   switch (reason) {
-    case 'unreadable':
+    case 'blurry':
       return 'The photo was blurry or cut off.';
-    case 'mismatch':
+    case 'details-mismatch':
       return 'The details you typed did not match the photo.';
     case 'expired':
       return 'The card has expired.';
-    case 'not-student-id':
+    case 'not-student-document':
       return 'It was not a student ID or admission letter.';
-    case 'used':
+    case 'reg-number-in-use':
       return 'The card is already used by another account.';
     default:
       return null;

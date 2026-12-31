@@ -186,7 +186,7 @@ describe('StudentIdScreen', () => {
             idCheck: check({
               kind: 'admission_letter',
               status: 'changes_requested',
-              reason: 'unreadable',
+              reason: 'blurry',
               note: 'Hold the letter flat in daylight.',
             }),
           }),
