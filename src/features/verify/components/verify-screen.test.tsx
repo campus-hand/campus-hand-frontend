@@ -37,6 +37,7 @@ const fixed = (status: VerificationStatus | VerifyResult): VerifySource => {
     status: async () => result,
     sendCode: async () => result,
     confirm: async () => result,
+    sendIdPhoto: async () => result,
   };
 };
 
@@ -135,11 +136,64 @@ describe('VerifyScreen', () => {
             shortName: 'KYU',
             emailDomains: [],
           },
+          idCheck: null,
         })}
       />,
     );
     expect(await screen.findByRole('heading', { name: 'Use your student ID' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Use my student ID' })).toHaveAttribute(
+      'href',
+      '/verify/student-id?returnTo=%2Fblog',
+    );
+  });
+
+  it('says when a photo is with a moderator, and when an admission letter lapses', async () => {
+    const institution = {
+      id: 'i1',
+      name: 'Makerere University',
+      shortName: 'MAK',
+      emailDomains: ['students.mak.ac.ug'],
+    };
+    const check = {
+      id: 'c1',
+      kind: 'student_id' as const,
+      status: 'open' as const,
+      regNumber: '24/U/1/PS',
+      submittedAt: new Date('2027-02-01T08:00:00Z'),
+      decidedAt: null,
+      reason: null,
+      note: null,
+    };
+    const { unmount } = render(
+      <VerifyScreen
+        source={fixed({ verified: null, pending: null, institution, idCheck: check })}
+      />,
+    );
+    expect(await screen.findByText(/A moderator is checking your photo/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See your student ID check' })).toHaveAttribute(
+      'href',
+      '/verify/student-id?returnTo=%2Fblog',
+    );
+    unmount();
+
+    render(
+      <VerifyScreen
+        source={fixed({
+          verified: {
+            method: 'admission_letter',
+            email: null,
+            verifiedAt: new Date('2027-02-01T08:00:00Z'),
+            expiresAt: new Date('2027-08-03T08:00:00Z'),
+          },
+          pending: null,
+          institution,
+          idCheck: { ...check, kind: 'admission_letter', status: 'approved' },
+        })}
+      />,
+    );
+    expect(await screen.findByRole('heading', { name: 'You are verified' })).toBeInTheDocument();
+    expect(screen.getByText(/verifies you until/)).toHaveTextContent('3 Aug 2027');
+    expect(screen.getByRole('link', { name: 'Add my student ID' })).toHaveAttribute(
       'href',
       '/verify/student-id?returnTo=%2Fblog',
     );
@@ -175,5 +229,25 @@ describe('VerifyCard', () => {
     const noPlace = render(<VerifyCard source={new PreviewVerifySource(memory())} />);
     await Promise.resolve();
     expect(noPlace.container).toBeEmptyDOMElement();
+  });
+
+  it('says a photo is being checked instead of asking again', async () => {
+    const { source } = await withPlace();
+    await source.sendIdPhoto(
+      {
+        kind: 'student_id',
+        regNumber: '24/U/1/PS',
+        photo: new File(['x'], 'photo.jpg', { type: 'image/jpeg' }),
+      },
+      () => {},
+    );
+    render(<VerifyCard source={source} />);
+    expect(
+      await screen.findByRole('heading', { name: 'Checking your student ID' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See the check' })).toHaveAttribute(
+      'href',
+      '/verify/student-id',
+    );
   });
 });

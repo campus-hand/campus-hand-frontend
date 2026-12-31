@@ -1,11 +1,26 @@
 import { OtpCode } from '@/features/auth/models/otp-code';
+import type { IdCheck, IdPhotoInput } from './student-id';
 
 /** Whether the student is verified, any code waiting, and what their institution accepts. */
 export interface VerificationStatus {
-  verified: { method: string; email: string | null; verifiedAt: Date } | null;
+  verified: {
+    /** university_email, student_id or admission_letter */
+    method: string;
+    email: string | null;
+    verifiedAt: Date;
+    /** When it lapses (an admission letter); null: it does not. */
+    expiresAt: Date | null;
+  } | null;
   pending: { email: string; expiresAt: Date; resendAt: Date; attemptsLeft: number } | null;
   /** From the student's place; null until they pick one. */
   institution: { id: string; name: string; shortName: string; emailDomains: string[] } | null;
+  /** The latest student ID or admission letter photo check; null if none. */
+  idCheck: IdCheck | null;
+}
+
+/** Verified with an admission letter that lapses: they can still add a student ID. */
+export function needsStudentId(status: VerificationStatus): boolean {
+  return status.verified?.method === 'admission_letter' && status.verified.expiresAt !== null;
 }
 
 export type VerifyProblem =
@@ -21,7 +36,14 @@ export type VerifyProblem =
   | 'wrong_code'
   | 'too_many_attempts'
   | 'place_changed'
-  | 'email_in_use';
+  | 'email_in_use'
+  | 'reg_number_in_use'
+  | 'check_waiting'
+  | 'photo_type'
+  | 'photo_too_large'
+  | 'photo_refused'
+  | 'upload_failed'
+  | 'uploads_off';
 
 export type VerifyResult =
   | { ok: true; status: VerificationStatus }
@@ -43,6 +65,11 @@ export interface VerifySource {
   /** Sends a 6-digit code to the university email. */
   sendCode(email: string): Promise<VerifyResult>;
   confirm(code: string): Promise<VerifyResult>;
+  /**
+   * Sends a photo of a student ID or admission letter to a moderator:
+   * starts the check, uploads the photo (reporting 0 to 1), then finishes it.
+   */
+  sendIdPhoto(input: IdPhotoInput, onProgress: (share: number) => void): Promise<VerifyResult>;
 }
 
 /** The university email rules the API applies, so the screen can say so before sending. */
@@ -116,6 +143,20 @@ export function verifyProblemMessage(result: Extract<VerifyResult, { ok: false }
       return 'Your university changed after the code was sent. Send a new one.';
     case 'email_in_use':
       return 'This university email already verified another account. Write to support@campushand.com if that was not you.';
+    case 'reg_number_in_use':
+      return 'This registration number is already in use. Contact support.';
+    case 'check_waiting':
+      return 'A moderator is already checking your photo.';
+    case 'photo_type':
+      return 'Use a JPG or PNG photo.';
+    case 'photo_too_large':
+      return 'The photo must be 10 MB or smaller.';
+    case 'photo_refused':
+      return 'That photo could not be read. Take a new photo and try again.';
+    case 'upload_failed':
+      return 'The photo did not finish sending. Check your connection and try again.';
+    case 'uploads_off':
+      return 'Photos cannot be sent right now. Try again later.';
     default:
       return 'We could not reach Campus Hand. Check your connection and try again.';
   }
