@@ -200,7 +200,16 @@ describe('Check your email', () => {
     await user.click(screen.getByRole('button', { name: 'Send by SMS instead' }));
     expect(await screen.findByRole('heading', { name: 'Check your phone' })).toBeInTheDocument();
     expect(screen.getByText('+256 772 123 456')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('New code sent.');
+    // Same words whether or not a text went out, with other ways in.
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'If we can text this number, a code is on its way.',
+    );
+    expect(screen.queryByText('New code sent.')).not.toBeInTheDocument();
+    const help = screen.getByText(/No text after a minute\?/);
+    expect(help).toHaveTextContent(
+      'No text after a minute? Check your email too, we may have sent you a message there. You can also get the code by email, or log in if you already have an account. Wrong number? Change it.',
+    );
+    expect(screen.getByRole('link', { name: 'log in' })).toHaveAttribute('href', '/login');
     expect(store.getSnapshot()?.channel).toBe('sms');
     expect(screen.getByRole('link', { name: 'Change it' })).toHaveAttribute(
       'href',
@@ -209,6 +218,8 @@ describe('Check your email', () => {
 
     await user.click(screen.getByRole('button', { name: 'Send by email instead' }));
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('New code sent.');
+    expect(screen.queryByText(/No text after a minute/)).not.toBeInTheDocument();
   });
 
   it('offers Resend once the wait is over, and hides SMS without a phone', async () => {

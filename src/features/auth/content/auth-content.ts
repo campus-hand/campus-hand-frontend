@@ -64,10 +64,16 @@ export const authContent = {
     resendIn: 'Resend in',
     resend: 'Resend code',
     resent: 'New code sent.',
+    // Never claims a text went out: the API answers the same when it sends none.
+    resentSms: 'If we can text this number, a code is on its way.',
     useSms: 'Send by SMS instead',
     useEmail: 'Send by email instead',
     helpEmailBefore: 'Not there? Check Spam and Promotions. Wrong email?',
-    helpSmsBefore: 'Not there? SMS can take a minute on busy networks. Wrong number?',
+    helpSmsBefore:
+      'No text after a minute? Check your email too, we may have sent you a message there. You can also get the code by email, or',
+    helpSmsLogIn: 'log in',
+    helpSmsAfter: 'if you already have an account.',
+    wrongNumber: 'Wrong number?',
     changeIt: 'Change it',
     // From the app's "Confirm your email" nudge (signed in, email not confirmed yet).
     confirmTitle: 'Confirm your email',
