@@ -40,7 +40,7 @@ function FileCard({ file }: { file: MaterialFile }) {
   );
 }
 
-function TopicRow({
+export function TopicRow({
   title,
   position,
   topicId,
@@ -104,15 +104,14 @@ function TopicRow({
           ) : (
             <p className="text-ink-2 text-[15.5px]">{topicSummary(materials)} in this topic.</p>
           )}
-          {!empty ? (
-            <Link
-              href={SiteRoutes.quizStart({ courseUnitId, courseUnitCode, topicId })}
-              className="bg-note-bg text-note-fg flex min-h-12 items-center justify-center gap-2.5 self-stretch rounded-[14px] px-5 text-[16.5px] font-bold sm:self-start"
-            >
-              <ListChecks className="size-5" aria-hidden="true" />
-              Quiz me on this topic
-            </Link>
-          ) : null}
+          {/* On every topic (owner, Dec 2026): with no notes it offers a quiz from general knowledge or upload. */}
+          <Link
+            href={SiteRoutes.quizStart({ courseUnitId, courseUnitCode, topicId })}
+            className="bg-note-bg text-note-fg flex min-h-12 items-center justify-center gap-2.5 self-stretch rounded-[14px] px-5 text-[16.5px] font-bold sm:self-start"
+          >
+            <ListChecks className="size-5" aria-hidden="true" />
+            Quiz me on this topic
+          </Link>
         </div>
       </details>
     </li>
