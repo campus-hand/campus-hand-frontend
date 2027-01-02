@@ -215,7 +215,9 @@ export function VerifyEmailScreen() {
           ) : null
         }
       />
-      {resent ? <Notice tone="success">{copy.resent}</Notice> : null}
+      {resent ? (
+        <Notice tone="success">{channel === 'sms' ? copy.resentSms : copy.resent}</Notice>
+      ) : null}
       <ErrorNotice error={resend.error} />
 
       {confirming ? (
@@ -229,7 +231,17 @@ export function VerifyEmailScreen() {
         </Notice>
       ) : (
         <Notice>
-          {channel === 'sms' ? copy.helpSmsBefore : copy.helpEmailBefore}{' '}
+          {channel === 'sms' ? (
+            <>
+              {copy.helpSmsBefore}{' '}
+              <a href={ReturnTo.append(SiteRoutes.login, returnTo)} className="auth-link">
+                {copy.helpSmsLogIn}
+              </a>{' '}
+              {copy.helpSmsAfter} {copy.wrongNumber}
+            </>
+          ) : (
+            copy.helpEmailBefore
+          )}{' '}
           <a href={changeHref} className="auth-link">
             {copy.changeIt}
           </a>
