@@ -14,9 +14,8 @@ import { PreviewMaterialsSource } from '@/features/course-unit/models/preview-ma
 import { api } from '@/lib/api/client';
 import { createResourceSource } from '@/features/reader/models/create-reader-sources';
 import type { ReaderResource } from '@/features/reader/models/resource';
-import { PreviewTutorSource } from '@/features/tutors/models/preview-tutor-source';
 import { EMPTY_PLACEMENT, type Placement } from '@/features/upload/models/placement';
-import type { TutorProfile } from '@/features/tutors/models/tutors';
+import type { ApplyUnit } from '@/features/tutors/models/tutoring';
 import { PreviewViewerSource, type StudyPlace, type Viewer } from '@/features/viewer/models/viewer';
 import { SiteRoutes } from '@/lib/routes';
 
@@ -89,13 +88,27 @@ export async function requestTimeMs(): Promise<number> {
   return Date.now();
 }
 
-/** Tutors (preview data until the tutoring requests API exists). */
-export function getTutors(): Promise<TutorProfile[]> {
-  return new PreviewTutorSource().list();
-}
-
-export function getTutor(id: string): Promise<TutorProfile | null> {
-  return new PreviewTutorSource().find(id);
+/**
+ * Every course unit of the viewer's programme, year by year, for choosing what to
+ * tutor (tutors themselves load in the browser: the API needs the session).
+ */
+export async function getProgrammeUnits(place: StudyPlace): Promise<ApplyUnit[]> {
+  'use cache';
+  cacheLife('minutes');
+  const catalogue = createCatalogueSource();
+  const programme = await catalogue.findProgramme(place.institutionSlug, place.programmeCode);
+  if (!programme) return [];
+  const terms: [number, number][] = [];
+  for (let year = 1; year <= programme.durationYears; year++) terms.push([year, 1], [year, 2]);
+  const lists = await Promise.all(
+    terms.map(([year, semester]) => catalogue.termCourseUnits(programme.id, year, semester)),
+  );
+  const seen = new Set<string>();
+  return lists.flat().flatMap((u) => {
+    if (seen.has(u.id)) return [];
+    seen.add(u.id);
+    return [{ id: u.id, code: u.code, title: u.title, yearOfStudy: u.yearOfStudy }];
+  });
 }
 
 /**

@@ -101,6 +101,8 @@ export class SiteRoutes {
   /** Upload without an account. */
   static readonly uploadGuest = '/upload/guest';
   static readonly becomeTutor = '/tutors/apply';
+  /** Requests you sent, requests to you and your tutor profile. */
+  static readonly myTutoring = '/tutors/mine';
   static readonly lecturers = '/lecturers';
   static readonly invite = '/invite';
   /** Invite friends, opened from an invite link after signing up: offers to use that code. */
